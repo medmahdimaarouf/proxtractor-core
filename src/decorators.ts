@@ -6,7 +6,7 @@ export interface TaskDecoratorOptions {
 
 export interface TaskOptionDecoratorOptions {
     name: string;
-    required: boolean;
+    required?: boolean;
     default?: any
 }
 

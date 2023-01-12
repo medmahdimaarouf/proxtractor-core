@@ -1,20 +1,28 @@
+import { Agent, BaseDataPipe } from "core";
 import { Option } from "../decorators";
 import { TaskContext } from "./context";
 
-
-export abstract class BaseTask {
+export abstract class BaseTask<T extends TaskContext<Agent>> {
     @Option({ name: 'label', required: true })
-    label: string;
+    protected label: string;
     @Option({ name: 'important', required: true })
-    required: boolean = true;
+    protected required: boolean = true;
+    pipe: BaseDataPipe;
+    context: T;
     constructor() {
 
     }
-    abstract run(context: TaskContext): Promise<TaskContext>;
+    abstract start(context: T): Promise<T>;
 }
 
+export interface OnBeforeStart {
+    onBeforeStart(): void;
+}
 
-export { TaskContext }
+export interface OnAfterStart {
+    onAfterStart(): void;
+}
+
 
 
 
