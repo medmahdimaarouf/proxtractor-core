@@ -1,8 +1,9 @@
-import { Agent, BaseDataPipe } from "core";
+import { BaseDataPipe, IAgentContext } from "core";
+import { Browser } from "puppeteer";
 import { Option } from "../decorators";
 import { TaskContext } from "./context";
 
-export abstract class BaseTask<T extends TaskContext<Agent>> {
+export abstract class BaseTask<T extends TaskContext<IAgentContext>> {
     @Option({ name: 'label', required: true })
     protected label: string;
     @Option({ name: 'important', required: true })

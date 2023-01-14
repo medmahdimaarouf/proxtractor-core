@@ -1,3 +1,4 @@
+import reflect from "reflect-metadata"
 
 export * from "./agents";
 export * from "./data";
