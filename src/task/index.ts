@@ -1,7 +1,9 @@
-import { BaseDataPipe, IAgentContext } from "core";
-import { Browser } from "puppeteer";
+import { Observable } from "rxjs";
+import { AgentContext, IAgentContext } from "../agents";
+import { BaseDataPipe } from "../data";
 import { Option } from "../decorators";
 import { TaskContext } from "./context";
+import { TaskObservable } from "./task-observable";
 
 export abstract class BaseTask<T extends TaskContext<IAgentContext>> {
     @Option({ name: 'label', required: true })
@@ -10,10 +12,8 @@ export abstract class BaseTask<T extends TaskContext<IAgentContext>> {
     protected required: boolean = true;
     pipe: BaseDataPipe;
     context: T;
-    constructor() {
 
-    }
-    abstract start(context: T): Promise<T>;
+    abstract start(context: T): TaskObservable<T>;
 }
 
 export interface OnBeforeStart {
@@ -24,8 +24,5 @@ export interface OnAfterStart {
     onAfterStart(): void;
 }
 
-
-
-
-
-
+export { TaskContext }
+export { TaskObservable }
