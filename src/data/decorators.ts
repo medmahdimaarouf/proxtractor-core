@@ -14,6 +14,11 @@ export function DataPipe(options: DataPipeDecoratorOptions) {
         Reflect.defineMetadata('name', options.name, constructor);
     };
 }
+/**
+ * This decorator used for satitc arg name accumulation
+ * @param options 
+ * @returns 
+ */
 
 export function Accumulator(options: DataPipeAccumulatorMethodArgumentDecoratorOptions): PropertyDecorator {
     return function (target, property) {

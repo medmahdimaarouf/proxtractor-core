@@ -10,7 +10,6 @@ export abstract class BaseTask<T extends TaskContext<IAgentContext>> {
     protected label: string;
     @Option({ name: 'important', required: true })
     protected required: boolean = true;
-    pipe: BaseDataPipe;
     context: T;
 
     abstract start(context: T): Observable<T>;
