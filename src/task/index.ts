@@ -13,7 +13,7 @@ export abstract class BaseTask<T extends TaskContext<IAgentContext>> {
     pipe: BaseDataPipe;
     context: T;
 
-    abstract start(context: T): TaskObservable<T>;
+    abstract start(context: T): Observable<T>;
 }
 
 export interface OnBeforeStart {

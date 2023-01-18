@@ -1,4 +1,4 @@
-import { IAgentContext } from "src/agents";
+import { IAgentContext } from "../agents";
 import { TaskContext } from "./context";
 
 export interface LoopStruct {
