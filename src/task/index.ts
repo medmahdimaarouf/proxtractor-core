@@ -2,10 +2,6 @@ import { Observable } from "rxjs";
 import { TaskContext } from "./context";
 import { TaskObservable } from "./task-observable";
 
-export abstract class Task {
-
-}
-
 interface TaskBeforeStartLifeCycle {
     onBeforeStart(): void;
 }
@@ -16,6 +12,6 @@ interface TaskAfterStartLifeCycle {
 
 export { TaskContext }
 export { TaskObservable }
-export { TaskBeforeStartLifeCycle as OnBeforeStart }
-export { TaskAfterStartLifeCycle as OnAfterStart }
+export { TaskBeforeStartLifeCycle }
+export { TaskAfterStartLifeCycle }
 export * from "./decorators";

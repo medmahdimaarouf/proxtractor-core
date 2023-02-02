@@ -1,9 +1,8 @@
 import { Observable } from "rxjs";
-import { AgentContext, IAgentContext } from "../agents";
-import { BaseDataPipe } from "../data";
-import { Option } from "./decorators";
+import { IAgentContext } from "../agents";
 import { ActionContext } from "./context";
-import { ActionObservable } from "./task-observable";
+import { Option } from "./decorators";
+import { ActionObservable } from "./action-observable";
 
 export abstract class BaseAction<T extends ActionContext<IAgentContext>> {
     @Option({ name: 'label', required: true })
@@ -23,6 +22,6 @@ export interface OnAfterStart {
     onAfterStart(): void;
 }
 
-export { ActionContext }
-export { ActionObservable }
 export * from "./decorators";
+export { ActionContext };
+export { ActionObservable };
