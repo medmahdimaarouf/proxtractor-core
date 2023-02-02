@@ -1,27 +1,21 @@
 import { Observable } from "rxjs";
-import { AgentContext, IAgentContext } from "../agents";
-import { BaseDataPipe } from "../data";
-import { Option } from "../decorators";
 import { TaskContext } from "./context";
 import { TaskObservable } from "./task-observable";
 
-export abstract class BaseTask<T extends TaskContext<IAgentContext>> {
-    @Option({ name: 'label', required: true })
-    protected label: string;
-    @Option({ name: 'important', required: true })
-    protected required: boolean = true;
-    context: T;
+export abstract class Task {
 
-    abstract start(context: T): Observable<T>;
 }
 
-export interface OnBeforeStart {
+interface TaskBeforeStartLifeCycle {
     onBeforeStart(): void;
 }
 
-export interface OnAfterStart {
+interface TaskAfterStartLifeCycle {
     onAfterStart(): void;
 }
 
 export { TaskContext }
 export { TaskObservable }
+export { TaskBeforeStartLifeCycle as OnBeforeStart }
+export { TaskAfterStartLifeCycle as OnAfterStart }
+export * from "./decorators";

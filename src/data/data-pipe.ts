@@ -1,45 +1,9 @@
-import { Accumulator, DataPipe } from "./decorators";
+import { IDataSchemaNode } from "./data-schema";
 
-export enum EDataSchemaType {
-    NUMBER,
-    TEXT,
-    URL,
-    EMAIL,
-    FILE
-}
-
-export class DataSchema {
-    type!: EDataSchemaType;
-    default: any;
-    required: boolean = false;
-}
-
-declare type DataSetSchema = DataSchema | Array<DataSchema> | Map<string, DataSchema>;
-
-export class DataNode {
-    value: string;
-    protected constructor(value: any) {
-        this.value = String(value);
+export abstract class BaseDataPipe<T extends IDataSchemaNode> {
+    protected data: T;
+    constructor(data: T) {
+        this.data = data;
     }
-
+    public abstract accumulate(data: IDataSchemaNode, argKey?: string): void;
 }
-export class TextDataNode extends DataNode {
-    private constructor(value: string) {
-        super(value);
-    }
-
-
-}
-
-export class NumberDataNode {
-    value: string;
-    private constructor(value: any) {
-        this.value = String(value);
-    }
-}
-
-
-export declare type Data = DataNode | Array<DataNode> | Map<string, DataNode>;
-
-
-
