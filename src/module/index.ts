@@ -1,4 +1,3 @@
-
 interface ModuleDecoratorOptions {
     decalration: Array<any>;
     imports: Array<any>;

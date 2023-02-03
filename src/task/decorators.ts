@@ -1,5 +1,5 @@
 
-import *  as TaskDecoratorKeys from "../coniguration/decorators/task-decorator.config";
+import { TaskDecoratorKeys } from "core/configuration/decorators";
 import * as path from "path";
 
 export interface TaskDecoratorOptions {
