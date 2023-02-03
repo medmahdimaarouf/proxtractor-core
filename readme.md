@@ -151,9 +151,9 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - ✔ Make task loader.
 - ✔ make task xml parser.
 - ✔ make a framwork logger ( log events => server logs + stdout logger => system logs) .
-- ✕ make driver resolver .
-    - ✕ make agent resolver.
-    - ✕ make driver common tasks/pipes resolver.    
+- ✔ make driver resolver .
+    - ✔ make agent resolver.
+    - ✔ make driver common tasks/pipes resolver.    
 - ✕ make data schema resolver .
 - ✕ make tasks/pipes register .
 - ✕ make concret task script hirarchy ( this should be as a runner inputs) .
