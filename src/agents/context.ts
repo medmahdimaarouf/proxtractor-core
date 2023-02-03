@@ -1,11 +1,10 @@
-/**
- * Class Agent take T native agent type .
- */
+
+import { Agent } from "./abstraction";
 
 export interface IAgentContext {
 
 }
-export class AgentContext<T> implements IAgentContext {
+export class AgentContext<T extends Agent> implements IAgentContext {
     public agent: T;
     constructor(agent: T) {
         this.agent = agent;
