@@ -6,8 +6,8 @@ export abstract class BrowserAgent implements Agent {
     private wsEndPoint: string;
     private userAgent: string;
 
-    abstract getPages<T>(): Array<T>;
-    abstract getPage<T>(index: number): T;
+    abstract getPages<T>(): Promise<Array<T>>;
+    abstract getPage<T>(index: number): Promise<T>;
     abstract close(): void;
 }
 

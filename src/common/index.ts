@@ -1,7 +1,8 @@
-import { Module } from "../module";
+import { config } from "process";
+import { PrxModule, Module } from "../module";
 import { ArrayDataPipe, MapDataPipe } from "./pipes";
 
-@Module({
+@PrxModule({
     decalration: [
         ArrayDataPipe,
         MapDataPipe
@@ -12,5 +13,17 @@ import { ArrayDataPipe, MapDataPipe } from "./pipes";
         MapDataPipe
     ]
 })
-export class CommonModule { }
+export class CommonModule extends Module {
+    private static instance: CommonModule;
+    private constructor() {
+        super()
+    }
+    forChild = (config?: any): Module => {
+        return new CommonModule();
+    }
+    forRoot = (config?: any): Module => {
+        return new CommonModule();
+    }
+}
+
 export * from "./pipes";
