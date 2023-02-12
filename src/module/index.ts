@@ -1,3 +1,4 @@
+import { ModuleDecoratorKeys } from "../configuration";
 import { PrxChildModuleConfig, PrxRootModuleConfig } from "./config";
 
 interface PrxModuleDecoratorOptions {
@@ -7,10 +8,10 @@ interface PrxModuleDecoratorOptions {
 }
 export function PrxModule(options: PrxModuleDecoratorOptions) {
     return function (constructor: Function) {
-        Reflect.defineMetadata('name', constructor.name, constructor);
-        Reflect.defineMetadata('decalration', options.decalration, constructor);
-        Reflect.defineMetadata('imports', options.imports, constructor);
-        Reflect.defineMetadata('exports', options.exports, constructor);
+        Reflect.defineMetadata(ModuleDecoratorKeys.MODULE_DECORATOR_NAME_KEY, constructor.name, constructor);
+        Reflect.defineMetadata(ModuleDecoratorKeys.MODULE_DECORATOR_DECLARATIONS_KEY, options.decalration, constructor);
+        Reflect.defineMetadata(ModuleDecoratorKeys.MODULE_DECORATOR_IMPORTS_KEY, options.imports, constructor);
+        Reflect.defineMetadata(ModuleDecoratorKeys.MODULE_DECORATOR_EXPORTS_KEY, options.exports, constructor);
     };
 }
 

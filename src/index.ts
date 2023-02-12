@@ -8,4 +8,5 @@ export * from "./module";
 export * from "./common";
 export * from "./logger";
 export * from "./driver";
+export * from "./configuration";
 export * from "./environment";
