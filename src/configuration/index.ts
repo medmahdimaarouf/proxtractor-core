@@ -1,1 +1,1 @@
-export * as DecoratorsConfig from "./decorators";
+export * from "./decorators";
