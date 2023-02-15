@@ -1,7 +1,7 @@
 import { BaseDataPipe, IDataSchemaNode, MapDataSchemaNode, SetDataSchemaNode } from "../data";
-import { DataPipe } from "../data/decorators";
+import { PrxDataPipe } from "../data/decorators";
 
-@DataPipe({
+@PrxDataPipe({
     name: 'Array'
 })
 export class ArrayDataPipe extends BaseDataPipe<SetDataSchemaNode>{
@@ -10,7 +10,7 @@ export class ArrayDataPipe extends BaseDataPipe<SetDataSchemaNode>{
     }
 }
 
-@DataPipe({
+@PrxDataPipe({
     name: 'Map'
 })
 export class MapDataPipe extends BaseDataPipe<MapDataSchemaNode>{

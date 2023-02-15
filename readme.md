@@ -20,6 +20,27 @@ $ npm install -g @proxtarctor/cli
 
 ```
 
+## Pipe example should be
+
+```
+@PrxPipe({
+    // required for task xml selector 
+    name:"my-pipe",
+})
+export class MyPipe extends BaseDataPipe<DataNode>{
+
+    accumulate(value:DataNode):void{
+
+    }
+
+    @Accumulator({name:"email",required:boolean})
+    accumulateEmail(value:DataNode):void{
+        //accumulate your nodeValue data fields/items.
+        this.node.value = value;
+    }
+}
+```
+
 ## Action example should be
 
 ```

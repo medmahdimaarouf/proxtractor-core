@@ -4,13 +4,15 @@ export interface DataPipeDecoratorOptions {
 }
 
 export interface DataPipeAccumulatorMethodArgumentDecoratorOptions {
-    name: string;
-    required: boolean;
-    default?: any
+    name?: string;
+    required?: boolean;
+    default?: any;
+    options?: Array<{ type: Object, value: any }>
 }
 
-export function DataPipe(options: DataPipeDecoratorOptions) {
+export function PrxDataPipe(options: DataPipeDecoratorOptions) {
     return function (constructor: Function) {
+        Reflect.defineMetadata('instanceOf', 'DataPipe', constructor)
         Reflect.defineMetadata('name', options.name, constructor);
     };
 }
@@ -22,13 +24,11 @@ export function DataPipe(options: DataPipeDecoratorOptions) {
 
 export function Accumulator(options: DataPipeAccumulatorMethodArgumentDecoratorOptions): PropertyDecorator {
     return function (target, property) {
-        /* var classConstructor = target.constructor;
-         let taskOptions: any[] = Reflect.getMetadata('options', classConstructor) || [];
-         if (!options.name) options.name = property.toString();
-         taskOptions.push(options);
- 
-         Reflect.defineMetadata('options', taskOptions, classConstructor);
-        */
+        var classConstructor = target.constructor;
+        let taskOptions: any[] = Reflect.getMetadata('options', classConstructor) || [];
+        if (!options.name) options.name = property.toString();
+        taskOptions.push(options);
+        Reflect.defineMetadata('options', taskOptions, classConstructor);
     };
 }
 
