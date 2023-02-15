@@ -23,7 +23,7 @@ $ npm install -g @proxtarctor/cli
 ## Action example should be
 
 ```
-@Action({
+@PrxAction({
     // required for task xml selector 
     selector:"my-action",
 })
@@ -43,7 +43,7 @@ NB : - Action can have pipe class as a injected dependency
 
 ## Task example should be
 ```
-@Task({
+@PrxTask({
      /**
         This define the tasks switable drivers.
     */
@@ -96,7 +96,7 @@ export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
 </task>
 
 ```
-## Proxtractor porject
+## Proxtractor porject ( deprecated )
 ```
 @Proxtarctor({
     /***
@@ -126,7 +126,7 @@ export class Project{
     */
 }
 ```
-## Project schemantics
+## Project schemantics ( to be updated in order of starter projects )
 
 ```
 src
@@ -164,7 +164,7 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - Proxtractor json maniest files for drivers/projects.
 - update module/driver diffs and annotation
 
-@Module({
+@PrxModule({
     driver:{
         agent
     }

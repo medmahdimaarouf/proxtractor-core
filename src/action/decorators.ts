@@ -1,5 +1,6 @@
 import { ActionDecoratorKeys } from "../configuration";
 import "reflect-metadata";
+import { Target } from "puppeteer";
 export interface ActionDecoratorOptions {
     selector: string,
     dataPipe?: Object,
@@ -15,8 +16,9 @@ export interface ActionDataSourceDecoratorOptions {
     name: string;
 }
 
-export function Action(options: ActionDecoratorOptions) {
+export function PrxAction(options: ActionDecoratorOptions) {
     return function (constructor: Function) {
+        Reflect.defineMetadata("instanceOf", "Action", constructor);
         Reflect.defineMetadata(ActionDecoratorKeys.ACTION_DECORATOR_SELECTOR_KEY, options.selector, constructor);
         Reflect.defineMetadata(ActionDecoratorKeys.ACTION_DECORATOR_PIPE_KEY, options.dataPipe, constructor);
     };
