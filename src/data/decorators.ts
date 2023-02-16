@@ -25,10 +25,10 @@ export function PrxDataPipe(options: DataPipeDecoratorOptions) {
 export function Accumulator(options: DataPipeAccumulatorMethodArgumentDecoratorOptions): PropertyDecorator {
     return function (target, property) {
         var classConstructor = target.constructor;
-        let taskOptions: any[] = Reflect.getMetadata('options', classConstructor) || [];
+        let taskOptions: any[] = Reflect.getMetadata('accumulators', classConstructor) || [];
         if (!options.name) options.name = property.toString();
         taskOptions.push(options);
-        Reflect.defineMetadata('options', taskOptions, classConstructor);
+        Reflect.defineMetadata('accumulators', taskOptions, classConstructor);
     };
 }
 
