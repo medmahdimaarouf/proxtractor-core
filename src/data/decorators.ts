@@ -1,6 +1,7 @@
+import { DataPipeDecoratorKeys } from "../configuration";
 
 export interface DataPipeDecoratorOptions {
-    name: string,
+    selector: string,
 }
 
 export interface DataPipeAccumulatorMethodArgumentDecoratorOptions {
@@ -13,7 +14,7 @@ export interface DataPipeAccumulatorMethodArgumentDecoratorOptions {
 export function PrxDataPipe(options: DataPipeDecoratorOptions) {
     return function (constructor: Function) {
         Reflect.defineMetadata('instanceOf', 'DataPipe', constructor)
-        Reflect.defineMetadata('name', options.name, constructor);
+        Reflect.defineMetadata(DataPipeDecoratorKeys.DATAPIPE_DECORATOR_SELECTOR_KEY, options.selector, constructor);
     };
 }
 /**
@@ -24,11 +25,10 @@ export function PrxDataPipe(options: DataPipeDecoratorOptions) {
 
 export function Accumulator(options: DataPipeAccumulatorMethodArgumentDecoratorOptions): PropertyDecorator {
     return function (target, property) {
-        var classConstructor = target.constructor;
-        let taskOptions: any[] = Reflect.getMetadata('accumulators', classConstructor) || [];
+        let pipeAccumulators: any[] = Reflect.getOwnMetadata(DataPipeDecoratorKeys.DATAPIPE_DECORATOR_ACCUMULATORS_KEY, target.constructor) || [];
         if (!options.name) options.name = property.toString();
-        taskOptions.push(options);
-        Reflect.defineMetadata('accumulators', taskOptions, classConstructor);
+        pipeAccumulators.push(options);
+        Reflect.defineMetadata(DataPipeDecoratorKeys.DATAPIPE_DECORATOR_ACCUMULATORS_KEY, pipeAccumulators, target.constructor);
     };
 }
 
