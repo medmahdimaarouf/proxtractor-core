@@ -4,7 +4,9 @@ interface PrxModuleDecoratorOptions {
     decalration: Array<any>;
     imports: Array<any>;
     exports: Array<any>;
+    extendedActions: Array<Object>;
 }
+
 export function PrxModule(options: PrxModuleDecoratorOptions) {
     return function (constructor: Function) {
         Reflect.defineMetadata("instanceOf", "Module", constructor);
