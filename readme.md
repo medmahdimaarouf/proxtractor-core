@@ -117,36 +117,6 @@ export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
 </task>
 
 ```
-## Proxtractor porject ( deprecated )
-```
-@Proxtarctor({
-    /***
-        This include proxtractor drivers layers .
-            + Browser agent drivers.
-                - proxtracor puppeteeur .
-                - proxtractor selenium .
-                - proxtractor Phantom .
-                ...
-            + Http agent drivers
-                - proxtractor Axios .
-                ...
-    **/
-    drivers:[],
-    /***
-        This include customized tasks + driver preefined tasks.
-    **/
-    tasks:[],
-    /**
-        This define the tasks hirarchy in xml format.
-    */
-    template:"robot.xml"
-})
-export class Project{
-    /*
-        Project lifesycles to be implemented here .
-    */
-}
-```
 ## Project schemantics ( to be updated in order of starter projects )
 
 ```
@@ -163,7 +133,27 @@ package.json
 tsconig.json  
 readme.md
 ```
+#Proxtarctor modules design 
 
+```
+@PrxModule({
+    // actions to be declared for driver module
+    extendedActions:[],
+    // deprecated option
+    declarations:[],
+    imports:[],
+    exports:[],
+})
+export class MyModule implements RouteModule,ChildModule{
+    forRoot(config:ModuleConfig):Module{
+
+    }
+
+    forChild(config:ModuleConfig):Module{
+        
+    }
+}
+```
 # Features 
 
 Task Option Multi-selection value options ( example : button type in click puppeteer action .)
@@ -185,10 +175,5 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - Proxtractor json maniest files for drivers/projects.
 - update module/driver diffs and annotation
 
-@PrxModule({
-    driver:{
-        agent
-    }
-})
 
 
