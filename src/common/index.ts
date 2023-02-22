@@ -3,7 +3,6 @@ import { PrxModule, Module } from "../module";
 import { ArrayDataPipe, MapDataPipe } from "./pipes";
 
 @PrxModule({
-    extendedActions: [],
     decalration: [
         ArrayDataPipe,
         MapDataPipe

@@ -4,7 +4,7 @@ interface PrxModuleDecoratorOptions {
     decalration: Array<any>;
     imports: Array<any>;
     exports: Array<any>;
-    extendedActions: Array<Object>;
+    driver?: Object;
 }
 
 export function PrxModule(options: PrxModuleDecoratorOptions) {
@@ -14,5 +14,7 @@ export function PrxModule(options: PrxModuleDecoratorOptions) {
         Reflect.defineMetadata(ModuleDecoratorKeys.MODULE_DECORATOR_DECLARATIONS_KEY, options.decalration, constructor);
         Reflect.defineMetadata(ModuleDecoratorKeys.MODULE_DECORATOR_IMPORTS_KEY, options.imports, constructor);
         Reflect.defineMetadata(ModuleDecoratorKeys.MODULE_DECORATOR_EXPORTS_KEY, options.exports, constructor);
+        Reflect.defineMetadata(ModuleDecoratorKeys.MODULE_DECORATOR_DRIVER_KEY, options.driver, constructor);
+
     };
 }
