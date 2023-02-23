@@ -1,11 +1,7 @@
-export interface ModuleConfig {
-    extendedActions?: Array<Object>;
-}
-
-export interface PrxRootModuleConfig extends ModuleConfig {
+export interface PrxRootModuleConfig {
 
 }
 
-export interface PrxChildModuleConfig extends ModuleConfig {
+export interface PrxChildModuleConfig {
 
 }
