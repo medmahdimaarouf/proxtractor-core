@@ -5,11 +5,11 @@ interface ILog {
 }
 
 export abstract class AbstractLogger {
-    abstract error(...args): void;
+    abstract error(...args: []): void;
 
-    abstract log(...args): void;
+    abstract log(...args: []): void;
 
-    abstract debug(...args): void;
+    abstract debug(...args: []): void;
 }
 
 class ServerLogger extends AbstractLogger {
@@ -19,15 +19,15 @@ class ServerLogger extends AbstractLogger {
         super()
     }
 
-    error(...args): void {
+    error(...args: []): void {
         ServerLogger.eventEmiter.next({ type: 'error', message: args.join(' ') })
     }
 
-    log(...args): void {
+    log(...args: []): void {
         ServerLogger.eventEmiter.next({ type: 'log', message: args.join(' ') })
     }
 
-    debug(...args): void {
+    debug(...args: []): void {
         ServerLogger.eventEmiter.next({ type: 'debug', message: args.join(' ') })
     }
 }
@@ -38,15 +38,15 @@ class SystemLogger extends AbstractLogger {
         super()
     }
 
-    error(...args): void {
+    error(...args: []): void {
         console.error(args)
     }
 
-    log(...args): void {
+    log(...args: []): void {
         console.log(args)
     }
 
-    debug(...args): void {
+    debug(...args: []): void {
         console.debug(args)
     }
 }
