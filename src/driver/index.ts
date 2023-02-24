@@ -18,11 +18,10 @@ export class ConfiguredDriver<C extends IDriverConfiguration> {
 }
 
 export interface AgentDriver<T extends Agent> {
-    load(): AgentDriver<T>;
+    getAgent(): Promise<T>;
 }
 
 export interface BrowserAgentDriver<T extends BrowserAgent> extends AgentDriver<T> {
-    getAgent(): Promise<T>;
     closeAgent(): void;
 }
 

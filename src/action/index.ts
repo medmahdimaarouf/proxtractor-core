@@ -1,17 +1,28 @@
 import { Observable } from "rxjs";
-import { Agent, IAgentContext } from "../agents";
+import { Agent } from "../agents";
+import { BaseDataPipe, IDataSchemaNode } from "../data";
+import { ActionObservable } from "./action-observable";
 import { ActionContext } from "./context";
 import { Option } from "./decorators";
-import { ActionObservable } from "./action-observable";
 
-export abstract class BaseAction<T extends Agent> {
+export abstract class Action<A extends Agent> {
     @Option({ name: 'label', required: true })
     protected label: string;
     @Option({ name: 'important', required: true })
     protected required: boolean = true;
-    context: T;
+    context: A;
 
-    abstract start(context: ActionContext<T>): Observable<ActionContext<T>>;
+    abstract start(context: ActionContext<A>): Observable<ActionContext<A>>;
+}
+
+export abstract class DataAction<A extends Agent, D extends IDataSchemaNode> extends BaseDataPipe<D> {
+    @Option({ name: 'label', required: true })
+    protected label: string;
+    @Option({ name: 'important', required: true })
+    protected required: boolean = true;
+    context: A;
+
+    abstract start(context: ActionContext<A>): Observable<ActionContext<A>>;
 }
 
 export interface OnBeforeStart {
