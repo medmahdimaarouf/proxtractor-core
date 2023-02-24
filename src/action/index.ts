@@ -1,17 +1,17 @@
 import { Observable } from "rxjs";
-import { IAgentContext } from "../agents";
+import { Agent, IAgentContext } from "../agents";
 import { ActionContext } from "./context";
 import { Option } from "./decorators";
 import { ActionObservable } from "./action-observable";
 
-export abstract class BaseAction<T extends ActionContext<IAgentContext>> {
+export abstract class BaseAction<T extends Agent> {
     @Option({ name: 'label', required: true })
     protected label: string;
     @Option({ name: 'important', required: true })
     protected required: boolean = true;
     context: T;
 
-    abstract start(context: T): Observable<T>;
+    abstract start(context: ActionContext<T>): Observable<ActionContext<T>>;
 }
 
 export interface OnBeforeStart {
