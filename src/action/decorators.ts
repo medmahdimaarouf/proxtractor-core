@@ -1,5 +1,7 @@
 import { ActionDecoratorKeys } from "../configuration";
 import "reflect-metadata";
+import { Target } from "puppeteer";
+import { BaseAction } from ".";
 export interface ActionDecoratorOptions {
     selector: string,
     dataPipe?: Object,
@@ -15,8 +17,9 @@ export interface ActionDataSourceDecoratorOptions {
     name: string;
 }
 
-export function Action(options: ActionDecoratorOptions) {
+export function PrxAction(options: ActionDecoratorOptions) {
     return function (constructor: Function) {
+        Reflect.defineMetadata("instanceOf", "Action", constructor);
         Reflect.defineMetadata(ActionDecoratorKeys.ACTION_DECORATOR_SELECTOR_KEY, options.selector, constructor);
         Reflect.defineMetadata(ActionDecoratorKeys.ACTION_DECORATOR_PIPE_KEY, options.dataPipe, constructor);
     };
@@ -24,12 +27,10 @@ export function Action(options: ActionDecoratorOptions) {
 
 export function Option(options: ActionOptionDecoratorOptions): PropertyDecorator {
     return function (target, property) {
-        var classConstructor = target.constructor;
-        let ActionOptions: any[] = Reflect.getMetadata(ActionDecoratorKeys.ACTION_DECORATOR_OPTIONS_KEY, classConstructor) || [];
+        let actionOptions: any[] = Reflect.getOwnMetadata(ActionDecoratorKeys.ACTION_DECORATOR_OPTIONS_KEY, target.constructor) || [];
         if (!options.name) options.name = property.toString();
-        ActionOptions.push(options);
-
-        Reflect.defineMetadata(ActionDecoratorKeys.ACTION_DECORATOR_OPTIONS_KEY, ActionOptions, classConstructor);
+        actionOptions.push(options);
+        Reflect.defineMetadata(ActionDecoratorKeys.ACTION_DECORATOR_OPTIONS_KEY, actionOptions, target.constructor);
     };
 }
 

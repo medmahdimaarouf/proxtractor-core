@@ -1,17 +1,20 @@
+import { DataPipeDecoratorKeys } from "../configuration";
 
 export interface DataPipeDecoratorOptions {
-    name: string,
+    selector: string,
 }
 
 export interface DataPipeAccumulatorMethodArgumentDecoratorOptions {
-    name: string;
-    required: boolean;
-    default?: any
+    name?: string;
+    required?: boolean;
+    default?: any;
+    options?: Array<{ type: Object, value: any }>
 }
 
-export function DataPipe(options: DataPipeDecoratorOptions) {
+export function PrxDataPipe(options: DataPipeDecoratorOptions) {
     return function (constructor: Function) {
-        Reflect.defineMetadata('name', options.name, constructor);
+        Reflect.defineMetadata('instanceOf', 'DataPipe', constructor)
+        Reflect.defineMetadata(DataPipeDecoratorKeys.DATAPIPE_DECORATOR_SELECTOR_KEY, options.selector, constructor);
     };
 }
 /**
@@ -22,13 +25,10 @@ export function DataPipe(options: DataPipeDecoratorOptions) {
 
 export function Accumulator(options: DataPipeAccumulatorMethodArgumentDecoratorOptions): PropertyDecorator {
     return function (target, property) {
-        /* var classConstructor = target.constructor;
-         let taskOptions: any[] = Reflect.getMetadata('options', classConstructor) || [];
-         if (!options.name) options.name = property.toString();
-         taskOptions.push(options);
- 
-         Reflect.defineMetadata('options', taskOptions, classConstructor);
-        */
+        let pipeAccumulators: any[] = Reflect.getOwnMetadata(DataPipeDecoratorKeys.DATAPIPE_DECORATOR_ACCUMULATORS_KEY, target.constructor) || [];
+        if (!options.name) options.name = property.toString();
+        pipeAccumulators.push(options);
+        Reflect.defineMetadata(DataPipeDecoratorKeys.DATAPIPE_DECORATOR_ACCUMULATORS_KEY, pipeAccumulators, target.constructor);
     };
 }
 
