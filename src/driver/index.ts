@@ -1,8 +1,6 @@
 import { Agent, BrowserAgent, HttpAgent } from "../agents";
 
-export interface IDriverConfiguration {
-
-}
+export interface IDriverConfiguration { }
 
 export class ConfiguredDriver<C extends IDriverConfiguration> {
     protected conig: C;
