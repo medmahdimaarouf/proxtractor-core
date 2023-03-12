@@ -8,8 +8,7 @@ export abstract class BrowserAgent extends Agent {
 
     abstract getPages<T>(): Promise<Array<T>>;
     abstract getPage<T>(index: number): Promise<T>;
-    abstract getNewPage<T>(): Promise<T>;
-    abstract getCurrentPage<T>(): Promise<T>;
+    abstract newPage<T>(): Promise<T>;
     abstract close(): void;
 }
 

@@ -2,7 +2,7 @@ import { BaseDataPipe, IDataSchemaNode, MapDataSchemaNode, SetDataSchemaNode } f
 import { PrxDataPipe } from "../data/decorators";
 
 @PrxDataPipe({
-    selector: 'array-pipe'
+    selector: 'Array'
 })
 export class ArrayDataPipe extends BaseDataPipe<SetDataSchemaNode>{
     public accumulate(data: IDataSchemaNode, argKey?: string): void {
@@ -11,7 +11,7 @@ export class ArrayDataPipe extends BaseDataPipe<SetDataSchemaNode>{
 }
 
 @PrxDataPipe({
-    selector: 'map-pipe'
+    selector: 'Map'
 })
 export class MapDataPipe extends BaseDataPipe<MapDataSchemaNode>{
     public accumulate(data: IDataSchemaNode, argKey?: string): void {

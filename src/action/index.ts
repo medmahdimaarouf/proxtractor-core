@@ -12,7 +12,7 @@ export abstract class Action<A extends Agent> {
     protected required: boolean = true;
     context: A;
 
-    abstract start(context: ActionContext<A>): Observable<ActionContext<A>>;
+    abstract start(context: ActionContext<A>): ActionObservable<ActionContext<A>>;
 }
 
 export abstract class DataAction<A extends Agent, D extends IDataSchemaNode> extends BaseDataPipe<D> {
@@ -22,7 +22,7 @@ export abstract class DataAction<A extends Agent, D extends IDataSchemaNode> ext
     protected required: boolean = true;
     context: A;
 
-    abstract start(context: ActionContext<A>): Observable<ActionContext<A>>;
+    abstract start(context: ActionContext<A>): ActionObservable<ActionContext<A>>;
 }
 
 export interface OnBeforeStart {

@@ -3,7 +3,7 @@ import { ModuleDecoratorKeys } from "../configuration";
 interface PrxModuleDecoratorOptions {
     decalration: Array<any>;
     imports: Array<any>;
-    exports?: Array<any>;
+    exports: Array<any>;
     driver?: Object;
 }
 
