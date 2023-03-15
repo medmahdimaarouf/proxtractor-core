@@ -7,8 +7,10 @@ export interface IActionContext {
 
 export class ActionContext<T extends Agent> implements IActionContext {
     agent: T;
-    constructor(agent: T) {
+    parent?: IActionContext;
+    constructor(agent: T, parent?: IActionContext) {
         this.agent = agent;
+        this.parent = parent;
     }
 }
 
