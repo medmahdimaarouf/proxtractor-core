@@ -27,16 +27,16 @@ $ npm install -g @proxtarctor/cli
     // required for task xml selector 
     name:"my-pipe",
 })
-export class MyPipe extends BaseDataPipe<DataNode>{
+export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
 
-    accumulate(value:DataNode):void{
+    accumulate(value:IDataSchemaNode):void{
 
     }
 
     @Accumulator({name:"email",required:boolean})
-    accumulateEmail(value:DataNode):void{
+    accumulateEmail(value:TextSchemaNode):void{
         //accumulate your nodeValue data fields/items.
-        this.node.value = value;
+        this.value = value;
     }
 }
 ```
@@ -45,18 +45,19 @@ export class MyPipe extends BaseDataPipe<DataNode>{
 
 ```
 @PrxAction({
-    // required for task xml selector 
-    selector:"my-action",
+    // required for task xml template 
+    template:"my-action",
 })
 export class MyAction extends BaseAction<Agent>{
 
     @Option({name:string,required:boolean})
-    //if the action hasn't data pipe , the action will be supposed as a mutation action.
-    @Pipe()
-    pipe:DataPipe;
-    /*
-        Task lifesycles to be implemented here .
-    */
+
+    start(context:ActionContext<Agent>):ActionObservable<ActionContext<Agent>>{
+        return new ActionObservable((async subscriber=>{
+            await subscriber.next(context);
+            subscriber.complete()
+        }))
+    }
 }
 ```
 NB : - Action can have pipe class as a injected dependency 
@@ -108,7 +109,7 @@ export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
                 If you do not give a pipe accumulator key , the engine will use default pipe accumulator.
                 If the key is not found , it will use argumented pipe accumulator.
                 -->
-            <action-selector pipe-option-key="value">
+            <action-selector pipe-option-key="value" for="parent-pipe-accumulator">
             </action-selector>
             <action-selector>
             </action-selector>
@@ -137,21 +138,15 @@ readme.md
 
 ```
 @PrxModule({
-    // actions to be declared for driver module
-    extendedActions:[],
     // deprecated option
     declarations:[],
     imports:[],
     exports:[],
+    // driver usage in this module
+    driver:MyDriver
 })
 export class MyModule implements RouteModule,ChildModule{
-    forRoot(config:ModuleConfig):Module{
-
-    }
-
-    forChild(config:ModuleConfig):Module{
-        
-    }
+    
 }
 ```
 # Features 
