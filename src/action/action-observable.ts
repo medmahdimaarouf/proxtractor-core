@@ -9,14 +9,14 @@ enum EActionObservableStatus {
 }
 
 export class ActionObservableSubscriber<C extends IActionContext>{
-    private observable: ActionObservable<C>;
-    private nextCallBack: (result: C) => void;
+    //private observable: ActionObservable<C>;
+    private nextCallBack: (context: C) => void;
     private errorCallBack?: (error: any) => void;
-    private completedCallback?: () => void;
+    private completedCallback?: (context: C) => void;
     constructor(callabacks: {
         nextCallBack: (result: C) => void,
         errorCallBack?: (error: any) => void,
-        completedCallback?: () => void
+        completedCallback?: (context: C) => void
     }) {
         this.nextCallBack = callabacks.nextCallBack;
         this.errorCallBack = callabacks.errorCallBack;
@@ -30,8 +30,8 @@ export class ActionObservableSubscriber<C extends IActionContext>{
         if (this.errorCallBack) return this.errorCallBack(error);
     }
 
-    public complete(): void {
-        if (this.completedCallback) return this.completedCallback();
+    public complete(context: C): void {
+        if (this.completedCallback) return this.completedCallback(context);
     }
 }
 
@@ -44,7 +44,7 @@ export class ActionObservable<C extends IActionContext>{
     constructor(subscriber: (subscriber: ActionObservableSubscriber<C>) => Promise<void>) {
         this._subscribtion = subscriber;
     }
-    async subscribe(next: (result: C) => void, error?: (error: any) => void, completed?: () => void, isAsync: boolean = false) {
+    async subscribe(next: (result: C) => void, error?: (error: any) => void, completed?: () => void, isAsync?: boolean) {
         this.subscriber = new ActionObservableSubscriber<C>({ nextCallBack: next, errorCallBack: error, completedCallback: completed });
         if (isAsync) {
             await this._subscribtion(this.subscriber);
