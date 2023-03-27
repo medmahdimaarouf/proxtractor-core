@@ -2,7 +2,7 @@ import { DriverDecoratorKeys } from "../configuration";
 
 interface DriverDecoratorOptions {
     agent: Object;
-    baseAction: Object;
+    baseAction?: Object;
 }
 export function PrxDriver(options: DriverDecoratorOptions) {
     return function (constructor: Function) {
