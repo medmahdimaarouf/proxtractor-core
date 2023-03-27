@@ -1,6 +1,5 @@
 import { ActionDecoratorKeys } from "../configuration";
 import "reflect-metadata";
-import { Target } from "puppeteer";
 
 export interface ActionDecoratorOptions {
     selector: string,
