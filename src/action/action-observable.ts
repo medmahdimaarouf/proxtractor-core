@@ -44,7 +44,7 @@ export class ActionObservable<C extends IActionContext>{
     constructor(subscriber: (subscriber: ActionObservableSubscriber<C>) => Promise<void>) {
         this._subscribtion = subscriber;
     }
-    async subscribe(next: (result: C) => void, error?: (error: any) => void, completed?: () => void, isAsync?: boolean) {
+    async subscribe(next: (context: C) => void, error?: (error: any) => void, completed?: (context: C) => void, isAsync?: boolean) {
         this.subscriber = new ActionObservableSubscriber<C>({ nextCallBack: next, errorCallBack: error, completedCallback: completed });
         if (isAsync) {
             await this._subscribtion(this.subscriber);
