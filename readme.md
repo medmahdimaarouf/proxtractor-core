@@ -16,7 +16,7 @@ Read more [here](https://docs.proxtractor.com/cli/overview).
 ## Installation
 
 ```
-$ npm install -g @proxtarctor/cli
+$ npm install -g @proxtractor/cli
 
 ```
 
