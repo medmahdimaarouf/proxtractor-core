@@ -25,7 +25,7 @@ export interface BrowserAgentDriver<T extends BrowserAgent> extends AgentDriver<
     closeAgent(): void;
 }
 
-export interface HttpBrowserAgentDriver<T extends HttpAgent> extends AgentDriver<T> {
+export interface HttpAgentDriver<T extends HttpAgent> extends AgentDriver<T> {
 
 }
 
