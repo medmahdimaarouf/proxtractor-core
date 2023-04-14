@@ -14,11 +14,10 @@ export abstract class BrowserAgent extends Agent {
 
 
 export abstract class HttpAgent extends Agent {
-    abstract post(url: string, options?: { params: Map<string, string>, body: Object, headers: Map<string, string> }): Promise<Response>;
-    abstract get(url: string, options?: { params: Map<string, string>, headers: Map<string, string> }): Promise<Response>;
-
-    abstract put(url: string, options?: { params: Map<string, string>, body: Object, headers: Map<string, string> }): Promise<Response>;
-    abstract patch(url: string, options?: { params: Map<string, string>, body: Object, headers: Map<string, string> }): Promise<Response>;
-    abstract delete(url: string, options?: { params: Map<string, string>, body: Object, headers: Map<string, string> }): Promise<Response>;
+    abstract post<T>(url: string, options?: { params: Map<string, string>, body: Object, headers: Map<string, string> }): Promise<T>;
+    abstract get<T>(url: string, options?: { params: Map<string, string>, headers: Map<string, string> }): Promise<T>;
+    abstract put<T>(url: string, options?: { params: Map<string, string>, body: Object, headers: Map<string, string> }): Promise<T>;
+    abstract patch<T>(url: string, options?: { params: Map<string, string>, body: Object, headers: Map<string, string> }): Promise<T>;
+    abstract delete<T>(url: string, options?: { params: Map<string, string>, body: Object, headers: Map<string, string> }): Promise<T>;
 
 }

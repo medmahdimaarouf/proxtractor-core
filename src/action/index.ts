@@ -10,7 +10,7 @@ export abstract class Action<A extends Agent> {
     protected label: string;
     @Option({ name: 'important', required: true })
     protected required: boolean = true;
-    context: A;
+    agent: A;
 
     abstract start(context: ActionContext<A>): ActionObservable<ActionContext<A>>;
 }
@@ -20,7 +20,7 @@ export abstract class DataAction<A extends Agent, D extends IDataSchemaNode> ext
     protected label: string;
     @Option({ name: 'important', required: true })
     protected required: boolean = true;
-    context: A;
+    agent: A;
 
     abstract start(context: ActionContext<A>): ActionObservable<ActionContext<A>>;
 }
