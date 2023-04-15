@@ -162,8 +162,8 @@ Task Option Multi-selection value options ( example : button type in click puppe
     - ✔ make driver common tasks/pipes resolver.    
 - ✕ make data schema resolver .
 - ✕ make tasks/pipes register .
-- ✕ make concret task script hirarchy ( this should be as a runner inputs) .
-- ✕ make task runner .
+- ✔ make concret task script hirarchy ( this should be as a runner inputs) .
+- ✔ make task runner .
 
 ##ATTENTION : 
 - Proxtractor multi-driver is disabled by this way.
