@@ -21,23 +21,23 @@ export class SystemLogger extends Logger {
     constructor() {
         super()
     }
-    debug(message: any, ...args): void {
-        this.info(args)
+    debug(message: any, ...args: []): void {
+        this.info(message, ...args)
     }
 
-    success(message: any, ...args): void {
+    success(message: any, ...args: []): void {
         return log(`-[${moment(new Date()).format('DD/MM/YYYY hh:mm:ss')}] `, chalk.greenBright('SUCCESS : ', message, args))
     }
 
-    error(message: any, ...args): void {
+    error(message: any, ...args: []): void {
         return log(`-[${moment(new Date()).format('DD/MM/YYYY hh:mm:ss')}] `, chalk.redBright('ERROR : ', message, args));
     }
 
-    info(message: any, ...args): void {
+    info(message: any, ...args: []): void {
         return log(`-[${moment(new Date()).format('DD/MM/YYYY hh:mm:ss')}] `, LINFO('INFO : ', message, args));
     }
 
-    warrning(message: any, ...args): void {
+    warrning(message: any, ...args: []): void {
         return log(`-[${moment(new Date()).format('DD/MM/YYYY hh:mm:ss')}] `, LWarrning('WARRNING : ', message, args));
     }
 }
