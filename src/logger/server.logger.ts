@@ -3,7 +3,7 @@ import { Logger } from "./logger";
 
 interface IServerLog {
     message: string,
-    type: 'error' | 'log' | 'debug';
+    type: 'error' | 'log' | 'debug' | 'warrning';
 }
 
 
@@ -28,5 +28,9 @@ class ServerLogger extends Logger {
 
     debug(message: any, ...args: []): void {
         ServerLogger.eventEmiter.next({ type: 'debug', message: [message, ...args].join(' ') })
+    }
+
+    warrning(message: any, ...args: []): void {
+        ServerLogger.eventEmiter.next({ type: 'warrning', message: [message, ...args].join(' ') })
     }
 }
