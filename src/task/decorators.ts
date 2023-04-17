@@ -3,7 +3,7 @@ import { TaskDecoratorKeys } from "../configuration/decorators";
 import * as path from "path";
 
 export interface TaskDecoratorOptions {
-    name: string,
+    name?: string,
     template: string,
 }
 

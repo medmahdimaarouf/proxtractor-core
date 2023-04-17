@@ -5,9 +5,9 @@ export interface IDriverConfiguration {
 }
 
 export class ConfiguredDriver<C extends IDriverConfiguration> {
-    protected conig: C;
+    protected config: C;
     constructor(c: C) {
-        this.conig = c;
+        this.config = c;
     }
     static forRoot<C extends IDriverConfiguration>(c: IDriverConfiguration): ConfiguredDriver<IDriverConfiguration> {
         return new ConfiguredDriver(c);

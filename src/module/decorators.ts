@@ -1,9 +1,9 @@
 import { ModuleDecoratorKeys } from "../configuration";
 
 interface PrxModuleDecoratorOptions {
-    decalration: Array<any>;
-    imports: Array<any>;
-    exports: Array<any>;
+    decalration?: Array<any>;
+    imports?: Array<any>;
+    exports?: Array<any>;
     driver?: Object;
 }
 
