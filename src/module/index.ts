@@ -1,4 +1,3 @@
-import { ModuleDecoratorKeys } from "../configuration";
 import { PrxChildModuleConfig, PrxRootModuleConfig } from "./config";
 
 export class Module {
