@@ -25,7 +25,7 @@ $ npm install -g @proxtractor/cli
 ```
 @PrxPipe({
     // required for task xml selector 
-    name:"my-pipe",
+    selector:"my-pipe",
 })
 export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
 
@@ -46,7 +46,7 @@ export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
 ```
 @PrxAction({
     // required for task xml template 
-    template:"my-action",
+    selector:"my-action",
 })
 export class MyAction extends BaseAction<Agent>{
 
@@ -66,15 +66,6 @@ NB : - Action can have pipe class as a injected dependency
 ## Task example should be
 ```
 @PrxTask({
-     /**
-        This define the tasks switable drivers.
-    */
-    drivers:[
-        
-    ],
-    /**
-        This define the tasks hirarchy in xml format.
-    */
     template:"robot.xml"
 })
 /*
@@ -126,6 +117,7 @@ src
         main.pipe.ts
     tasks
         main.task.ts
+        main.task.xml
     robot.xml
     main.ts
 .gitingore
@@ -161,7 +153,7 @@ Task Option Multi-selection value options ( example : button type in click puppe
     - ✔ make agent resolver.
     - ✔ make driver common tasks/pipes resolver.    
 - ✔ make data schema resolver .
-- ✕ make tasks/pipes register .
+- ✕ make modules scope hirarchy .
 - ✔ make concret task script hirarchy ( this should be as a runner inputs) .
 - ✔ make task runner .
 
@@ -169,6 +161,3 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - Proxtractor multi-driver is disabled by this way.
 - Proxtractor json maniest files for drivers/projects.
 - update module/driver diffs and annotation
-
-
-
