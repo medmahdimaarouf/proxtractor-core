@@ -2,7 +2,7 @@ import { Subject } from "rxjs";
 
 export abstract class Logger {
 
-    abstract warrning(message: any, ...args: []);
+    abstract warrning(message: any, ...args: []):void;
 
     abstract error(message: any, ...args: []): void;
 
