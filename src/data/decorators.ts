@@ -1,5 +1,6 @@
 export const DATAPIPE_DECORATOR_SELECTOR_KEY = "datapipe-selector";
 export const DATAPIPE_DECORATOR_ACCUMULATORS_KEY = "datapipe-declarations";
+export const DATAPIPE_DECORATOR_NAME_KEY = "datapipe-declarations";
 
 export interface DataPipeDecoratorOptions {
     selector: string,
@@ -16,6 +17,7 @@ export function PrxDataPipe(options: DataPipeDecoratorOptions) {
     return function (constructor: Function) {
         Reflect.defineMetadata('instanceOf', 'DataPipe', constructor)
         Reflect.defineMetadata(DATAPIPE_DECORATOR_SELECTOR_KEY, options.selector, constructor);
+        Reflect.defineMetadata(DATAPIPE_DECORATOR_NAME_KEY, constructor.name, constructor);
     };
 }
 /**

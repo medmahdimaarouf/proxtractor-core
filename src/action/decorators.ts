@@ -5,6 +5,7 @@ export const ACTION_DECORATOR_PIPE_KEY = 'action-pipe-ref';
 export const ACTION_DECORATOR_OPTIONS_KEY = 'action-options-array';
 export const ACTION_DECORATOR_DRIVER_KEY = 'action-driver';
 export const ACTION_DECORATOR_CLASSINSTANCE_VALUE_KEY = 'Action'
+export const ACTION_DECORATOR_NAME_KEY = 'action-class-name';
 
 export interface ActionDecoratorOptions {
     selector: string,
@@ -24,6 +25,7 @@ export interface ActionDataSourceDecoratorOptions {
 export function PrxAction(options: ActionDecoratorOptions) {
     return function (constructor: Function) {
         Reflect.defineMetadata("instanceOf", "Action", constructor);
+        Reflect.defineMetadata(ACTION_DECORATOR_NAME_KEY,constructor.name,constructor)
         Reflect.defineMetadata(ACTION_DECORATOR_SELECTOR_KEY, options.selector, constructor);
         Reflect.defineMetadata(ACTION_DECORATOR_PIPE_KEY, options.dataPipe, constructor);
     };
