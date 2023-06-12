@@ -118,7 +118,6 @@ src
     tasks
         main.task.ts
         main.task.xml
-    robot.xml
     main.ts
 .gitingore
 proxtractor.json    
