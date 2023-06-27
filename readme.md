@@ -118,6 +118,7 @@ src
     tasks
         main.task.ts
         main.task.xml
+    robot.xml
     main.ts
 .gitingore
 proxtractor.json    
@@ -156,6 +157,7 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - ✔ make concret task script hirarchy ( this should be as a runner inputs) .
 - ✔ make task runner .
 - ✕ make proxtractor engine .
+- ✕ make proxtractor router module .
 
 ##ATTENTION : 
 - Proxtractor multi-driver is disabled by this way.
