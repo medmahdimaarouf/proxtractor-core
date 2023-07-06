@@ -5,6 +5,17 @@
 import { Action, ActionContext, ActionObservable, PrxAction } from "../action";
 import { Agent } from "../agents";
 import { Option } from "..";
+
+@PrxAction({
+    selector: 'start'
+})
+export class StartAction extends Action<Agent>{
+    start(context: ActionContext<Agent>): ActionObservable<ActionContext<Agent>> {
+        return new ActionObservable(async subscriber => {
+            await subscriber.next(context);
+        })
+    }
+}
 @PrxAction({
     selector: 'delay'
 })
