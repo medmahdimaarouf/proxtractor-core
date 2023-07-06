@@ -5,8 +5,9 @@ import { ActionContext } from "./context";
 import { Option } from "./decorators";
 
 export abstract class Action<A extends Agent> {
+    [key: string]: any;
     @Option({ name: 'label', required: true })
-    protected label: string;
+    protected label: string = '';
     @Option({ name: 'important', required: true })
     protected required: boolean = true;
     agent: A;
@@ -16,7 +17,7 @@ export abstract class Action<A extends Agent> {
 
 export abstract class DataAction<A extends Agent, D extends IDataSchemaNode> extends Action<A> {
     @Option({ name: 'label', required: true })
-    protected label: string;
+    protected label: string = '';
     @Option({ name: 'important', required: true })
     protected required: boolean = true;
     agent: A;

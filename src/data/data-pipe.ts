@@ -1,6 +1,7 @@
 import { IDataSchemaNode } from "./data-schema";
 
 export abstract class BaseDataPipe<T extends IDataSchemaNode> {
+    [key: string]: any;
     protected data: T;
     constructor(data?: T) {
         this.data = data!;
