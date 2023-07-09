@@ -6,6 +6,7 @@ export const ACTION_DECORATOR_OPTIONS_KEY = 'action-options-array';
 export const ACTION_DECORATOR_DRIVER_KEY = 'action-driver';
 export const ACTION_DECORATOR_CLASSINSTANCE_VALUE_KEY = 'Action'
 export const ACTION_DECORATOR_NAME_KEY = 'action-class-name';
+export const ACTION_DECORATOR_MODULE_KEY = 'action-module';
 
 export interface ActionDecoratorOptions {
     selector: string,

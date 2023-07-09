@@ -1,6 +1,7 @@
 export const DATAPIPE_DECORATOR_SELECTOR_KEY = "datapipe-selector";
-export const DATAPIPE_DECORATOR_ACCUMULATORS_KEY = "datapipe-declarations";
-export const DATAPIPE_DECORATOR_NAME_KEY = "datapipe-declarations";
+export const DATAPIPE_DECORATOR_ACCUMULATORS_KEY = "datapipe-accumulators";
+export const DATAPIPE_DECORATOR_NAME_KEY = "datapipe-name";
+export const DATAPIPE_DECORATOR_MODULE_KEY = "datapipe-module";
 
 export interface DataPipeDecoratorOptions {
     selector: string,

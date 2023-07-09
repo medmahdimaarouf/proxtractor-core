@@ -3,7 +3,7 @@ import * as path from "path";
 
 export const TASK_DECORATOR_NAME_KEY = 'task-name';
 export const TASK_DECORATOR_TEMPLATE_KEY = 'task-template-path';
-
+export const TASK_DECORATOR_MODULE_KEY = 'task-module';
 export interface TaskDecoratorOptions {
     template: string,
 }
