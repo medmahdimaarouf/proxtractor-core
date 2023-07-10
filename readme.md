@@ -159,7 +159,7 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - ✔ make module scope strategy.
 - ✕ make proxtractor engine .
 - ✕ make proxtractor router module .
-
+- ✕ make proxtractor project REST service .
 ##ATTENTION : 
 - Proxtractor multi-driver is disabled by this way.
 - Proxtractor json maniest files for drivers/projects.
