@@ -152,11 +152,12 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - ✔ make driver resolver .
     - ✔ make agent resolver.
     - ✔ make driver common tasks/pipes resolver.    
-- ✔ make data schema resolver .
+- ✕ make data schema resolver .
 - ✔ make modules scope hirarchy .
 - ✔ make concret task script hirarchy ( this should be as a runner inputs) .
-- ✔ make task runner .
 - ✔ make module scope strategy.
+- ✕ make Module provider strategy .
 - ✕ make proxtractor engine .
 - ✕ make proxtractor router module .
 - ✕ make proxtractor project REST service.
+
