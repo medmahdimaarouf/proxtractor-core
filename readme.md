@@ -160,4 +160,5 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - ✕ make proxtractor engine .
 - ✕ make proxtractor router module .
 - ✕ make proxtractor project REST service.
+// Dependency injection stack
 
