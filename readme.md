@@ -1,9 +1,9 @@
 
 <p align="center">
-  <a href="http://proxtractor.com/" target="blank"><img src="http://proxtractor.com/img/logo-small.svg" width="120" alt="Proxtractor Logo" /></a>
+  <a href="http://proxtractor.com/" target="blank"><img src="https://asset.cloudinary.com/medmahdimaarouf/f71c56ae1d01af67856f51764036d7fd" width="120" alt="Proxtractor Logo" /></a>
 </p>
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="blank">Node.js</a> framework for building efficient and scalable web services automation applications.</p>
+  <p align="center">A progressive <a href="http://nodejs.org" target="blank">Node.js</a> RPA framework for building efficient and scalable web services automation applications.</p>
 
 ## Description
 
@@ -48,12 +48,15 @@ export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
     // required for task xml template 
     selector:"my-action",
 })
-export class MyAction extends BaseAction<Agent>{
+export class MyAction /* implement Action lifecycle like OnInit , OnDestroy , OnSuccess , OnDataRecived .... */{
 
     @Option({name:string,required:boolean})
+    constructor(private agent:Agent,/* other dependecies*/){
 
-    start(context:ActionContext<Agent>):ActionObservable<ActionContext<Agent>>{
+    }
+    start(context:ActionContext):ActionObservable<ActionContext>{
         return new ActionObservable((async subscriber=>{
+            // this.
             await subscriber.next(context);
             subscriber.complete()
         }))
@@ -134,10 +137,10 @@ readme.md
     declarations:[],
     imports:[],
     exports:[],
-    // driver usage in this module
-    driver:MyDriver
+    // providers in this module
+    providers:[]
 })
-export class MyModule implements RouteModule,ChildModule{
+export class MyModule {
     
 }
 ```
