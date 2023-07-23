@@ -7,22 +7,12 @@ import { Agent } from "../agents";
 import { Option } from "..";
 
 @PrxAction({
-    selector: 'start'
-})
-export class StartAction extends Action<Agent>{
-    start(context: ActionContext<Agent>): ActionObservable<ActionContext<Agent>> {
-        return new ActionObservable(async subscriber => {
-            await subscriber.next(context);
-        })
-    }
-}
-@PrxAction({
     selector: 'delay'
 })
-export class DelayAction extends Action<Agent>{
+export class DelayAction {
     @Option({ name: 'amount' })
     amount: number = 1000;
-    start(context: ActionContext<Agent>): ActionObservable<ActionContext<Agent>> {
+    start(context: ActionContext): ActionObservable<ActionContext> {
         return new ActionObservable(async subscriber => {
             setTimeout(async () => {
                 await subscriber.next(context);
@@ -35,12 +25,12 @@ export class DelayAction extends Action<Agent>{
 @PrxAction({
     selector: 'for'
 })
-export class ForAction extends Action<Agent>{
+export class ForAction {
     @Option({ name: 'of' })
     of!: Iterable<any>;
     @Option({ name: 'let' })
     let: string;
-    start(context: ActionContext<Agent>): ActionObservable<ActionContext<Agent>> {
+    start(context: ActionContext): ActionObservable<ActionContext> {
         return new ActionObservable(async subscriber => {
             for (let item of this.of || []) {
                 context.data.set(this.let, item);

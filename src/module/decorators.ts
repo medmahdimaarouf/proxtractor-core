@@ -29,7 +29,7 @@ export interface PrxModuleDecoratorOptions {
     imports?: Array<any>;
     exports?: Array<any>;
     driver?: Object;
-    providers:Array<IModuleProvider>;
+    providers?:Array<IModuleProvider>;
 }
 
 export function PrxModule(options: PrxModuleDecoratorOptions) {

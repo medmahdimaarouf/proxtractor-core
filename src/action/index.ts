@@ -10,17 +10,15 @@ export abstract class Action<A extends Agent> {
     protected label: string = '';
     @Option({ name: 'important', required: true })
     protected required: boolean = true;
-    agent: A;
-
-    abstract start(context: ActionContext<A>): ActionObservable<ActionContext<A>>;
+    agent:A;
+    abstract start(context: ActionContext): ActionObservable<ActionContext>;
 }
 
-export abstract class DataAction<A extends Agent, D extends IDataSchemaNode> extends Action<A> {
+export abstract class DataAction<A extends Agent,D extends IDataSchemaNode> extends Action<A> {
     @Option({ name: 'label', required: true })
     protected label: string = '';
     @Option({ name: 'important', required: true })
     protected required: boolean = true;
-    agent: A;
     protected data: D;
 
     setData(data: D): void {
