@@ -1,6 +1,6 @@
 
 <p align="center">
-  <a href="http://proxtractor.com/" target="blank"><img src="https://asset.cloudinary.com/medmahdimaarouf/f71c56ae1d01af67856f51764036d7fd" width="120" alt="Proxtractor Logo" /></a>
+  <a href="http://proxtractor.com/" target="blank"><img src="https://res.cloudinary.com/medmahdimaarouf/image/upload/v1690126172/Proxtractor/prx-logo-dark.svg" width="120" alt="Proxtractor Logo" /></a>
 </p>
 
   <p align="center">A progressive <a href="http://nodejs.org" target="blank">Node.js</a> RPA framework for building efficient and scalable web services automation applications.</p>
@@ -51,12 +51,12 @@ export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
 export class MyAction /* implement Action lifecycle like OnInit , OnDestroy , OnSuccess , OnDataRecived .... */{
 
     @Option({name:string,required:boolean})
-    constructor(private agent:Agent,/* other dependecies*/){
+    constructor(/* other dependecies*/){
 
     }
     start(context:ActionContext):ActionObservable<ActionContext>{
         return new ActionObservable((async subscriber=>{
-            // this.
+            // this.driver.agent. ...
             await subscriber.next(context);
             subscriber.complete()
         }))
