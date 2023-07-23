@@ -19,12 +19,12 @@ export abstract class DataAction<D extends AgentDriver,S extends IDataSchemaNode
     protected label: string = '';
     @Option({ name: 'important', required: true })
     protected required: boolean = true;
-    protected data: D;
+    protected data: S;
 
-    setData(data: D): void {
+    setData(data: S): void {
         this.data = data;
     }
-    getData(): D { return this.data; }
+    getData(): S { return this.data; }
 
     public abstract accumulate(data: IDataSchemaNode, argKey?: string): void;
 }

@@ -19,7 +19,6 @@ export interface PrxModuleDecoratorOptions {
     decalration?: Array<any>;
     imports?: Array<any>;
     exports?: Array<any>;
-    driver?: Object;
     providers?:Array<IModuleProvider | any>;
 }
 
