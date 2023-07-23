@@ -1,4 +1,3 @@
-import { Agent } from "../agents";
 import { Logger, SystemLogger } from "../logger";
 
 export interface IActionContext {

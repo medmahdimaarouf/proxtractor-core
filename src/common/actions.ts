@@ -3,7 +3,6 @@
 // ITERAROS ACTIONS .
 
 import { Action, ActionContext, ActionObservable, PrxAction } from "../action";
-import { Agent } from "../agents";
 import { Option } from "..";
 
 @PrxAction({

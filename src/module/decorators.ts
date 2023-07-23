@@ -9,27 +9,18 @@ export const MODULE_DECORATOR_INSTANCE_KEY = "instanceOf";
 export const MODULE_DECORATOR_OPTIONS_KEY = 'module-decorator-options';
 
 export interface IModuleProvider{
-    provider:Type
+    provider:any,
+    useFactory?:Function,
+    useValue?:any,
 }
 
-export interface ValueModuleProvider extends IModuleProvider{
-    useValue:any
-}
-
-export interface ValueModuleProvider extends IModuleProvider{
-    useValue:any
-}
-
-export interface FactoryModuleProvider extends IModuleProvider{
-    useFactory:Function
-}
 
 export interface PrxModuleDecoratorOptions {
     decalration?: Array<any>;
     imports?: Array<any>;
     exports?: Array<any>;
     driver?: Object;
-    providers?:Array<IModuleProvider>;
+    providers?:Array<IModuleProvider | any>;
 }
 
 export function PrxModule(options: PrxModuleDecoratorOptions) {

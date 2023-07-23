@@ -1,34 +1,17 @@
-import { Agent, BrowserAgent, HttpAgent } from "../agents";
+import { Agent, BrowserAgent, HttpAgent } from "./agent";
 
-export interface IDriverConfiguration {
-
+export abstract class AgentDriver {
+  abstract getAgent(): Promise<Agent>;
 }
 
-export class ConfiguredDriver<C extends IDriverConfiguration> {
-    protected config: C;
-    constructor(c: C) {
-        this.config = c;
-    }
-    static forRoot<C extends IDriverConfiguration>(c: IDriverConfiguration): ConfiguredDriver<IDriverConfiguration> {
-        return new ConfiguredDriver(c);
-    }
-    static forChild<C extends IDriverConfiguration>(c: IDriverConfiguration): ConfiguredDriver<IDriverConfiguration> {
-        return new ConfiguredDriver(c);
-    }
+export interface BrowserAgentDriver<T extends BrowserAgent> extends AgentDriver {
+    getAgent(): Promise<T>;
+    closeAgent(): Promise<T>;
 }
 
-export interface AgentDriver<T extends Agent> {
+export interface HttpAgentDriver<T extends HttpAgent> extends AgentDriver {
     getAgent(): Promise<T>;
 }
 
-export interface BrowserAgentDriver<T extends BrowserAgent> extends AgentDriver<T> {
-    closeAgent(): void;
-}
 
-export interface HttpAgentDriver<T extends HttpAgent> extends AgentDriver<T> {
-
-}
-
-export * from "./decorators";
-
-// https://stackoverflow.com/questions/52518125/workaround-for-accessing-class-type-arguments-in-static-method-in-typescript
+export * from "./agent";
