@@ -1,11 +1,8 @@
-import { PrxChildModuleConfig, PrxRootModuleConfig } from "./config";
 
 export class Module {
-    static forRoot: (config: PrxRootModuleConfig) => Module;
-    static forChild: (config: PrxChildModuleConfig) => Module;
-
+    static forRoot: (config: any) => Module;
+    static forChild: (config: any) => Module;
 }
 
 export * from "./decorators";
-export * from "./config";
 //https://generic-ui.com/blog/angular-module-for-root-pattern
