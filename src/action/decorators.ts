@@ -1,48 +1,56 @@
-import "reflect-metadata";
-
-export const ACTION_DECORATOR_SELECTOR_KEY = 'action-selector';
-export const ACTION_DECORATOR_PIPE_KEY = 'action-pipe-ref';
-export const ACTION_DECORATOR_OPTIONS_KEY = 'action-options-array';
-export const ACTION_DECORATOR_DRIVER_KEY = 'action-driver';
-export const ACTION_DECORATOR_CLASSINSTANCE_VALUE_KEY = 'Action'
-export const ACTION_DECORATOR_NAME_KEY = 'action-class-name';
-export const ACTION_DECORATOR_MODULE_KEY = 'action-module';
+import {
+  REFLECTOR_TYPE_KEY,
+  ACTION_REFLECTOR_SELECTOR_KEY,
+  ACTION_REFLECTOR_OPTIONS_KEY,
+  ActionReflector,
+  ActionOptionReflection,
+} from "../reflector";
 
 export interface ActionDecoratorOptions {
-    selector: string,
-    dataPipe?: Object,
+  selector: string;
 }
 
 export interface ActionOptionDecoratorOptions {
-    name: string;
-    required?: boolean;
-    default?: any
+  name: string;
+  required?: boolean;
+  default?: any;
 }
 
 export interface ActionDataSourceDecoratorOptions {
-    name: string;
+  name: string;
 }
 
 export function PrxAction(options: ActionDecoratorOptions) {
-    return function (constructor: Function) {
-        Reflect.defineMetadata("instanceOf", "Action", constructor);
-        Reflect.defineMetadata(ACTION_DECORATOR_NAME_KEY,constructor.name,constructor)
-        Reflect.defineMetadata(ACTION_DECORATOR_SELECTOR_KEY, options.selector, constructor);
-        Reflect.defineMetadata(ACTION_DECORATOR_PIPE_KEY, options.dataPipe, constructor);
-    };
+  return function (constructor: Function) {
+    Reflect.defineMetadata(REFLECTOR_TYPE_KEY, "Action", constructor);
+    Reflect.defineMetadata(
+      ACTION_REFLECTOR_SELECTOR_KEY,
+      options.selector,
+      constructor
+    );
+  };
 }
 
-export function Option(options: ActionOptionDecoratorOptions): PropertyDecorator {
-    return function (target, property) {
-        let actionOptions: any[] = Reflect.getOwnMetadata(ACTION_DECORATOR_OPTIONS_KEY, target.constructor) || [];
-        if (!options.name) options.name = property.toString();
-        actionOptions.push(options);
-        Reflect.defineMetadata(ACTION_DECORATOR_OPTIONS_KEY, actionOptions, target.constructor);
+export function Option(
+  options: ActionOptionDecoratorOptions
+): PropertyDecorator {
+  return function (target: Function, property: any) {
+    const actionReflector: ActionReflector = new ActionReflector(target);
+    let actionOptions: Map<
+      string,
+      ActionOptionReflection
+    > = actionReflector.reflect().options;
+    let actionOptionReflection: ActionOptionReflection = {
+      property: property,
+      name: options.name || property.toString(),
+      required: options.required,
+      default: options.default,
     };
+    actionOptions.set(property,actionOptionReflection);
+    Reflect.defineMetadata(
+      ACTION_REFLECTOR_OPTIONS_KEY,
+      actionOptions,
+      target.constructor
+    );
+  };
 }
-
-export function DataSource(options: ActionDataSourceDecoratorOptions) {
-    return function (c: any, v: any) {
-    };
-}
-
