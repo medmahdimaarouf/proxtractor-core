@@ -8,4 +8,5 @@ export * from "./common";
 export * from "./logger";
 export * from "./driver";
 export * from "./environment";
-export * from "./injectable";
+export * from "./di";
+export * from "./reflector";
