@@ -1,3 +1,4 @@
+import { ModuleWithProvider } from ".";
 import {
   REFLECTOR_TYPE_KEY,
   DefaultReflector,
@@ -39,7 +40,7 @@ export function PrxModule(options: PrxModuleDecoratorOptions) {
     let module_datapipes: Array<Function> = new Array();
     let module_tasks: Array<Function> = new Array();
     let module_exports: Array<Function> = new Array();
-    let module_imports: Array<Function> = new Array();
+    let module_imports: Array<Function | ModuleWithProvider<any>> = new Array();
     let module_providers: Array<Function> = new Array();
     options.decalration?.forEach((d) => {
       const type = new DefaultReflector(d).reflect().type;
@@ -60,7 +61,7 @@ export function PrxModule(options: PrxModuleDecoratorOptions) {
             `Unknown import class ${i.constructor.name} in ${constructor.name} module `
           );
       } else if (typeof i === "object") {
-        module_providers.push(i);
+        module_imports.push(i as ModuleWithProvider<any>);
       } else
         throw new Error(
           `Unknown import type ${i.constructor.name} in ${constructor.name} module `
