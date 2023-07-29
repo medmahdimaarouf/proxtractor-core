@@ -1,3 +1,5 @@
+import { Injector } from "./injector";
+
 export const INJECTABLE_DECORATOR_OPTIONS_KEY = 'injectable-options';
 
 export interface InjectableDecoratorOptions {
@@ -12,8 +14,6 @@ export function Optional() {
   return function (constructor: Function) {};
 }
 
-
-import { Injector } from "../di";
 
 
 
