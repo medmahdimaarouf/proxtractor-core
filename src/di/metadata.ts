@@ -1,0 +1,26 @@
+export const INJECTABLE_DECORATOR_OPTIONS_KEY = 'injectable-options';
+
+export interface InjectableDecoratorOptions {
+  provideIn?: string | object;
+}
+
+export function Inject(token: string | Object) {
+  return function (constructor: Function) {};
+}
+
+export function Optional() {
+  return function (constructor: Function) {};
+}
+
+
+import { Injector } from "../di";
+
+
+
+export function Injectable(options?:InjectableDecoratorOptions){
+    return function(constructor: Function){
+        Reflect.defineMetadata("instanceOf", "Injectable", constructor);
+        Reflect.defineMetadata(INJECTABLE_DECORATOR_OPTIONS_KEY,options || {provideIn:'root'},constructor);
+        if((options || {}).provideIn == 'root')Injector.root.register(constructor.name,constructor);
+    }
+}
