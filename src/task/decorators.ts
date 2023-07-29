@@ -1,11 +1,10 @@
 
+import { REFLECTOR_TYPE_KEY ,TASK_REFLECTION_TEMPLATE_KEY, TASK_REFLECTION_TEMPLATE_URL_KEY} from "../reflector";
 import * as path from "path";
 
-export const TASK_DECORATOR_NAME_KEY = 'task-name';
-export const TASK_DECORATOR_TEMPLATE_KEY = 'task-template-path';
-export const TASK_DECORATOR_MODULE_KEY = 'task-module';
 export interface TaskDecoratorOptions {
-    template: string,
+    template?: string,
+    templateUrl?:string
 }
 
 export function PrxTask(options: TaskDecoratorOptions) {
@@ -15,8 +14,8 @@ export function PrxTask(options: TaskDecoratorOptions) {
     paths?.pop();
     baseUrl = paths?.join('\\').substring(0,paths.join('\\').length);
     return function (constructor: Function) {
-        Reflect.defineMetadata("instanceOf", "Task", constructor)
-        Reflect.defineMetadata(TASK_DECORATOR_NAME_KEY, constructor.name, constructor);
-        Reflect.defineMetadata(TASK_DECORATOR_TEMPLATE_KEY, path.join(String(baseUrl), options.template), constructor);
+        Reflect.defineMetadata(REFLECTOR_TYPE_KEY, "Task", constructor)
+        Reflect.defineMetadata(TASK_REFLECTION_TEMPLATE_KEY, options.template || null, constructor);
+        Reflect.defineMetadata(TASK_REFLECTION_TEMPLATE_URL_KEY,options.templateUrl? path.join(String(baseUrl), options.templateUrl) : null, constructor);
     };
 }
