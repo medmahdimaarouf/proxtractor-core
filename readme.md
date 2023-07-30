@@ -159,7 +159,7 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - ✔ make modules scope hirarchy .
 - ✔ make concret task script hirarchy ( this should be as a runner inputs) .
 - ✔ make module scope strategy.
-- ✕ make Module provider strategy .
+- ✔ make Module provider strategy .
 - ✕ make proxtractor engine .
 - ✕ make proxtractor router module .
 - ✕ Dependency injection stack
