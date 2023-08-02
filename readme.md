@@ -162,5 +162,5 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - ✔ make Module provider strategy .
 - ✕ make proxtractor engine .
 - ✕ make proxtractor router module .
-- ✕ Dependency injection stack
+- ✔ Dependency injection stack
 
