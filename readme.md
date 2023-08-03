@@ -49,11 +49,10 @@ export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
     selector:"my-action",
 })
 export class MyAction /* implement Action lifecycle like OnInit , OnDestroy , OnSuccess , OnDataRecived .... */{
-
     @Option({name:string,required:boolean})
-    constructor(/* other dependecies*/){
 
-    }
+    constructor(){private driver:MyDriver /* other dependecies*/}
+
     start(context:ActionContext):ActionObservable<ActionContext>{
         return new ActionObservable((async subscriber=>{
             // this.driver.agent. ...
@@ -121,10 +120,11 @@ src
     tasks
         main.task.ts
         main.task.xml
-    robot.xml
-    main.ts
+    modules
+        app.module.ts
+main.ts
 .gitingore
-proxtractor.json    
+.env    
 package.json  
 tsconig.json  
 readme.md
