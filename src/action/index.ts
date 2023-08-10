@@ -1,43 +1,44 @@
-import { AgentDriver } from "../driver";
-import { IDataSchemaNode } from "../data";
-import { ActionObservable } from "./action-observable";
-import { ActionContext } from "./context";
-import { Option } from "./decorators";
+import { AgentDriver } from '../driver';
+import { IDataSchemaNode } from '../data';
+import { ActionObservable } from './action-observable';
+import { ActionContext } from './context';
+import { Option } from './decorators';
 
 export abstract class Action<D extends AgentDriver> {
-    [key: string]: any;
-    @Option({ name: 'label', required: true })
-    protected label: string = '';
-    @Option({ name: 'important', required: true })
-    protected required: boolean = true;
-    driver:D;
-    abstract start(context: ActionContext): ActionObservable<ActionContext>;
+  [key: string]: any;
+  @Option({ name: 'label', required: true })
+  protected label: string = '';
+  @Option({ name: 'important', required: true })
+  protected required: boolean = true;
+  driver: D;
+  abstract start(context: ActionContext): ActionObservable<ActionContext>;
 }
 
-export abstract class DataAction<D extends AgentDriver,S extends IDataSchemaNode> extends Action<D> {
-    @Option({ name: 'label', required: true })
-    protected label: string = '';
-    @Option({ name: 'important', required: true })
-    protected required: boolean = true;
-    protected data: S;
+export abstract class DataAction<D extends AgentDriver, S extends IDataSchemaNode> extends Action<D> {
+  @Option({ name: 'label', required: true })
+  protected label: string = '';
+  @Option({ name: 'important', required: true })
+  protected required: boolean = true;
+  protected data: S;
 
-    setData(data: S): void {
-        this.data = data;
-    }
-    getData(): S { return this.data; }
+  setData(data: S): void {
+    this.data = data;
+  }
+  getData(): S {
+    return this.data;
+  }
 
-    public abstract accumulate(data: IDataSchemaNode, argKey?: string): void;
+  public abstract accumulate(data: IDataSchemaNode, argKey?: string): void;
 }
 
 export interface OnBeforeStart {
-    onBeforeStart(): void;
+  onBeforeStart(): void;
 }
 
 export interface OnAfterStart {
-    onAfterStart(): void;
+  onAfterStart(): void;
 }
 
-export * from "./decorators";
+export * from './decorators';
 export { ActionContext };
 export { ActionObservable };
-

@@ -1,3 +1,1 @@
-export class ModuleContainer{
-    
-}
+export class ModuleContainer {}

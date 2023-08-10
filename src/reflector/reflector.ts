@@ -1,6 +1,6 @@
 export const REFLECTOR_TYPE_KEY = 'inflection-type';
 
-export type ReflectionType = "Action" | "Module" | "Provider" | "Task" | 'DataPipe';
+export type ReflectionType = 'Action' | 'Module' | 'Provider' | 'Task' | 'DataPipe';
 
 export interface Reflection {
   type: ReflectionType;
@@ -11,17 +11,16 @@ export abstract class Reflector<T extends Reflection> {
   constructor(target: Function) {
     this.target = target;
   }
-  abstract reflect(): T ;
+  abstract reflect(): T;
   getParams(method: any) {}
   getConstructor() {}
-
   getProps() {}
 }
 
-export class DefaultReflector extends Reflector<Reflection>{
-   reflect(): Reflection {
+export class DefaultReflector extends Reflector<Reflection> {
+  reflect(): Reflection {
     return {
-      type: Reflect.getOwnMetadata(REFLECTOR_TYPE_KEY,this.target),
+      type: Reflect.getOwnMetadata(REFLECTOR_TYPE_KEY, this.target),
     };
   }
 }

@@ -1,5 +1,5 @@
 export interface StorageEnvironment {
-    directory: string,
-    filesPrefix?: string,
-    replaceIfExists?: boolean
+  directory: string;
+  filesPrefix?: string;
+  replaceIfExists?: boolean;
 }

@@ -1,13 +1,13 @@
-import { Observable } from "rxjs";
+import { Observable } from 'rxjs';
 
 interface TaskBeforeStartLifeCycle {
-    onBeforeStart(): void;
+  onBeforeStart(): void;
 }
 
 interface TaskAfterStartLifeCycle {
-    onAfterStart(): void;
+  onAfterStart(): void;
 }
 
-export { TaskBeforeStartLifeCycle }
-export { TaskAfterStartLifeCycle }
-export * from "./decorators";
+export { TaskBeforeStartLifeCycle };
+export { TaskAfterStartLifeCycle };
+export * from './decorators';

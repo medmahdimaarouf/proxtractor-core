@@ -1,4 +1,4 @@
-import { Container } from "./container";
+import { Container } from './container';
 
 export class Injector {
   private static _root: Injector;
@@ -15,14 +15,12 @@ export class Injector {
     this.container.set(token, dependency);
   }
   resolve<T>(token: any): T {
-    let target = this.container.get(token);
-    if (!target) throw Error(`There in no provider for ${token}`);
-    if (typeof target === "function") {
-      const paramtypes = Reflect.getMetadata("design:paramtypes", target) || [];
-      const injections = paramtypes.map((param: any) =>
-        this.resolve<any>(param)
-      );
-      return new target.prototype(...injections);
-    } else return target;
+    let ctr = this.container.get(token);
+    if (!ctr) throw Error(`There in no provider for ${token}`);
+    if (typeof ctr === 'function') {
+      const paramtypes = Reflect.getMetadata('design:paramtypes', ctr) || [];
+      const injections = paramtypes.map((param: any) => this.resolve<any>(param));
+      return new ctr.prototype(...injections);
+    } else return ctr;
   }
 }

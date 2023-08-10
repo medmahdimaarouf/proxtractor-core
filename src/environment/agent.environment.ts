@@ -1,3 +1,1 @@
-export interface AgentEnvironment {
-
-}
+export interface AgentEnvironment {}

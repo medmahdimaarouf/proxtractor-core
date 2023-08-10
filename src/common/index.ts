@@ -1,24 +1,13 @@
-import { PrxModule, Module } from "../module";
-import { DelayAction, ForAction } from "./actions";
-import { ArrayDataPipe, MapDataPipe } from "./pipes";
+import { PrxModule } from '../module';
+import { DelayAction, ForAction } from './actions';
+import { ArrayDataPipe, MapDataPipe } from './pipes';
 
 @PrxModule({
-    decalration: [
-        DelayAction,
-        ForAction,
-        ArrayDataPipe,
-        MapDataPipe
-    ],
-    imports: [],
-    exports: [
-        DelayAction,
-        ForAction,
-        ArrayDataPipe,
-        MapDataPipe,
-    ]
+  decalration: [DelayAction, ForAction, ArrayDataPipe, MapDataPipe],
+  imports: [],
+  exports: [DelayAction, ForAction, ArrayDataPipe, MapDataPipe],
 })
-export class CommonModule {
-   
-}
+export class CommonModule {}
 
-export * from "./pipes";
+export * from './pipes';
+
