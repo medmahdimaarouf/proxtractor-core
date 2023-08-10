@@ -49,11 +49,10 @@ export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
     selector:"my-action",
 })
 export class MyAction /* implement Action lifecycle like OnInit , OnDestroy , OnSuccess , OnDataRecived .... */{
-
     @Option({name:string,required:boolean})
-    constructor(/* other dependecies*/){
 
-    }
+    constructor(){private driver:MyDriver /* other dependecies*/}
+
     start(context:ActionContext):ActionObservable<ActionContext>{
         return new ActionObservable((async subscriber=>{
             // this.driver.agent. ...
@@ -121,10 +120,11 @@ src
     tasks
         main.task.ts
         main.task.xml
-    robot.xml
-    main.ts
+    modules
+        app.module.ts
+main.ts
 .gitingore
-proxtractor.json    
+.env    
 package.json  
 tsconig.json  
 readme.md
@@ -159,8 +159,11 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - ✔ make modules scope hirarchy .
 - ✔ make concret task script hirarchy ( this should be as a runner inputs) .
 - ✔ make module scope strategy.
-- ✔ make Module provider strategy .
-- ✕ make proxtractor engine .
+- ✔ make Module provider strategy 
 - ✕ make proxtractor router module .
-- ✕ Dependency injection stack
+    - make project descriptor api
+    - make project tasks remote api
+    - make data api .
+- ✔ Dependency injection stack
+- ✕ make compiler cli
 
