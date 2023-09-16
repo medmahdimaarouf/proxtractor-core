@@ -148,24 +148,4 @@ export class MyModule {
 
 Task Option Multi-selection value options ( example : button type in click puppeteer action .)
 
-- ✔ Make action loader ( task template stack => make your own xml parser).
-- ✔ Make task loader.
-- ✔ make task xml parser.
-- ✔ make a framwork logger ( log events => server logs + stdout logger => system logs) .
-- ✔ make driver resolver .
-    - ✔ make agent resolver.
-    - ✔ make driver common tasks/pipes resolver.    
-- ✕ make data schema resolver .
-- ✔ make modules scope hirarchy .
-- ✔ make concret task script hirarchy ( this should be as a runner inputs) .
-- ✔ make module scope strategy.
-- ✔ make Module provider strategy 
-- ✕ make proxtractor service integration api .
-    - X make project descriptor endpoints
-    - X make project tasks remote endpoints
-- X make data api .
-    - X make data description endpoints
-    - X make data delivery endpoints
-- X Dependency injection stack
-- ✕ make compiler cli
 
