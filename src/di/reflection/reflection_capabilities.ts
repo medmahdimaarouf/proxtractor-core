@@ -6,11 +6,11 @@
  * found in the LICENSE file at https://angular.io/license
  */
 
-import {global, isPresent, stringify} from '../facade/lang';
-import {Type, isType} from '../facade/type';
+import { global, isPresent, stringify } from "../facade/lang";
+import { Type, isType } from "../facade/type";
 
-import {PlatformReflectionCapabilities} from './platform_reflection_capabilities';
-import {GetterFn, MethodFn, SetterFn} from './types';
+import { PlatformReflectionCapabilities } from "./platform_reflection_capabilities";
+import { GetterFn, MethodFn, SetterFn } from "./types";
 
 /**
  * Attention: This regex has to hold even if the code is minified!
@@ -20,17 +20,23 @@ export const DELEGATE_CTOR = /^function\s+\S+\(\)\s*{[\s\S]+\.apply\(this,\s*arg
 export class ReflectionCapabilities implements PlatformReflectionCapabilities {
   private _reflect: any;
 
-  constructor(reflect?: any) { this._reflect = reflect || global.Reflect; }
+  constructor(reflect?: any) {
+    this._reflect = reflect || global.Reflect;
+  }
 
-  isReflectionEnabled(): boolean { return true; }
+  isReflectionEnabled(): boolean {
+    return true;
+  }
 
-  factory<T>(t: Type<T>): (args: any[]) => T { return (...args: any[]) => new t(...args); }
+  factory<T>(t: Type<T>): (args: any[]) => T {
+    return (...args: any[]) => new t(...args);
+  }
 
   /** @internal */
   _zipTypesAndAnnotations(paramTypes: any[], paramAnnotations: any[]): any[][] {
     let result: any[][];
 
-    if (typeof paramTypes === 'undefined') {
+    if (typeof paramTypes === "undefined") {
       result = new Array(paramAnnotations.length);
     } else {
       result = new Array(paramTypes.length);
@@ -40,7 +46,7 @@ export class ReflectionCapabilities implements PlatformReflectionCapabilities {
       // TS outputs Object for parameters without types, while Traceur omits
       // the annotations. For now we preserve the Traceur behavior to aid
       // migration, but this can be revisited.
-      if (typeof paramTypes === 'undefined') {
+      if (typeof paramTypes === "undefined") {
         result[i] = [];
       } else if (paramTypes[i] != Object) {
         result[i] = [paramTypes[i]];
@@ -63,7 +69,7 @@ export class ReflectionCapabilities implements PlatformReflectionCapabilities {
     // that sets 'design:paramtypes' to []
     // if a class inherits from another class but has no ctor declared itself.
     if (DELEGATE_CTOR.exec(type.toString())) {
-      return null;
+      return null as any;
     }
 
     // Prefer the direct API.
@@ -76,19 +82,16 @@ export class ReflectionCapabilities implements PlatformReflectionCapabilities {
     if (tsickleCtorParams && tsickleCtorParams !== parentCtor.ctorParameters) {
       // Newer tsickle uses a function closure
       // Retain the non-function case for compatibility with older tsickle
-      const ctorParameters =
-          typeof tsickleCtorParams === 'function' ? tsickleCtorParams() : tsickleCtorParams;
+      const ctorParameters = typeof tsickleCtorParams === "function" ? tsickleCtorParams() : tsickleCtorParams;
       const paramTypes = ctorParameters.map((ctorParam: any) => ctorParam && ctorParam.type);
-      const paramAnnotations = ctorParameters.map(
-          (ctorParam: any) =>
-              ctorParam && convertTsickleDecoratorIntoMetadata(ctorParam.decorators));
+      const paramAnnotations = ctorParameters.map((ctorParam: any) => ctorParam && convertTsickleDecoratorIntoMetadata(ctorParam.decorators));
       return this._zipTypesAndAnnotations(paramTypes, paramAnnotations);
     }
 
     // API for metadata created by invoking the decorators.
     if (isPresent(this._reflect) && isPresent(this._reflect.getOwnMetadata)) {
-      const paramAnnotations = this._reflect.getOwnMetadata('parameters', type);
-      const paramTypes = this._reflect.getOwnMetadata('design:paramtypes', type);
+      const paramAnnotations = this._reflect.getOwnMetadata("parameters", type);
+      const paramTypes = this._reflect.getOwnMetadata("design:paramtypes", type);
       if (paramTypes || paramAnnotations) {
         return this._zipTypesAndAnnotations(paramTypes, paramAnnotations);
       }
@@ -98,7 +101,7 @@ export class ReflectionCapabilities implements PlatformReflectionCapabilities {
     // based on function.length.
     // Note: We know that this is a real constructor as we checked
     // the content of the constructor above.
-    return new Array((<any>type.length)).fill(undefined);
+    return new Array(<any>type.length).fill(undefined);
   }
 
   parameters(type: Type<any>): any[][] {
@@ -119,7 +122,7 @@ export class ReflectionCapabilities implements PlatformReflectionCapabilities {
     // Prefer the direct API.
     if ((<any>typeOrFunc).annotations && (<any>typeOrFunc).annotations !== parentCtor.annotations) {
       let annotations = (<any>typeOrFunc).annotations;
-      if (typeof annotations === 'function' && annotations.annotations) {
+      if (typeof annotations === "function" && annotations.annotations) {
         annotations = annotations.annotations;
       }
       return annotations;
@@ -132,8 +135,9 @@ export class ReflectionCapabilities implements PlatformReflectionCapabilities {
 
     // API for metadata created by invoking the decorators.
     if (this._reflect && this._reflect.getOwnMetadata) {
-      return this._reflect.getOwnMetadata('annotations', typeOrFunc);
+      return this._reflect.getOwnMetadata("annotations", typeOrFunc);
     }
+    return [];
   }
 
   annotations(typeOrFunc: Type<any>): any[] {
@@ -146,23 +150,21 @@ export class ReflectionCapabilities implements PlatformReflectionCapabilities {
     return parentAnnotations.concat(ownAnnotations);
   }
 
-  private _ownPropMetadata(typeOrFunc: any, parentCtor: any): {[key: string]: any[]} {
+  private _ownPropMetadata(typeOrFunc: any, parentCtor: any): { [key: string]: any[] } {
     // Prefer the direct API.
-    if ((<any>typeOrFunc).propMetadata &&
-        (<any>typeOrFunc).propMetadata !== parentCtor.propMetadata) {
+    if ((<any>typeOrFunc).propMetadata && (<any>typeOrFunc).propMetadata !== parentCtor.propMetadata) {
       let propMetadata = (<any>typeOrFunc).propMetadata;
-      if (typeof propMetadata === 'function' && propMetadata.propMetadata) {
+      if (typeof propMetadata === "function" && propMetadata.propMetadata) {
         propMetadata = propMetadata.propMetadata;
       }
       return propMetadata;
     }
 
     // API of tsickle for lowering decorators to properties on the class.
-    if ((<any>typeOrFunc).propDecorators &&
-        (<any>typeOrFunc).propDecorators !== parentCtor.propDecorators) {
+    if ((<any>typeOrFunc).propDecorators && (<any>typeOrFunc).propDecorators !== parentCtor.propDecorators) {
       const propDecorators = (<any>typeOrFunc).propDecorators;
-      const propMetadata = <{[key: string]: any[]}>{};
-      Object.keys(propDecorators).forEach(prop => {
+      const propMetadata = <{ [key: string]: any[] }>{};
+      Object.keys(propDecorators).forEach((prop) => {
         propMetadata[prop] = convertTsickleDecoratorIntoMetadata(propDecorators[prop]);
       });
       return propMetadata;
@@ -170,16 +172,17 @@ export class ReflectionCapabilities implements PlatformReflectionCapabilities {
 
     // API for metadata created by invoking the decorators.
     if (this._reflect && this._reflect.getOwnMetadata) {
-      return this._reflect.getOwnMetadata('propMetadata', typeOrFunc);
+      return this._reflect.getOwnMetadata("propMetadata", typeOrFunc);
     }
+    return undefined as any;
   }
 
-  propMetadata(typeOrFunc: any): {[key: string]: any[]} {
+  propMetadata(typeOrFunc: any): { [key: string]: any[] } {
     if (!isType(typeOrFunc)) {
       return {};
     }
     const parentCtor = getParentCtor(typeOrFunc);
-    const propMetadata: {[key: string]: any[]} = {};
+    const propMetadata: { [key: string]: any[] } = {};
     if (parentCtor !== Object) {
       const parentPropMetadata = this.propMetadata(parentCtor);
       Object.keys(parentPropMetadata).forEach((propName) => {
@@ -204,37 +207,43 @@ export class ReflectionCapabilities implements PlatformReflectionCapabilities {
     return type instanceof Type && lcProperty in type.prototype;
   }
 
-  getter(name: string): GetterFn { return <GetterFn>new Function('o', 'return o.' + name + ';'); }
+  getter(name: string): GetterFn {
+    return <GetterFn>new Function("o", "return o." + name + ";");
+  }
 
   setter(name: string): SetterFn {
-    return <SetterFn>new Function('o', 'v', 'return o.' + name + ' = v;');
+    return <SetterFn>new Function("o", "v", "return o." + name + " = v;");
   }
 
   method(name: string): MethodFn {
     const functionBody = `if (!o.${name}) throw new Error('"${name}" is undefined');
         return o.${name}.apply(o, args);`;
-    return <MethodFn>new Function('o', 'args', functionBody);
+    return <MethodFn>new Function("o", "args", functionBody);
   }
 
   // There is not a concept of import uri in Js, but this is useful in developing Dart applications.
   importUri(type: any): string {
     // StaticSymbol
-    if (typeof type === 'object' && type['filePath']) {
-      return type['filePath'];
+    if (typeof type === "object" && type["filePath"]) {
+      return type["filePath"];
     }
     // Runtime type
     return `./${stringify(type)}`;
   }
 
-  resolveIdentifier(name: string, moduleUrl: string, runtime: any): any { return runtime; }
-  resolveEnum(enumIdentifier: any, name: string): any { return enumIdentifier[name]; }
+  resolveIdentifier(name: string, moduleUrl: string, runtime: any): any {
+    return runtime;
+  }
+  resolveEnum(enumIdentifier: any, name: string): any {
+    return enumIdentifier[name];
+  }
 }
 
 function convertTsickleDecoratorIntoMetadata(decoratorInvocations: any[]): any[] {
   if (!decoratorInvocations) {
     return [];
   }
-  return decoratorInvocations.map(decoratorInvocation => {
+  return decoratorInvocations.map((decoratorInvocation) => {
     const decoratorType = decoratorInvocation.type;
     const annotationCls = decoratorType.annotationCls;
     const annotationArgs = decoratorInvocation.args ? decoratorInvocation.args : [];

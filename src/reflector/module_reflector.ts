@@ -1,4 +1,5 @@
-import { Type } from 'core/di/utils';
+import { ModuleFactoryProvider, ModuleValueProvider, ModuleWithProvider } from "src/module";
+import { Reflection, Reflector } from "./reflector";
 
 export const MODULE_REFLECTION_TASKS_KEY = 'module-reflection-tasks';
 export const MODULE_REFLECTION_ACTIONS_KEY = 'module-reflection-actions';
@@ -8,7 +9,6 @@ export const MODULE_REFLECTION_ROUTES_KEY = 'module-reflection-routes';
 export const MODULE_REFLECTION_IMPORTS_KEY = 'module-reflection-imports';
 export const MODULE_REFLECTION_EXPORTS_KEY = 'module-reflection-exports';
 
-import { ModuleFactoryProvider, ModuleValueProvider, ModuleWithProvider, Reflection, Reflector } from '../../core';
 export interface ModuleReflection extends Reflection {
   tasks: Array<Function>;
   actions: Map<string, Function>;

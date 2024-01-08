@@ -21,7 +21,7 @@ export interface ClassDefinition {
   /**
    * Optional argument for specifying the superclass.
    */
-  extends?: Type<any>;
+  extends?: Type<any> | any;
 
   /**
    * Required constructor function for a class.
@@ -224,7 +224,7 @@ function applyParams(fnOrArray: (Function | any[]), key: string): Function {
  */
 export function Class(clsDef: ClassDefinition): Type<any> {
   const constructor = applyParams(
-      clsDef.hasOwnProperty('constructor') ? clsDef.constructor : undefined, 'constructor');
+      clsDef.hasOwnProperty('constructor') ? clsDef.constructor : undefined as any, 'constructor');
 
   let proto = constructor.prototype;
 
@@ -258,7 +258,7 @@ export function Class(clsDef: ClassDefinition): Type<any> {
 
 export function makeDecorator(
     name: string, props: {[name: string]: any}, parentClass?: any,
-    chainFn: (fn: Function) => void = null): (...args: any[]) => (cls: any) => any {
+    chainFn?: (fn: Function) => void): (...args: any[]) => (cls: any) => any {
   const metaCtor = makeMetadataCtor([props]);
 
   function DecoratorFactory(objOrType: any): (cls: any) => any {
@@ -332,7 +332,7 @@ export function makeParamDecorator(
       // there might be gaps if some in between parameters do not have annotations.
       // we pad with nulls.
       while (parameters.length <= index) {
-        parameters.push(null);
+        parameters.push(null as any);
       }
 
       parameters[index] = parameters[index] || [];

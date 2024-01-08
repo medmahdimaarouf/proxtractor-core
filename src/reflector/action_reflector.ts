@@ -1,9 +1,7 @@
-import { Type } from 'core/di/utils';
+import { Reflection, Reflector } from "./reflector";
 
 export const ACTION_REFLECTOR_SELECTOR_KEY = 'action-selector';
 export const ACTION_REFLECTOR_OPTIONS_KEY = 'action-options-array';
-
-import { Reflection, Reflector } from '../../core';
 
 export interface ActionOptionReflection {
   property: any;

@@ -1,4 +1,4 @@
-import { TASK_REFLECTION_TEMPLATE_KEY, TASK_REFLECTION_TEMPLATE_URL_KEY } from 'core/reflector/task_reflector';
+import { TASK_REFLECTION_TEMPLATE_KEY, TASK_REFLECTION_TEMPLATE_URL_KEY } from 'src/reflector/task_reflector';
 import { REFLECTOR_TYPE_KEY } from '../reflector';
 import * as path from 'path';
 
