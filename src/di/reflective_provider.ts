@@ -29,7 +29,7 @@ export class ReflectiveDependency {
       public key: ReflectiveKey, public optional: boolean, public visibility: Self|SkipSelf) {}
 
   static fromKey(key: ReflectiveKey): ReflectiveDependency {
-    return new ReflectiveDependency(key, false, null);
+    return new ReflectiveDependency(key, false, null as any);
   }
 }
 
@@ -112,7 +112,7 @@ function resolveReflectiveFactory(provider: NormalizedProvider): ResolvedReflect
     resolvedDeps = [ReflectiveDependency.fromKey(ReflectiveKey.get(provider.useExisting))];
   } else if (provider.useFactory) {
     factoryFn = provider.useFactory;
-    resolvedDeps = constructDependencies(provider.useFactory, provider.deps);
+    resolvedDeps = constructDependencies(provider.useFactory, provider.deps as any);
   } else {
     factoryFn = () => provider.useValue;
     resolvedDeps = _EMPTY_LIST;
@@ -128,7 +128,7 @@ function resolveReflectiveFactory(provider: NormalizedProvider): ResolvedReflect
  */
 function resolveReflectiveProvider(provider: NormalizedProvider): ResolvedReflectiveProvider {
   return new ResolvedReflectiveProvider_(
-      ReflectiveKey.get(provider.provide), [resolveReflectiveFactory(provider)], provider.multi);
+      ReflectiveKey.get(provider.provide), [resolveReflectiveFactory(provider)], provider.multi as any);
 }
 
 /**
@@ -224,13 +224,13 @@ function _extractToken(
 
   if (!Array.isArray(metadata)) {
     if (metadata instanceof Inject) {
-      return _createDependency(metadata['token'], optional, null);
+      return _createDependency(metadata['token'], optional, null as any);
     } else {
-      return _createDependency(metadata, optional, null);
+      return _createDependency(metadata, optional, null as any);
     }
   }
 
-  let visibility: Self|SkipSelf = null;
+  let visibility: Self|SkipSelf | null = null;
 
   for (let i = 0; i < metadata.length; ++i) {
     const paramMetadata = metadata[i];
@@ -254,7 +254,7 @@ function _extractToken(
   token = resolveForwardRef(token);
 
   if (token != null) {
-    return _createDependency(token, optional, visibility);
+    return _createDependency(token, optional, visibility as any);
   } else {
     throw noAnnotationError(typeOrFunc, params);
   }
