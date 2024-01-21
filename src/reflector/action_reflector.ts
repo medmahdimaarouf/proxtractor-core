@@ -1,7 +1,5 @@
+import { ACTION_REFLECTOR_OPTIONS_KEY, ACTION_REFLECTOR_SELECTOR_KEY } from "../constants";
 import { Reflection, Reflector } from "./reflector";
-
-export const ACTION_REFLECTOR_SELECTOR_KEY = 'action-selector';
-export const ACTION_REFLECTOR_OPTIONS_KEY = 'action-options-array';
 
 export interface ActionOptionReflection {
   property: any;

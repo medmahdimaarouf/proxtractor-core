@@ -1,20 +1,14 @@
-import { ModuleFactoryProvider, ModuleValueProvider, ModuleWithProvider } from "src/module";
 import { Reflection, Reflector } from "./reflector";
-
-export const MODULE_REFLECTION_TASKS_KEY = 'module-reflection-tasks';
-export const MODULE_REFLECTION_ACTIONS_KEY = 'module-reflection-actions';
-export const MODULE_REFLECTION_DATAPIPES_KEY = 'module-reflection-datapipes';
-export const MODULE_REFLECTION_PROVIDERS_KEY = 'module-reflection-providers';
-export const MODULE_REFLECTION_ROUTES_KEY = 'module-reflection-routes';
-export const MODULE_REFLECTION_IMPORTS_KEY = 'module-reflection-imports';
-export const MODULE_REFLECTION_EXPORTS_KEY = 'module-reflection-exports';
+import { MODULE_REFLECTION_ACTIONS_KEY, MODULE_REFLECTION_DATAPIPES_KEY, MODULE_REFLECTION_EXPORTS_KEY, MODULE_REFLECTION_IMPORTS_KEY, MODULE_REFLECTION_PROVIDERS_KEY, MODULE_REFLECTION_ROUTES_KEY, MODULE_REFLECTION_TASKS_KEY } from "../constants";
+import { Provider } from "../di";
+import { ModuleWithProviders } from "../decorators";
 
 export interface ModuleReflection extends Reflection {
   tasks: Array<Function>;
   actions: Map<string, Function>;
   datapipes: Map<string, Function>;
-  providers: Array<Function | ModuleValueProvider | ModuleFactoryProvider>;
-  imports: Array<Function | ModuleWithProvider<any>>;
+  providers: Array<Function | Provider>;
+  imports: Array<Function | ModuleWithProviders<any>>;
   exports: Array<Function>;
   routes: Array<{ path: string; task: Function }>;
 }
@@ -24,7 +18,7 @@ export class ModuleReflector extends Reflector<ModuleReflection> {
   }
   reflect(): ModuleReflection {
     return {
-      type: 'Module',
+      type: "Module",
       actions: Reflect.getMetadata(MODULE_REFLECTION_ACTIONS_KEY, this.target) || [],
       datapipes: Reflect.getMetadata(MODULE_REFLECTION_DATAPIPES_KEY, this.target) || [],
       tasks: Reflect.getMetadata(MODULE_REFLECTION_TASKS_KEY, this.target) || [],

@@ -1,4 +1,5 @@
-import { DATAPIPE_REFLECTOR_ACCUMULATORS_KEY, DATAPIPE_REFLECTOR_SELECTOR_KEY, DataPipeAccumulatorReflection, REFLECTOR_TYPE_KEY } from '../reflector';
+import { REFLECTOR_TYPE_KEY, DATAPIPE_REFLECTOR_ACCUMULATORS_KEY, DATAPIPE_REFLECTOR_SELECTOR_KEY } from "../constants";
+import { DataPipeAccumulatorReflection } from "../reflector";
 
 export interface DataPipeDecoratorOptions {
   selector: string;
@@ -13,7 +14,7 @@ export interface DataPipeAccumulatorMethodArgumentDecoratorOptions {
 
 export function PrxDataPipe(options: DataPipeDecoratorOptions) {
   return function (constructor: Function) {
-    Reflect.defineMetadata(REFLECTOR_TYPE_KEY, 'DataPipe', constructor);
+    Reflect.defineMetadata(REFLECTOR_TYPE_KEY, "DataPipe", constructor);
     Reflect.defineMetadata(DATAPIPE_REFLECTOR_SELECTOR_KEY, options.selector, constructor);
   };
 }

@@ -1,12 +1,12 @@
-export const REFLECTOR_TYPE_KEY = 'inflection-type';
+import { REFLECTOR_TYPE_KEY } from "../constants";
 
-export type ReflectionType = 'Action' | 'Module' | 'Provider' | 'Task' | 'DataPipe';
+export type ReflectionType = "Action" | "Module" | "Provider" | "Task" | "DataPipe";
 
 export interface Reflection {
   type: ReflectionType;
 }
 
-export abstract class Reflector<T extends Reflection> {
+export abstract class Reflector<T extends Reflection>  {
   target: Function;
   constructor(target: Function) {
     this.target = target;

@@ -1,7 +1,5 @@
+import { DATAPIPE_REFLECTOR_ACCUMULATORS_KEY, DATAPIPE_REFLECTOR_SELECTOR_KEY } from '../constants';
 import { Reflection, Reflector } from './reflector';
-
-export const DATAPIPE_REFLECTOR_SELECTOR_KEY = 'datapipe-selector';
-export const DATAPIPE_REFLECTOR_ACCUMULATORS_KEY = 'datapipe-accumulators';
 
 export interface DataPipeAccumulatorReflection {
   name?: string;

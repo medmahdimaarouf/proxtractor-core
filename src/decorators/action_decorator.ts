@@ -1,4 +1,5 @@
-import { REFLECTOR_TYPE_KEY, ACTION_REFLECTOR_SELECTOR_KEY, ACTION_REFLECTOR_OPTIONS_KEY, ActionReflector, ActionOptionReflection } from '../reflector';
+import { ACTION_REFLECTOR_OPTIONS_KEY, ACTION_REFLECTOR_SELECTOR_KEY, REFLECTOR_TYPE_KEY } from '../constants';
+import {  ActionReflector, ActionOptionReflection } from '../reflector';
 
 export interface ActionDecoratorOptions {
   selector: string;

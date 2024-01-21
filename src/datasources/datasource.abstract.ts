@@ -1,4 +1,4 @@
-import { IDataSchemaNode } from '../data';
+import { IDataSchemaNode } from '../pipe';
 
 export abstract class AbstractDataSource {
   abstract save(documentName: string, data: IDataSchemaNode): Promise<any>;
