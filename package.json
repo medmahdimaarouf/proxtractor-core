@@ -1,5 +1,5 @@
 {
-  "name": "proxtractor-core",
+  "name": "@proxtractor/core",
   "version": "1.0.0",
   "description": "Proxtractor Core library",
   "main": "dist/index.js",
