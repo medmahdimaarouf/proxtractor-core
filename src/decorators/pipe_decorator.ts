@@ -1,18 +1,18 @@
 import { REFLECTOR_TYPE_KEY, DATAPIPE_REFLECTOR_ACCUMULATORS_KEY, DATAPIPE_REFLECTOR_SELECTOR_KEY } from "../constants";
 import { DataPipeAccumulatorReflection } from "../reflector";
 
-export interface DataPipeDecoratorOptions {
+export interface PipeDecoratorOptions {
   selector: string;
 }
 
-export interface DataPipeAccumulatorMethodArgumentDecoratorOptions {
+export interface PipeAccumulatorMethodArgumentDecoratorOptions {
   name?: string;
   required?: boolean;
   default?: any;
   options?: Array<{ type: Object; value: any }>;
 }
 
-export function PrxDataPipe(options: DataPipeDecoratorOptions) {
+export function PrxPipe(options: PipeDecoratorOptions):ClassDecorator {
   return function (constructor: Function) {
     Reflect.defineMetadata(REFLECTOR_TYPE_KEY, "DataPipe", constructor);
     Reflect.defineMetadata(DATAPIPE_REFLECTOR_SELECTOR_KEY, options.selector, constructor);
@@ -24,7 +24,7 @@ export function PrxDataPipe(options: DataPipeDecoratorOptions) {
  * @returns
  */
 
-export function Accumulator(options: DataPipeAccumulatorMethodArgumentDecoratorOptions): PropertyDecorator {
+export function Accumulator(options: PipeAccumulatorMethodArgumentDecoratorOptions): PropertyDecorator {
   return function (ctr, property) {
     let pipeAccumulators: Map<any, DataPipeAccumulatorReflection> = Reflect.getOwnMetadata(DATAPIPE_REFLECTOR_ACCUMULATORS_KEY, ctr.constructor) || new Map();
     const dataPipeAccumulatorReflection: DataPipeAccumulatorReflection = {

@@ -6,6 +6,8 @@
  * found in the LICENSE file at https://angular.io/license
  */
 
+import { Type } from "./facade/type";
+
 /**
  * Creates a token that can be used in a DI Provider.
  *
@@ -57,6 +59,7 @@ export class OpaqueToken {
  *
  * @stable
  */
+/*
 export class InjectionToken<T> extends OpaqueToken {
   // This unused property is needed here so that TS can differentiate InjectionToken from
   // OpaqueToken since otherwise they would have the same shape and be treated as equivalent.
@@ -64,4 +67,7 @@ export class InjectionToken<T> extends OpaqueToken {
   constructor(desc: string) { super(desc); }
 
   toString(): string { return `InjectionToken ${this._desc}`; }
-}
+}*/
+
+export type InjectionToken<T=any> = string | symbol | Type<T> | Function;
+

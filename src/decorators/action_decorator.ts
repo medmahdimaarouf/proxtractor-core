@@ -15,7 +15,7 @@ export interface ActionDataSourceDecoratorOptions {
   name: string;
 }
 
-export function PrxAction(options: ActionDecoratorOptions) {
+export function PrxAction(options: ActionDecoratorOptions):ClassDecorator  {
   return function (constructor: Function) {
     Reflect.defineMetadata(REFLECTOR_TYPE_KEY, 'Action', constructor);
     Reflect.defineMetadata(ACTION_REFLECTOR_SELECTOR_KEY, options.selector, constructor);
