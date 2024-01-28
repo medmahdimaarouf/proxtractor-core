@@ -1,4 +1,4 @@
-import { Provider } from "src/injector";
+import { Provider } from "../../injector";
 import { ActionOptionMetaData } from "./option-metadata.interface";
 
 export interface ActionMetaData {

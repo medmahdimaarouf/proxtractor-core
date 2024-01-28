@@ -1,4 +1,4 @@
-import { INJECTABLE_REFLECTION_PROVIDER_KEY } from 'src/constants';
+import { INJECTABLE_REFLECTION_PROVIDER_KEY } from '../constants';
 import { Reflection, Reflector } from './reflector';
 
 

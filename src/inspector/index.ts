@@ -1,4 +1,4 @@
-import { ModuleMetaData } from "src/interfaces/modules/module-metadata.interface";
+import { ModuleMetaData } from "../interfaces/modules/module-metadata.interface";
 
 export class Inspector{
 

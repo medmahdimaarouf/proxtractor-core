@@ -1,5 +1,5 @@
-import { InjectionToken } from "src/injector";
-import { Scope } from "src/interfaces/modules/scope-options.interface";
+import { InjectionToken } from "../../injector";
+import { Scope } from "../../interfaces/modules/scope-options.interface";
 
 export type ModuleNode = {
   metadata: {

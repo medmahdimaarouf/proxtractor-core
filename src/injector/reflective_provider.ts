@@ -246,9 +246,9 @@ function _extractToken(
 
     } else if (paramMetadata instanceof Self || paramMetadata instanceof SkipSelf) {
       visibility = paramMetadata;
-    } else if (paramMetadata instanceof InjectionToken) {
+    } /*else if (paramMetadata instanceof InjectionToken<any>) {
       token = paramMetadata;
-    }
+    }*/
   }
 
   token = resolveForwardRef(token);

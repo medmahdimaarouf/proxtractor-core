@@ -1,5 +1,5 @@
 import * as path from "path";
-import { TASK_REFLECTION_TEMPLATE_KEY, TASK_REFLECTION_TEMPLATE_URL_KEY } from "src/reflector/task_reflector";
+import { TASK_REFLECTION_TEMPLATE_KEY, TASK_REFLECTION_TEMPLATE_URL_KEY } from "../reflector/task_reflector";
 import { REFLECTOR_TYPE_KEY } from "../constants";
 
 export interface TaskDecoratorOptions {

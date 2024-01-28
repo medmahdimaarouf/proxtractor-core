@@ -1,9 +1,9 @@
-import { randomStringGenerator } from "src/utils/random-string-generator.util";
+import { randomStringGenerator } from "../utils/random-string-generator.util";
 import { Type } from "./facade/type";
 import { InjectionToken } from "./injection_token";
 import { InstanceWrapper } from "./instance-wrapper";
 import { Injectable } from "./metadata";
-import { UuidFactory } from "src/inspector/uuid-factory";
+import { UuidFactory } from "../inspector/uuid-factory";
 
   
   export class Module {

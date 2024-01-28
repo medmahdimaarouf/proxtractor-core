@@ -1,4 +1,4 @@
-import { Type } from "src/injector/facade/type";
+import { Type } from "../../injector/facade/type";
 import { DynamicModule } from "./dynamic-module.interface";
 import { Provider } from "../../injector/provider";
 
