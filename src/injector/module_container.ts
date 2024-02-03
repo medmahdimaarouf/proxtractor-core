@@ -3,6 +3,7 @@ import { Module } from "./module";
 import { InjectionToken } from "./injection_token";
 import { Provider } from "./provider";
 import { ModuleRef } from "./module_ref";
+import { Type } from "src/interfaces/type.interface";
 
 export class ModuleContainer  {
   private _providers: Map<InjectionToken, Provider> = new Map();
@@ -10,11 +11,9 @@ export class ModuleContainer  {
   private _pipes: Map<InjectionToken, any> = new Map();
   private _tasks: Map<InjectionToken, any> = new Map();
 
-  constructor(private module:ModuleRef){
+  constructor(private metaType:Type<any>){
 
   }
   
-  addProvider(provider:Provider){
 
-  }
 }

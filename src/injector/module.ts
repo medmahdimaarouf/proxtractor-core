@@ -8,9 +8,6 @@ import { UuidFactory } from "../inspector/uuid-factory";
   
   export class Module {
     private readonly _id: string;
-    private readonly _entryProviderKeys = new Set<InjectionToken>();
-
-
     private readonly _providers = new Map<InjectionToken,InstanceWrapper<Injectable>>();
     private readonly _injectables = new Map<InjectionToken,InstanceWrapper<Injectable>>();
     //private readonly _actions = new Map<InjectionToken,InstanceWrapper<Action>>();
