@@ -216,4 +216,4 @@ export interface FactoryProvider {
  *
  * @stable
  */
-export type Provider = TypeProvider | ValueProvider | ClassProvider | ExistingProvider | FactoryProvider | any[];
+export type Provider = TypeProvider | ValueProvider | ClassProvider | ExistingProvider | FactoryProvider;

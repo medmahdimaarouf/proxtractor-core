@@ -4,6 +4,8 @@ import { InjectionToken } from "./injection_token";
 import { InstanceWrapper } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { UuidFactory } from "../inspector/uuid-factory";
+import { Action } from "src/action";
+import { Pipe } from "src/interfaces/pipe.interface";
 
   
   export class Module {
@@ -15,7 +17,7 @@ import { UuidFactory } from "../inspector/uuid-factory";
     //private readonly _tasks = new Map<InjectionToken,InstanceWrapper<Task>>();
     private readonly _tasks = new Map<InjectionToken,InstanceWrapper<any>>();
     //private readonly _pipes = new Map<InjectionToken,InstanceWrapper<Pipe>>();
-    private readonly _pipes = new Map<InjectionToken,InstanceWrapper<any>>();
+    private readonly _pipes = new Map<InjectionToken,InstanceWrapper<Pipe>>();
 
   
     private readonly _imports = new Set<Module>();
@@ -30,7 +32,7 @@ import { UuidFactory } from "../inspector/uuid-factory";
       private readonly _metatype: Type<any>,
     ) {
       //this.addCoreProviders();
-      //this._id = this.generateUuid();
+      this._id = this.generateUuid();
     }
   
     get id(): string {
@@ -82,17 +84,19 @@ import { UuidFactory } from "../inspector/uuid-factory";
       return this._injectables;
     }
   
-    /*get controllers(): Map<InjectionToken, InstanceWrapper<Controller>> {
-      return this._controllers;
+    get actions(): Map<InjectionToken, InstanceWrapper<Action>> {
+      return this._actions;
     }
   
-    get entryProviders(): Array<InstanceWrapper<Injectable>> {
-      return Array.from(this._entryProviderKeys).map(token =>
-        this.providers.get(token),
-      );
+    get dataPipes(): Map<InjectionToken, InstanceWrapper<Pipe>>  {
+     return this._pipes;
     }
-    */
   
+    get tasks(): Map<InjectionToken, InstanceWrapper<any>>  {
+      return this._tasks;
+     }
+  
+     
     get exports(): Set<InjectionToken> {
       return this._exports;
     }
