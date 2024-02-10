@@ -1,9 +1,10 @@
 export const REFLECTOR_TYPE_KEY = 'inflection-type';
 
-export const INJECTABLE_WATERMARK = "injectable";
-export const PIPE_WATERMARK = "pipe";
-export const ACTION_WATERMARK = "action";
-export const TASK_WATERMARK = "task";
+export const INJECTABLE_WATERMARK = "__injectable__";
+export const PIPE_WATERMARK = "__pipe__";
+export const ACTION_WATERMARK = "__action__";
+export const TASK_WATERMARK = "__task__";
+export const MODULE_WATERMARK = "__module__";
 
 export const INJECTABLE_REFLECTION_PROVIDER_KEY = 'injectable-reflection-provider';
 export const INJECTABLE_REFLECTION_OPTIONS_KEY = 'injectable-reflection-options';

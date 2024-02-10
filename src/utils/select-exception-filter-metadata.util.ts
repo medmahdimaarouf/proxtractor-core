@@ -1,5 +1,4 @@
-import { ExceptionFilterMetadata } from '../interfaces/exceptions';
-
+/*
 export const selectExceptionFilterMetadata = <T = any>(
   filters: ExceptionFilterMetadata[],
   exception: T,
@@ -11,3 +10,4 @@ export const selectExceptionFilterMetadata = <T = any>(
         ExceptionMetaType => exception instanceof ExceptionMetaType,
       ),
   );
+*/

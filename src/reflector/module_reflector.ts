@@ -1,8 +1,9 @@
+import { Type } from "src/injector/facade/type";
 import { MODULE_REFLECTION_DECLARATIONS_KEY, MODULE_REFLECTION_EXPORTS_KEY, MODULE_REFLECTION_IMPORTS_KEY, MODULE_REFLECTION_PROVIDERS_KEY } from "../constants";
 import { ModuleMetaData } from "../interfaces/modules";
 
 export class ModuleReflector {
-  constructor(private target: Function) {
+  constructor(private target: Type<any>) {
   }
   reflect(): ModuleMetaData {
     return {

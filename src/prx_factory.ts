@@ -1,4 +1,4 @@
-import { DependenciesScanner } from "./dependencies_scanner";
+import { DependenciesScanner } from "./scanner";
 import { PrxContainer } from "./injector/container";
 
 
