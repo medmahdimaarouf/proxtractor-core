@@ -7,101 +7,107 @@ import { UuidFactory } from "../inspector/uuid-factory";
 import { Action } from "src/action";
 import { Pipe } from "src/interfaces/pipe.interface";
 
-  
-  export class Module {
-    private readonly _id: string;
-    private readonly _providers = new Map<InjectionToken,InstanceWrapper<Injectable>>();
-    private readonly _injectables = new Map<InjectionToken,InstanceWrapper<Injectable>>();
-    //private readonly _actions = new Map<InjectionToken,InstanceWrapper<Action>>();
-    private readonly _actions = new Map<InjectionToken,InstanceWrapper<any>>();
-    //private readonly _tasks = new Map<InjectionToken,InstanceWrapper<Task>>();
-    private readonly _tasks = new Map<InjectionToken,InstanceWrapper<any>>();
-    //private readonly _pipes = new Map<InjectionToken,InstanceWrapper<Pipe>>();
-    private readonly _pipes = new Map<InjectionToken,InstanceWrapper<Pipe>>();
+export type ModuleStatus = "partial" | "completed";
 
-  
-    private readonly _imports = new Set<Module>();
-    private readonly _exports = new Set<InjectionToken>();
+export class Module {
+  private readonly _id: string;
+  private readonly _providers = new Map<InjectionToken, InstanceWrapper<Injectable>>();
+  private readonly _injectables = new Map<InjectionToken, InstanceWrapper<Injectable>>();
+  //private readonly _actions = new Map<InjectionToken,InstanceWrapper<Action>>();
+  private readonly _actions = new Map<InjectionToken, InstanceWrapper<any>>();
+  //private readonly _tasks = new Map<InjectionToken,InstanceWrapper<Task>>();
+  private readonly _tasks = new Map<InjectionToken, InstanceWrapper<any>>();
+  //private readonly _pipes = new Map<InjectionToken,InstanceWrapper<Pipe>>();
+  private readonly _pipes = new Map<InjectionToken, InstanceWrapper<Pipe>>();
 
-    private _distance = 0;
-    private _initOnPreview = false;
-    private _isGlobal = false;
-    private _token: string;
-  
-    constructor(
-      private readonly _metatype: Type<any>,
-    ) {
-      //this.addCoreProviders();
-      this._id = this.generateUuid();
-    }
-  
-    get id(): string {
-      return this._id;
-    }
-  
-    get token(): string {
-      return this._token;
-    }
-  
-    set token(token: string) {
-      this._token = token;
-    }
-  
-    get name() {
-      return this.metatype.name;
-    }
-  
-    get isGlobal() {
-      return this._isGlobal;
-    }
-  
-    set isGlobal(global: boolean) {
-      this._isGlobal = global;
-    }
-  
-    get initOnPreview() {
-      return this._initOnPreview;
-    }
-  
-    set initOnPreview(initOnPreview: boolean) {
-      this._initOnPreview = initOnPreview;
-    }
-  
-    get providers(): Map<InjectionToken, InstanceWrapper<Injectable>> {
-      return this._providers;
-    }
-  
-   /* get middlewares(): Map<InjectionToken, InstanceWrapper<Injectable>> {
+  private readonly _imports = new Set<Module>();
+  private readonly _exports = new Set<InjectionToken>();
+
+  private _distance = 0;
+  private _initOnPreview = false;
+  private _isGlobal = false;
+  private _token: string;
+
+  private _status: ModuleStatus;
+  constructor(private readonly _metatype: Type<any>) {
+    //this.addCoreProviders();
+    this._id = this.generateUuid();
+    this._status = "partial";
+  }
+
+  get id(): string {
+    return this._id;
+  }
+
+  get token(): string {
+    return this._token;
+  }
+
+  set token(token: string) {
+    this._token = token;
+  }
+
+  get name() {
+    return this.metatype.name;
+  }
+  get status(): ModuleStatus {
+    return this._status;
+  }
+
+  set status(status: ModuleStatus) {
+    this._status = status;
+  }
+
+  get isGlobal() {
+    return this._isGlobal;
+  }
+
+  set isGlobal(global: boolean) {
+    this._isGlobal = global;
+  }
+
+  get initOnPreview() {
+    return this._initOnPreview;
+  }
+
+  set initOnPreview(initOnPreview: boolean) {
+    this._initOnPreview = initOnPreview;
+  }
+
+  get providers(): Map<InjectionToken, InstanceWrapper<Injectable>> {
+    return this._providers;
+  }
+
+  /* get middlewares(): Map<InjectionToken, InstanceWrapper<Injectable>> {
       return this._middlewares;
     }
     */
-  
-    get imports(): Set<Module> {
-      return this._imports;
-    }
-  
-    get injectables(): Map<InjectionToken, InstanceWrapper<Injectable>> {
-      return this._injectables;
-    }
-  
-    get actions(): Map<InjectionToken, InstanceWrapper<Action>> {
-      return this._actions;
-    }
-  
-    get dataPipes(): Map<InjectionToken, InstanceWrapper<Pipe>>  {
-     return this._pipes;
-    }
-  
-    get tasks(): Map<InjectionToken, InstanceWrapper<any>>  {
-      return this._tasks;
-     }
-  
-     
-    get exports(): Set<InjectionToken> {
-      return this._exports;
-    }
-  
-    /*get instance(): NestModule {
+
+  get imports(): Set<Module> {
+    return this._imports;
+  }
+
+  get injectables(): Map<InjectionToken, InstanceWrapper<Injectable>> {
+    return this._injectables;
+  }
+
+  get actions(): Map<InjectionToken, InstanceWrapper<Action>> {
+    return this._actions;
+  }
+
+  get dataPipes(): Map<InjectionToken, InstanceWrapper<Pipe>> {
+    return this._pipes;
+  }
+
+  get tasks(): Map<InjectionToken, InstanceWrapper<any>> {
+    return this._tasks;
+  }
+
+  get exports(): Set<InjectionToken> {
+    return this._exports;
+  }
+
+  /*get instance(): NestModule {
       if (!this._providers.has(this._metatype)) {
         throw new RuntimeException();
       }
@@ -109,20 +115,20 @@ import { Pipe } from "src/interfaces/pipe.interface";
       return module.instance as NestModule;
     }
     */
-  
-    get metatype(): Type<any> {
-      return this._metatype;
-    }
-  
-    get distance(): number {
-      return this._distance;
-    }
-  
-    set distance(value: number) {
-      this._distance = value;
-    }
-    
-    /*
+
+  get metatype(): Type<any> {
+    return this._metatype;
+  }
+
+  get distance(): number {
+    return this._distance;
+  }
+
+  set distance(value: number) {
+    this._distance = value;
+  }
+
+  /*
     public addCoreProviders() {
       this.addModuleAsProvider();
       this.addModuleRef();
@@ -611,10 +617,10 @@ import { Pipe } from "src/interfaces/pipe.interface";
         : false;
     }
     */
-  
-    private generateUuid(): string {
-      const prefix = 'M_';
-      const key = this.name?.toString() ?? this.token?.toString();
-      return key ? UuidFactory.get(`${prefix}_${key}`) : randomStringGenerator();
-    }
+
+  private generateUuid(): string {
+    const prefix = "M_";
+    const key = this.name?.toString() ?? this.token?.toString();
+    return key ? UuidFactory.get(`${prefix}_${key}`) : randomStringGenerator();
   }
+}

@@ -32,24 +32,7 @@ import { Type } from "./facade/type";
  *
  * @stable
  */
-export interface TypeProvider extends Type<any> {}
 
-/**
- * @whatItDoes Configures the {@link Injector} to return a value for a token.
- * @howToUse
- * ```
- * const provider: ValueProvider = {provide: 'someToken', useValue: 'someValue'};
- * ```
- *
- * @description
- * For more details, see the {@linkDocs guide/dependency-injection "Dependency Injection Guide"}.
- *
- * ### Example
- *
- * {@example core/di/ts/provider_spec.ts region='ValueProvider'}
- *
- * @stable
- */
 export interface ValueProvider {
   /**
    * An injection token. (Typically an instance of `Type` or `InjectionToken`, but can be `any`).
@@ -216,4 +199,4 @@ export interface FactoryProvider {
  *
  * @stable
  */
-export type Provider = TypeProvider | ValueProvider | ClassProvider | ExistingProvider | FactoryProvider;
+export type Provider = Type<any> | ValueProvider | ClassProvider | ExistingProvider | FactoryProvider;
