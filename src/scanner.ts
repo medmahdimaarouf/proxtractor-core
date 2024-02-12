@@ -1,7 +1,8 @@
+import {} from "./decorators/module_decorator";
 import { Provider } from "./interfaces/modules/provider.interface";
 import { InjectionToken } from "./interfaces/modules/injection-token.interface";
 import { Action } from "./action";
-import { ACTION_WATERMARK, INJECTABLE_WATERMARK, MODULE_REFLECTION_IMPORTS_KEY, MODULE_REFLECTION_PROVIDERS_KEY, MODULE_WATERMARK, PIPE_WATERMARK, TASK_WATERMARK } from "./constants";
+import { ACTION_WATERMARK, INJECTABLE_WATERMARK, MODULE_REFLECTION_DECLARATIONS_KEY, MODULE_REFLECTION_EXPORTS_KEY, MODULE_REFLECTION_IMPORTS_KEY, MODULE_REFLECTION_PROVIDERS_KEY, MODULE_WATERMARK, PIPE_WATERMARK, TASK_WATERMARK } from "./constants";
 import { InvalidModuleException, UnknownClassInModuleException, InvalidProviderException, ModuleCircularDependecyException } from "./errors/exceptions/invalid-module-class.exception";
 import { ClassProvider, ExistingProvider, FactoryProvider, Injectable, ValueProvider } from "./injector";
 import { InstanceWrapper } from "./injector/instance-wrapper";
@@ -37,10 +38,14 @@ interface ModulesScanParameters {
 export class DependenciesScanner {
   constructor(private container: DependenciesContainer) {}
 
-  scan(module: Type<any>) {}
+  async scan(moduleDef: Type<any>) {
+    const { module: module, token: token, inserted: inserted } = await this.scanModule(moduleDef);
+    await this.scanModuleProviders(module, [], token);
+    await this.scanModuleComponents(module);
+    await this.scanModuleImports(module);
+  }
 
   async scanModule(moduleDef: ModuleDefinition): Promise<{ token: InjectionToken; module: Module; inserted: boolean; providers?: Array<Provider> }> {
-    let moduleRef!: Type<any>;
     if (this.isPromiseDynamicModule(moduleDef)) {
       moduleDef = await moduleDef;
     }
@@ -50,37 +55,47 @@ export class DependenciesScanner {
       await this.scanModule(moduleDef.module);
       return { module: module, token: token, inserted: inserted, providers: moduleDef.providers || [] };
     } else if (this.isModule(moduleDef)) {
-      moduleRef = moduleDef;
+      return this.container.insertModule(moduleDef);
     } else throw new InvalidModuleException(moduleDef ? (moduleDef as Type<any>).name : "Unknown");
-
-    return this.container.insertModule(moduleRef);
   }
 
-  scanModuleProviders(moduleDef: Type<any>, extraProviders: Array<Provider>, token: InjectionToken) {
-    const module_providers: Array<Provider> = [...Reflect.getMetadata(MODULE_REFLECTION_PROVIDERS_KEY, moduleDef), ...extraProviders];
+  async scanModuleImports(moduleRef: Module) {
+    const module_imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, moduleRef.metatype) || [];
+    await module_imports.forEach(async (module_import_def) => {
+      if (!module_import_def) throw new InvalidModuleException("Undefined", moduleRef.metatype.name);
+      const { module: module, token: token, inserted: inserted, providers: providers } = await this.scanModule(module_import_def);
+
+      if (inserted && module.status == "partial") throw new ModuleCircularDependecyException(module.name, moduleRef.metatype.name);
+      if (((Reflect.getMetadata(MODULE_REFLECTION_DECLARATIONS_KEY, moduleRef.metatype) as Array<any>) || []).includes(module.metatype)) module.exports.add(token);
+
+      await this.scanModuleProviders(module, providers || [], token);
+      await this.scanModuleComponents(module);
+      await this.scanModuleImports(module);
+      // we can add moduleRef.extend(module) here for content extending
+    });
+  }
+
+  scanModuleProviders(moduleRef: Module, extraProviders: Array<Provider>, token: InjectionToken) {
+    const module_providers: Array<Provider> = [...Reflect.getMetadata(MODULE_REFLECTION_PROVIDERS_KEY, moduleRef.token), ...extraProviders];
     module_providers.forEach((p) => {
       if (!this.isInjectable(p as Type<any>) || !this.isClassProvider(p) || !this.isExistProvider(p) || !this.isFactoryProvider(p) || !this.isValueProvider(p)) throw new InvalidProviderException(p);
       this.container.insertProviderToModule(p, token);
     });
   }
 
-  async scanModuleImports(moduleDef: Type<any>, token: InjectionToken) {
-    const module_imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, moduleDef) || [];
-    await module_imports.forEach(async (module_import_def) => {
-      if()
-      const { module: module, token: token, inserted: inserted, providers: providers } = await this.scanModule(module_import_def);
-      if (inserted && module.status == "partial") throw new ModuleCircularDependecyException(module.name, moduleDef.name);
-      await this.scanModuleProviders(token, providers);
-      await this.scanModuleImports();
+  scanModuleComponents(moduleRef: Module) {
+    const components: Array<any> = Reflect.getMetadata(MODULE_REFLECTION_DECLARATIONS_KEY, moduleRef.metatype) || [];
+    const exports: Array<any> = Reflect.getMetadata(MODULE_REFLECTION_EXPORTS_KEY, moduleRef.metatype) || [];
+    components.forEach((component) => {
+      if (this.isInjectable(component)) this.container.insertInjectableToModule(component, moduleRef.token);
+      else if (this.isDataPipe(component)) this.container.insertDataPipeToModule(component, moduleRef.token);
+      else if (this.isAction(component)) this.container.insertActionToModule(component, moduleRef.token);
+      else if (this.isTask(component)) this.container.insertActionToModule(component, moduleRef.token);
+      else throw new UnknownClassInModuleException(moduleRef.metatype.name, component.name);
+      if (exports.includes(component)) {
+        moduleRef.exports.add(component);
+      }
     });
-  }
-
-  scanClass(metatype: Type<any>, module: Type<any>) {
-    if (this.isInjectable(metatype)) this.container.insertInjectableToModule(metatype, module);
-    else if (this.isDataPipe(metatype)) this.container.insertDataPipeToModule(metatype, module);
-    else if (this.isAction(metatype)) this.container.insertActionToModule(metatype, module);
-    else if (this.isTask(metatype)) this.container.insertActionToModule(metatype, module);
-    else throw new UnknownClassInModuleException(module.name, metatype.name);
   }
 
   isTask(metatype: Type<any>) {
@@ -156,7 +171,7 @@ class DependenciesContainer {
     return node;
   }
 
-  insertDataPipeToModule(metaType: Type<any>, module: Type<any>) {
+  insertDataPipeToModule(metaType: Type<any>, module: InjectionToken) {
     const moduleRef = this.modules.get(module)!;
 
     if (!this.nodes.has(metaType)) {
@@ -167,8 +182,8 @@ class DependenciesContainer {
     return node;
   }
 
-  insertActionToModule(metaType: Type<any>, module: Type<any>) {
-    const moduleRef = this.modules.get(module)!;
+  insertActionToModule(metaType: Type<any>, token: InjectionToken) {
+    const moduleRef = this.modules.get(token)!;
 
     if (!this.nodes.has(metaType)) {
       this.nodes.set(metaType, { id: generateId(), type: "action", token: metaType, module: moduleRef.token });
@@ -199,6 +214,8 @@ class DependenciesContainer {
     //moduleRef.providers.set(node.token, new InstanceWrapper<Provider>(provider as Function));
     return node;
   }
+
+  addModuleToModule(modue: Module, token: InjectionToken) {}
 }
 
 /*
