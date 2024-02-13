@@ -1,42 +1,17 @@
-import {} from "./decorators/module_decorator";
-import { Provider } from "./interfaces/modules/provider.interface";
-import { InjectionToken } from "./interfaces/modules/injection-token.interface";
-import { Action } from "./action";
 import { ACTION_WATERMARK, INJECTABLE_WATERMARK, MODULE_REFLECTION_DECLARATIONS_KEY, MODULE_REFLECTION_EXPORTS_KEY, MODULE_REFLECTION_IMPORTS_KEY, MODULE_REFLECTION_PROVIDERS_KEY, MODULE_WATERMARK, PIPE_WATERMARK, TASK_WATERMARK } from "./constants";
-import { InvalidModuleException, UnknownClassInModuleException, InvalidProviderException, ModuleCircularDependecyException } from "./errors/exceptions/invalid-module-class.exception";
-import { ClassProvider, ExistingProvider, FactoryProvider, Injectable, ValueProvider } from "./injector";
-import { InstanceWrapper } from "./injector/instance-wrapper";
+import { } from "./decorators/module_decorator";
+import { InvalidModuleException, InvalidProviderException, ModuleCircularDependecyException, UnknownClassInModuleException } from "./errors/exceptions/invalid-module-class.exception";
+import { ClassProvider, ExistingProvider, FactoryProvider, ValueProvider } from "./injector";
+import { PrxContainer } from "./injector/container";
 import { Module } from "./injector/module";
-import { DynamicModule, ModuleMetaData } from "./interfaces/modules";
+import { DynamicModule } from "./interfaces/modules";
+import { InjectionToken } from "./interfaces/modules/injection-token.interface";
 import { ModuleDefinition } from "./interfaces/modules/module-definition.interface";
-import { Pipe } from "./interfaces/pipe.interface";
+import { Provider } from "./interfaces/modules/provider.interface";
 import { Type } from "./interfaces/type.interface";
-import { ModuleReflector } from "./reflector";
-function generateId(): string {
-  return new String(Date.now()).toString();
-}
-type ClassNodeType = "injectable" | "pipe" | "action" | "task";
-interface ClassNode {
-  id: string;
-  module: InjectionToken;
-  token: Function;
-  type: ClassNodeType;
-}
-
-interface ModuleNode {
-  token: InjectionToken;
-}
-
-interface ModulesScanParameters {
-  moduleDefinition: ModuleDefinition;
-  scope?: Type<unknown>[];
-  ctxRegistry?: (DynamicModule | Type<unknown>)[];
-  //overrides?: ModuleOverride[];
-  lazy?: boolean;
-}
 
 export class DependenciesScanner {
-  constructor(private container: DependenciesContainer) {}
+  constructor(private container: PrxContainer) {}
 
   async scan(moduleDef: Type<any>) {
     const { module: module, token: token, inserted: inserted } = await this.scanModule(moduleDef);
@@ -88,9 +63,9 @@ export class DependenciesScanner {
     const exports: Array<any> = Reflect.getMetadata(MODULE_REFLECTION_EXPORTS_KEY, moduleRef.metatype) || [];
     components.forEach((component) => {
       if (this.isInjectable(component)) this.container.insertInjectableToModule(component, moduleRef.token);
-      else if (this.isDataPipe(component)) this.container.insertDataPipeToModule(component, moduleRef.token);
-      else if (this.isAction(component)) this.container.insertActionToModule(component, moduleRef.token);
-      else if (this.isTask(component)) this.container.insertActionToModule(component, moduleRef.token);
+      else if (this.isDataPipe(component)) this.container.insertDataPipeToModule(component, moduleRef);
+      else if (this.isAction(component)) this.container.insertActionToModule(component, moduleRef);
+      else if (this.isTask(component)) this.container.insertActionToModule(component, moduleRef);
       else throw new UnknownClassInModuleException(moduleRef.metatype.name, component.name);
       if (exports.includes(component)) {
         moduleRef.exports.add(component);
@@ -144,79 +119,7 @@ export class DependenciesScanner {
   reflectModule(module: ModuleDefinition) {}
 }
 
-class DependenciesContainer {
-  readonly nodes: Map<InjectionToken, ClassNode> = new Map();
-  readonly modules: Map<InjectionToken, Module> = new Map();
 
-  insertModule(metatype: Type<any>): { module: Module; inserted: boolean; token: InjectionToken } {
-    const inserted = this.modules.has(metatype);
-    if (!inserted) this.modules.set(metatype, new Module(metatype));
-    return { module: this.modules.get(metatype)!, token: metatype, inserted: inserted };
-  }
-
-  insertDynamicModule(metatype: Type<any>): { module: Module; inserted: boolean; token: InjectionToken } {
-    const token: InjectionToken = new String(Date.now()).toString();
-    this.modules.set(token, new Module(metatype));
-    return { module: this.modules.get(metatype)!, token: token, inserted: this.modules.has(metatype) };
-  }
-
-  insertInjectableToModule(metaType: Type<any>, module: InjectionToken): ClassNode {
-    const moduleRef = this.modules.get(module)!;
-
-    if (!this.nodes.has(metaType)) {
-      this.nodes.set(metaType, { id: generateId(), type: "injectable", token: metaType, module: moduleRef.token });
-    }
-    let node = this.nodes.get(metaType)!;
-    moduleRef.providers.set(node.token, new InstanceWrapper<Injectable>(metaType));
-    return node;
-  }
-
-  insertDataPipeToModule(metaType: Type<any>, module: InjectionToken) {
-    const moduleRef = this.modules.get(module)!;
-
-    if (!this.nodes.has(metaType)) {
-      this.nodes.set(metaType, { id: generateId(), type: "pipe", token: metaType, module: moduleRef.token });
-    }
-    let node = this.nodes.get(metaType)!;
-    moduleRef.dataPipes.set(node.token, new InstanceWrapper<Pipe>(metaType));
-    return node;
-  }
-
-  insertActionToModule(metaType: Type<any>, token: InjectionToken) {
-    const moduleRef = this.modules.get(token)!;
-
-    if (!this.nodes.has(metaType)) {
-      this.nodes.set(metaType, { id: generateId(), type: "action", token: metaType, module: moduleRef.token });
-    }
-    let node = this.nodes.get(metaType)!;
-    moduleRef.actions.set(node.token, new InstanceWrapper<Action>(metaType));
-    return node;
-  }
-
-  insertTaskToModule(metaType: Type<any>, module: Type<any>) {
-    const moduleRef = this.modules.get(module)!;
-
-    if (!this.nodes.has(metaType)) {
-      this.nodes.set(metaType, { id: generateId(), type: "action", token: metaType, module: moduleRef.token });
-    }
-    let node = this.nodes.get(metaType)!;
-    moduleRef.tasks.set(node.token, new InstanceWrapper<any>(metaType));
-    return node;
-  }
-
-  insertProviderToModule(provider: Provider | Function, token: InjectionToken) {
-    const moduleRef = this.modules.get(token)!;
-
-    if (!this.nodes.has(provider as Function)) {
-      this.insertInjectableToModule(provider as Type<any>, token);
-    }
-    let node = this.nodes.get(provider as Function)!;
-    //moduleRef.providers.set(node.token, new InstanceWrapper<Provider>(provider as Function));
-    return node;
-  }
-
-  addModuleToModule(modue: Module, token: InjectionToken) {}
-}
 
 /*
 

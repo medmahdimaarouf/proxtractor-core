@@ -10,6 +10,7 @@ export class PrxFactoryStatic {
     try {
         dependenciesScanner.scan(module);
         
+        
     } catch (e) {
       console.error(e);
       process.exit(0);
