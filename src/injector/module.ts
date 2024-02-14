@@ -4,8 +4,8 @@ import { InjectionToken } from "./injection_token";
 import { InstanceWrapper } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { UuidFactory } from "../inspector/uuid-factory";
-import { Action } from "src/action";
 import { Pipe } from "src/interfaces/pipe.interface";
+import { Action } from "@proxtractor/common";
 
 export type ModuleStatus = "partial" | "completed";
 

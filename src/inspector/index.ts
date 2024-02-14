@@ -1,7 +1,6 @@
-import { ModuleMetaData } from "../interfaces/modules/module-metadata.interface";
+import { ModuleMetaData } from "@proxtractor/common";
 
 export class Inspector{
-
     inpectModule(metaData:ModuleMetaData){
 
     }

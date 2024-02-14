@@ -1,5 +1,5 @@
+import { Scope } from "@proxtractor/common";
 import { InjectionToken } from "../../injector";
-import { Scope } from "../../interfaces/modules/scope-options.interface";
 
 /*
 export type ModuleNode = {

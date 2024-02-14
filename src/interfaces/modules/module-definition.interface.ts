@@ -1,5 +1,4 @@
-import { Type } from "../type.interface";
-import { DynamicModule } from "./dynamic-module.interface";
+import { DynamicModule, Type } from "@proxtractor/common";
 
 export type ModuleDefinition =
   | Type<any>

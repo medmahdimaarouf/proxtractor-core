@@ -18,7 +18,7 @@
     "forceConsistentCasingInFileNames": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@proxtractor/core":["./dist"]
+      "@proxtractor/common":["node_modules/@proxtractor/common/dist"]
     }
   }
 }

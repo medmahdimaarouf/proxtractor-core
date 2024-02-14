@@ -1,4 +1,4 @@
-import { Injectable, Optional } from '../decorators/core';
+import { Injectable, Optional } from 'src/injector';
 import { clc, yellow } from '../utils/cli-colors.util';
 import {
   isFunction,
@@ -92,7 +92,7 @@ export class ConsoleLogger implements LoggerService {
       this.getContextAndStackAndMessagesToPrint([message, ...optionalParams]);
 
     this.printMessages(messages, context, 'error', 'stderr');
-    this.printStackTrace(stack);
+    this.printStackTrace(stack!);
   }
 
   /**
@@ -282,7 +282,7 @@ export class ConsoleLogger implements LoggerService {
     const includeTimestamp =
       ConsoleLogger.lastTimestampAt && this.options?.timestamp;
     const result = includeTimestamp
-      ? this.formatTimestampDiff(Date.now() - ConsoleLogger.lastTimestampAt)
+      ? this.formatTimestampDiff(Date.now() - ConsoleLogger.lastTimestampAt!)
       : '';
     ConsoleLogger.lastTimestampAt = Date.now();
     return result;
@@ -338,12 +338,12 @@ export class ConsoleLogger implements LoggerService {
     };
   }
 
-  private isStackFormat(stack: unknown) {
+  private isStackFormat(stack: any) {
     if (!isString(stack) && !isUndefined(stack)) {
       return false;
     }
 
-    return /^(.)+\n\s+at .+:\d+:\d+$/.test(stack);
+    return /^(.)+\n\s+at .+:\d+:\d+$/.test(stack!);
   }
 
   private getColorByLogLevel(level: LogLevel) {

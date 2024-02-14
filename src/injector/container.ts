@@ -2,12 +2,10 @@ import { DependencyNode } from "src/inspector/interfaces/node.interface";
 import { InjectionToken } from "./injection_token";
 import { Module } from "./module";
 import { Provider } from "./provider";
-import { Type } from "src/interfaces/type.interface";
 import { InstanceWrapper } from "./instance-wrapper";
-import { ACTION_REFLECTOR_SELECTOR_KEY, DATAPIPE_REFLECTOR_SELECTOR_KEY } from "src/constants";
 import { Injectable } from "./metadata";
 import { Pipe } from "src/interfaces/pipe.interface";
-import { Action } from "src/action";
+import { ACTION_REFLECTOR_SELECTOR_KEY, Action, DATAPIPE_REFLECTOR_SELECTOR_KEY, Type } from "@proxtractor/common";
 
 type ClassNodeType = "injectable" | "pipe" | "action" | "task";
 interface ClassNode {

@@ -1,17 +1,13 @@
-import { ACTION_WATERMARK, INJECTABLE_WATERMARK, MODULE_REFLECTION_DECLARATIONS_KEY, MODULE_REFLECTION_EXPORTS_KEY, MODULE_REFLECTION_IMPORTS_KEY, MODULE_REFLECTION_PROVIDERS_KEY, MODULE_WATERMARK, PIPE_WATERMARK, TASK_WATERMARK } from "./constants";
-import { } from "./decorators/module_decorator";
+import { ACTION_WATERMARK, DynamicModule, INJECTABLE_WATERMARK, InjectionToken, MODULE_REFLECTION_DECLARATIONS_KEY, MODULE_REFLECTION_EXPORTS_KEY, MODULE_REFLECTION_PROVIDERS_KEY, MODULE_WATERMARK, PIPE_WATERMARK, Provider, TASK_WATERMARK, Type } from "@proxtractor/common";
 import { InvalidModuleException, InvalidProviderException, ModuleCircularDependecyException, UnknownClassInModuleException } from "./errors/exceptions/invalid-module-class.exception";
 import { ClassProvider, ExistingProvider, FactoryProvider, ValueProvider } from "./injector";
 import { PrxContainer } from "./injector/container";
 import { Module } from "./injector/module";
-import { DynamicModule } from "./interfaces/modules";
-import { InjectionToken } from "./interfaces/modules/injection-token.interface";
 import { ModuleDefinition } from "./interfaces/modules/module-definition.interface";
-import { Provider } from "./interfaces/modules/provider.interface";
-import { Type } from "./interfaces/type.interface";
+import { MetaDataScanner } from "./metadata-scanner";
 
 export class DependenciesScanner {
-  constructor(private container: PrxContainer) {}
+  constructor(private container: PrxContainer, private metaDataScanner: MetaDataScanner) {}
 
   async scan(moduleDef: Type<any>) {
     const { module: module, token: token, inserted: inserted } = await this.scanModule(moduleDef);
@@ -35,7 +31,7 @@ export class DependenciesScanner {
   }
 
   async scanModuleImports(moduleRef: Module) {
-    const module_imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, moduleRef.metatype) || [];
+    const module_imports: Array<ModuleDefinition> = this.metaDataScanner.scanModuleMetaData(moduleRef.metatype).imports!;
     await module_imports.forEach(async (module_import_def) => {
       if (!module_import_def) throw new InvalidModuleException("Undefined", moduleRef.metatype.name);
       const { module: module, token: token, inserted: inserted, providers: providers } = await this.scanModule(module_import_def);
@@ -118,8 +114,6 @@ export class DependenciesScanner {
 
   reflectModule(module: ModuleDefinition) {}
 }
-
-
 
 /*
 

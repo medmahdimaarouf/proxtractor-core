@@ -3,7 +3,7 @@ import { Module } from "./module";
 import { InjectionToken } from "./injection_token";
 import { Provider } from "./provider";
 import { ModuleRef } from "./module_ref";
-import { Type } from "src/interfaces/type.interface";
+import { Type } from "@proxtractor/common";
 
 export class ModuleContainer  {
   private _providers: Map<InjectionToken, Provider> = new Map();

@@ -1,4 +1,4 @@
-import { Optional, PrxInjectable } from 'src/decorators';
+import { PrxInjectable } from '@proxtractor/common';
 import { isObject } from '../utils/shared.utils';
 import { ConsoleLogger } from './console-logger.service';
 import { isLogLevelEnabled } from './utils';

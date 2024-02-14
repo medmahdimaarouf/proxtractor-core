@@ -18,7 +18,7 @@ export {forwardRef, resolveForwardRef, ForwardRefFn} from './forward_ref';
 
 export {Injector} from './injector';
 export {ReflectiveInjector} from './reflective_injector';
-export {Provider, TypeProvider, ValueProvider, ClassProvider, ExistingProvider, FactoryProvider} from './provider';
+export {Provider, ValueProvider, ClassProvider, ExistingProvider, FactoryProvider} from './provider';
 export {ResolvedReflectiveFactory, ResolvedReflectiveProvider} from './reflective_provider';
 export {ReflectiveKey} from './reflective_key';
 export {InjectionToken, OpaqueToken} from './injection_token';
