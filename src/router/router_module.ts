@@ -1,4 +1,8 @@
-import { PrxModule } from "@proxtractor/common";
+import { DynamicModule, PrxModule } from "@proxtractor/common";
+import { Routes } from "./interfaces/route.interface";
+import { Inject } from "src/injector";
+
+export const ROUTES_PROVDER_VALUE = "router:routes";
 
 @PrxModule({
   decalration: [],
@@ -6,6 +10,19 @@ import { PrxModule } from "@proxtractor/common";
   exports: [],
 })
 export class RouterModule {
-
-    
+  constructor(@Inject(ROUTES_PROVDER_VALUE) router:Routes) {}
+  /*
+const
+  */
+  register(routes: Routes): DynamicModule {
+    return {
+      module: RouterModule,
+      providers: [
+        {
+          provide: ROUTES_PROVDER_VALUE,
+          useValue: routes,
+        },
+      ],
+    };
+  }
 }
