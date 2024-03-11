@@ -161,5 +161,3 @@ export class MyModule {
 # Features 
 
 Task Option Multi-selection value options ( example : button type in click puppeteer action .)
-
-
