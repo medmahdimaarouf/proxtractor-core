@@ -147,5 +147,6 @@ export class MyModule {
 # Features 
 
 Task Option Multi-selection value options ( example : button type in click puppeteer action .)
+IMPORTANT  : trying to implement no modular dependency injection design pattern is impossibal
 
 
