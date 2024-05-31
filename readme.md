@@ -65,6 +65,20 @@ export class MyAction /* implement Action lifecycle like OnInit , OnDestroy , On
 NB : - Action can have pipe class as a injected dependency 
      - Action should have driver agent type generic type.
 
+```
+@PrxInjectable({
+    // Injectable params coming soon
+})
+export class ChromiumAgent{
+    // configuration values injected from PrxConfigService for environment variables
+    @Config({name:string,required:boolean})
+
+    constructor(){}
+
+}
+```
+
+
 ## Task example should be
 ```
 @PrxTask({
@@ -148,5 +162,6 @@ export class MyModule {
 
 Task Option Multi-selection value options ( example : button type in click puppeteer action .)
 IMPORTANT  : trying to implement no modular dependency injection design pattern is impossibal
+
 
 
