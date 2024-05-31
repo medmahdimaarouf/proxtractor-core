@@ -14,7 +14,9 @@
   "scripts": {
     "tsc": "tsc -p tsconfig.json",
     "build": "tsc -p tsconfig.json",
-    "build:watch": "tsc -p tsconfig.json --watch"
+    "build:watch": "tsc -p tsconfig.json --watch",
+    "nodemon:test":"nodemon dist/test/index.js",
+    "test":"npx ts-node test"
   },
   "keywords": [
     "Proxtractor",
