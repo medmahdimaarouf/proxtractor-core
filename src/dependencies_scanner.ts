@@ -5,12 +5,13 @@ import { PrxContainer } from "./injector/container";
 import { Module } from "./injector/module";
 import { ModuleDefinition } from "./interfaces/modules/module-definition.interface";
 import { MetaDataScanner } from "./metadata-scanner";
+import { ModuleRef } from "./injector/module_ref";
 
 export class DependenciesScanner {
   constructor(private container: PrxContainer, private metaDataScanner: MetaDataScanner) {}
 
-  async scan(moduleDef: Type<any>) {
-    const { module: module, token: token, inserted: inserted } = await this.scanModule(moduleDef);
+  async scan(moduleRef: ModuleRef) {
+    const { module: module, token: token, inserted: inserted } = await this.scanModule(moduleRef);
     await this.scanModuleProviders(module, [], token);
     await this.scanModuleComponents(module);
     await this.scanModuleImports(module);
