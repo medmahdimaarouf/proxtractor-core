@@ -42,6 +42,4 @@ export class MetaDataScanner {
       templateUrl: Reflect.getMetadata(TASK_REFLECTION_TEMPLATE_URL_KEY, target),
     };
   }
-
-  //scanReflectorMetaData(target:Function):REFLECTOR
 }
