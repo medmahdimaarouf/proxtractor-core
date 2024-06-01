@@ -1,4 +1,4 @@
-import { PrxInjectable } from '@proxtractor/common';
+import { Optional, PrxInjectable } from '@proxtractor/common';
 import { isObject } from '../utils/shared.utils';
 import { ConsoleLogger } from './console-logger.service';
 import { isLogLevelEnabled } from './utils';
