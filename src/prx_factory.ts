@@ -1,9 +1,11 @@
-import { DependenciesScanner } from "./scanner";
+import { PrxServer } from "./server/index";
+import { DependenciesScanner } from "./dependencies_scanner";
 import { PrxContainer } from "./injector/container";
 import { ProxyRouterNode } from "./adapters/interfaces";
 import { MetaDataScanner } from "./metadata-scanner";
 import { PrxApplication } from "./prx_application";
 import { PrxApplicationOptions } from "./interfaces/prx-application-options.interface";
+import { ExceptionsZone } from "./errors/exceptions-zone";
 
 export class PrxFactoryStatic {
   bootstrap(module: any, options?: PrxApplicationOptions): Promise<PrxApplication> {
@@ -12,13 +14,16 @@ export class PrxFactoryStatic {
       let metaDataScanner: MetaDataScanner = new MetaDataScanner();
       let dependenciesScanner: DependenciesScanner = new DependenciesScanner(container, metaDataScanner);
 
-      try {
+      ExceptionsZone.asyncRun(async ()=>{
         dependenciesScanner.scan(module);
-      } catch (e) {
-        console.error(e);
-        process.exit(0);
-      }
-      resolve(new PrxApplication());
+        const app = PrxApplication.createInstance();
+        const server: PrxServer = new PrxServer();
+        server.init(app);
+        server.listen(options?.port, () => {
+          console.log(`Proxtractor server is running on ${options?.port || 9200} , please visit http://localhost:${options?.port || 9200} to open dashboard`);
+        });
+        resolve(app)
+      })
     });
   }
 
