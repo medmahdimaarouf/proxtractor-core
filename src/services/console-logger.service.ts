@@ -1,4 +1,4 @@
-import { Injectable, Optional } from 'src/injector';
+import { Injectable, Optional } from '../injector';
 import { clc, yellow } from '../utils/cli-colors.util';
 import {
   isFunction,

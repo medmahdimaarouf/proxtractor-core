@@ -5,7 +5,8 @@ import { InstanceWrapper } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { UuidFactory } from "../inspector/uuid-factory";
 import { Pipe } from "src/interfaces/pipe.interface";
-import { Action } from "@proxtractor/common";
+import { Action, ActionMetaData, Provider } from "@proxtractor/common";
+import { ActionComponent } from "src/interfaces/action.interface";
 
 export type ModuleStatus = "partial" | "completed";
 
@@ -128,6 +129,21 @@ export class Module {
     this._distance = value;
   }
 
+  public addProvider(provider: Provider): InjectionToken {
+    return "";
+  }
+
+  public addAction(component:ActionComponent): InjectionToken {
+    const injectionToken: InjectionToken = component.selector;
+    if (this._actions.has(injectionToken)) {
+      const actionWrapper = this._actions.get(injectionToken)!;
+      if (actionWrapper.metaType == component.ctr) throw new Error(`${component.ctr.name} and ${actionWrapper.metaType.name} has the same selector value ${component.selector}`);
+      return injectionToken;
+    } else {
+      this._actions.set(injectionToken, new InstanceWrapper(component.ctr));
+      return injectionToken;
+    }
+  }
   /*
     public addCoreProviders() {
       this.addModuleAsProvider();
