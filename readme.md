@@ -16,10 +16,10 @@ Read more [here](https://docs.proxtractor.com/cli/overview).
 ## Installation
 
 ```
-$ npm install -g @proxtractor/cli
+$ npm install -g @proxtractor/core
 
 ```
-
+<!> : take care about project architecture if you want to install as /cli 
 ## Pipe example should be
 
 ```
@@ -160,7 +160,4 @@ export class MyModule {
 ```
 # Features 
 
-IMPORTANT  : trying to implement no modular dependency injection design pattern is impossibal
-
-
-
+Task Option Multi-selection value options ( example : button type in click puppeteer action .)
