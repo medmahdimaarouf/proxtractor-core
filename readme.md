@@ -16,7 +16,7 @@ Read more [here](https://docs.proxtractor.com/cli/overview).
 ## Installation
 
 ```
-$ npm install -g @proxtractor/cli
+$ npm install -g @proxtractor/core
 
 ```
 <!> : take care about project architecture if you want to install as /cli 
