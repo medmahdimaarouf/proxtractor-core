@@ -32,6 +32,8 @@ export interface ModuleDependencyNode extends DependencyNode {
 }
 
 export interface ClassDependencyNode {}
+
+
 export class DependenciesScanner {
   private dependencies_tree: Map<string, DependencyNode> = new Map();
 
@@ -39,9 +41,6 @@ export class DependenciesScanner {
 
   async scan(moduleRef: ModuleDefinition) {
     const { module: module, token: token, inserted: inserted } = await this.scanModule(moduleRef);
-    await this.scanModuleProviders(module);
-    await this.scanModuleComponents(module);
-    await this.scanModuleImports(module);
   }
 
   async scanModule(moduleDef: ModuleDefinition): Promise<{ token: InjectionToken; module: Module; inserted: boolean }> {
@@ -52,11 +51,9 @@ export class DependenciesScanner {
     if (this.isDynamicModule(moduleDef)) {
       const  { module: module, token: token, inserted: inserted } =  this.container.insertModule(moduleDef.module);
       moduleDef.providers?.forEach(p=>module.addProvider(p))
-      await this.scanModule(moduleDef.module);
       return { module: module, token: token, inserted: inserted };
     } else if (this.isModule(moduleDef)) {
       const { module: module, token: token, inserted: inserted }  = this.container.insertModule(moduleDef);
-      
       await this.scanModuleImports(module);
       await this.scanModuleProviders(module);
       await this.scanModuleComponents(module);
@@ -92,13 +89,14 @@ export class DependenciesScanner {
   }
 
   scanModuleComponents(moduleRef: Module) {
+
     const declarations: Array<Type<any>> = Reflect.getMetadata(MODULE_REFLECTION_DECLARATIONS_KEY, moduleRef.metatype) || [];
     declarations.forEach((declaration) => {
       if (this.isInjectable(declaration)) this.container.insertInjectableToModule(declaration, moduleRef.token);
       else if (this.isDataPipe(declaration)) this.container.insertDataPipeToModule(declaration, moduleRef);
       else if (this.isAction(declaration)) {
-        const metaData: ActionMetaData = this.metaDataScanner.scanActionMetaData(declaration)
-       // this.container.insertActionToModule({ctr:declaration,selector:}, moduleRef);
+        const metaData: ActionMetaData = this.metaDataScanner.scanActionMetaData(declaration);
+        //this.container.insertActionToModule({ctr:declaration,selector:}, moduleRef);
       }
       else if (this.isTask(declaration)) this.container.insertTaskToModule(declaration, moduleRef);
       else throw new UnknownClassInModuleException(moduleRef.metatype.name, declaration.name);

@@ -5,7 +5,7 @@ import { Provider } from "./provider";
 import { InstanceWrapper } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { Pipe } from "src/interfaces/pipe.interface";
-import { ACTION_REFLECTOR_SELECTOR_KEY, Action, DATAPIPE_REFLECTOR_SELECTOR_KEY, Type } from "@proxtractor/common";
+import { ACTION_REFLECTOR_SELECTOR_KEY, Action, ActionMetaData, DATAPIPE_REFLECTOR_SELECTOR_KEY, Type } from "@proxtractor/common";
 import { ActionComponent } from "src/interfaces/action.interface";
 
 type ClassNodeType = "injectable" | "pipe" | "action" | "task";
@@ -17,8 +17,8 @@ interface ClassNode {
 }
 
 export class PrxContainer {
-  readonly nodes: Map<InjectionToken, ClassNode> = new Map();
   readonly modules: Map<InjectionToken, Module> = new Map();
+  readonly nodes: Map<InjectionToken, ClassNode> = new Map();
 
   /**
    * It inserters module in prox container a static module
@@ -26,9 +26,13 @@ export class PrxContainer {
    * @returns
    */
   insertModule(metatype: Type<any>): { module: Module; inserted: boolean; token: InjectionToken } {
-    const inserted = this.modules.has(metatype);
-    if (!inserted) this.modules.set(metatype, new Module(metatype));
-    return { module: this.modules.get(metatype)!, token: metatype, inserted: inserted };
+    if (this.modules.has(metatype)) {
+      return { module: this.modules.get(metatype)!, token: metatype, inserted: false };
+    }else{
+      const module = new Module(metatype);
+      this.modules.set(metatype,module);
+      return { module: module, token: metatype, inserted: false };
+    }
   }
 
   insertDynamicModule(metatype: Type<any>): { module: Module; inserted: boolean; token: InjectionToken } {
@@ -64,14 +68,15 @@ export class PrxContainer {
     return node;
   }
 
-  insertActionToModule(component: ActionComponent, moduleRef: Module): ClassNode {
-    const metatypeToken: InjectionToken = component.selector;
+  insertActionToModule(metaData: ActionMetaData, moduleRef: Module): ClassNode {
+   /* const metatypeToken: InjectionToken = component.selector;
     if (!this.nodes.has(metatypeToken)) {
       this.nodes.set(metatypeToken, { metatype: component.ctr, type: "action", token: metatypeToken, module: moduleRef.token });
     }
     let node = this.nodes.get(component.ctr)!;
-    moduleRef.addAction(component)
-    return node;
+    moduleRef.addAction(component);
+    return node;*/
+    return null as any;
   }
 
   insertTaskToModule(metaType: Type<any>, token: Module) {
