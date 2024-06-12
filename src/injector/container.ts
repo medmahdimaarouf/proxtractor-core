@@ -1,11 +1,10 @@
 import { DependencyNode } from "src/inspector/interfaces/node.interface";
-import { InjectionToken } from "./injection_token";
 import { Module } from "./module";
 import { Provider } from "./provider";
 import { InstanceWrapper } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { Pipe } from "src/interfaces/pipe.interface";
-import { ACTION_REFLECTOR_SELECTOR_KEY, Action, ActionMetaData, DATAPIPE_REFLECTOR_SELECTOR_KEY, Type } from "@proxtractor/common";
+import { ACTION_REFLECTOR_SELECTOR_KEY, Action, ActionMetaData, DATAPIPE_REFLECTOR_SELECTOR_KEY, InjectionToken, Type } from "@proxtractor/common";
 import { ActionComponent } from "src/interfaces/action.interface";
 
 type ClassNodeType = "injectable" | "pipe" | "action" | "task";
@@ -17,9 +16,14 @@ interface ClassNode {
 }
 
 export class PrxContainer {
+  
   readonly modules: Map<InjectionToken, Module> = new Map();
   readonly nodes: Map<InjectionToken, ClassNode> = new Map();
 
+
+  getModule(token: InjectionToken): Module {
+    return this.modules.get(token)!;
+  }
   /**
    * It inserters module in prox container a static module
    * @param metatype
