@@ -54,7 +54,7 @@ export class DependenciesScanner {
       return { module: module, token: token, inserted: inserted };
     } else if (this.isModule(moduleDef)) {
       const { module: module, token: token, inserted: inserted }  = this.container.insertModule(moduleDef);
-      await this.scanModuleImports(module);
+      await this.scanModuleImports(token);
       await this.scanModuleProviders(module);
       await this.scanModuleComponents(module);
       await this.scanModuleExports(module);
@@ -73,12 +73,13 @@ export class DependenciesScanner {
     const { module: module, token: token, inserted: inserted } = this.container.insertModule(dynamicModule.module);
   }
 
-  async scanModuleImports(moduleRef: Module) {
+  async scanModuleImports(token:InjectionToken) {
+    const moduleRef: Module = this.container.getModule(token);
     const module_imports: Array<ModuleDefinition> = this.metaDataScanner.scanModuleMetaData(moduleRef.metatype).imports!;
-    await module_imports.forEach(async (module_import_def) => {
-      const { module: module, token: token, inserted: inserted } = await this.scanModule(module_import_def);
+    for(const module_import of module_imports){
+      const { module: module, token: token, inserted: inserted } = await this.scanModule(module_import);
       if (inserted && module.status == "partial") throw new ModuleCircularDependecyException(module.name, moduleRef.metatype.name);
-    });
+    }
   }
 
   scanModuleProviders(moduleRef: Module) {
