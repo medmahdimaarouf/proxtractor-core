@@ -15,8 +15,8 @@ export class PrxFactoryStatic {
       let dependenciesScanner: DependenciesScanner = new DependenciesScanner(container, metaDataScanner);
 
       ExceptionsZone.asyncRun(async ()=>{
-        dependenciesScanner.scan(module);
-        console.log(container.modules)
+       await dependenciesScanner.scan(module);
+        console.log(Array.from(container.modules.values()))
         const app = PrxApplication.createInstance();
         const server: PrxServer = new PrxServer();
         server.init(app);
