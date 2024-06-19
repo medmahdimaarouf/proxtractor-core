@@ -34,6 +34,7 @@ export class PrxContainer {
       return { module: this.modules.get(metatype)!, token: metatype, inserted: false };
     }else{
       const module = new Module(metatype);
+      console.log(`inserting module : `,metatype)
       this.modules.set(metatype,module);
       return { module: module, token: metatype, inserted: false };
     }
@@ -72,15 +73,20 @@ export class PrxContainer {
     return node;
   }
 
-  insertActionToModule(metaData: ActionMetaData, moduleRef: Module): ClassNode {
-   /* const metatypeToken: InjectionToken = component.selector;
+  insertActionToModule(metaType: Type<any>, moduleRef: Module): ClassNode {
+    const metatypeToken: InjectionToken = Reflect.getMetadata(ACTION_REFLECTOR_SELECTOR_KEY, metaType);
+
     if (!this.nodes.has(metatypeToken)) {
-      this.nodes.set(metatypeToken, { metatype: component.ctr, type: "action", token: metatypeToken, module: moduleRef.token });
+      this.nodes.set(metatypeToken, {
+        metatype: metaType,
+        type: "action",
+        token: metatypeToken,
+        module: moduleRef.token,
+      });
     }
-    let node = this.nodes.get(component.ctr)!;
-    moduleRef.addAction(component);
-    return node;*/
-    return null as any;
+    let node = this.nodes.get(metatypeToken)!;
+    moduleRef.actions.set(node.token, new InstanceWrapper<Action>(metaType));
+    return node;
   }
 
   insertTaskToModule(metaType: Type<any>, token: Module) {
