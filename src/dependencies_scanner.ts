@@ -44,6 +44,10 @@ export class DependenciesScanner {
   }
 
   async scanModule(moduleDef: ModuleDefinition): Promise<{ token: InjectionToken; module: Module; inserted: boolean }> {
+    if (this.isPromiseDynamicModule(moduleDef)) {
+      moduleDef = await moduleDef;
+    }
+
     if (this.isDynamicModule(moduleDef)) {
       const { module: module, token: token, inserted: inserted } = this.container.insertModule(moduleDef.module);
       moduleDef.providers?.forEach((p) => module.addProvider(p));
@@ -71,16 +75,7 @@ export class DependenciesScanner {
     const moduleRef: Module = this.container.getModule(token);
     const module_imports: Array<ModuleDefinition> = this.metaDataScanner.scanModuleMetaData(moduleRef.metatype).imports!;
     for await (let module_def of module_imports) {
-      let meta_type: Type<any>;
-      if (this.isPromiseDynamicModule(module_def)) {
-        module_def = await module_def;
-      }
-
-      if (this.isDynamicModule(module_def)) {
-        meta_type = module_def.module;
-      } else if (this.isModule(module_def)) {
-      }
-      const { module: module, token: token, inserted: inserted } = await this.scanModule(module_import);
+      const { module: module, token: token, inserted: inserted } = await this.scanModule(module_def);
       if (inserted && module.status == "partial") throw new ModuleCircularDependecyException(module.name, moduleRef.metatype.name);
     }
   }
@@ -98,8 +93,7 @@ export class DependenciesScanner {
       if (this.isInjectable(declaration)) this.container.insertInjectableToModule(declaration, moduleRef.token);
       else if (this.isDataPipe(declaration)) this.container.insertDataPipeToModule(declaration, moduleRef);
       else if (this.isAction(declaration)) {
-        const metaData: ActionMetaData = this.metaDataScanner.scanActionMetaData(declaration);
-        //this.container.insertActionToModule({ctr:declaration,selector:}, moduleRef);
+        this.container.insertActionToModule(declaration, moduleRef);
       } else if (this.isTask(declaration)) this.container.insertTaskToModule(declaration, moduleRef);
       else throw new UnknownClassInModuleException(moduleRef.metatype.name, declaration.name);
     });
