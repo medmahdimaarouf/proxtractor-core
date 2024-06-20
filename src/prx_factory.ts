@@ -14,17 +14,21 @@ export class PrxFactoryStatic {
       let metaDataScanner: MetaDataScanner = new MetaDataScanner();
       let dependenciesScanner: DependenciesScanner = new DependenciesScanner(container, metaDataScanner);
 
-      ExceptionsZone.asyncRun(async ()=>{
-       await dependenciesScanner.scan(module);
-        console.log(Array.from(container.modules.values()))
-        const app = PrxApplication.createInstance();
-        const server: PrxServer = new PrxServer();
-        server.init(app);
-        server.listen(options?.port, () => {
-          console.log(`Proxtractor server is running on ${options?.port || 9200} , please visit http://localhost:${options?.port || 9200} to open dashboard`);
-        });
-        resolve(app)
-      })
+      ExceptionsZone.asyncRun(
+        async () => {
+          await dependenciesScanner.scan(module);
+          console.log(Array.from(container.modules.values()));
+          const app = PrxApplication.createInstance();
+          const server: PrxServer = new PrxServer();
+          server.init(app);
+          server.listen(options?.port, () => {
+            console.log(`Proxtractor server is running on ${options?.port || 9200} , please visit http://localhost:${options?.port || 9200} to open dashboard`);
+          });
+          resolve(app);
+        },
+        (err) => console.log(err),
+        true
+      );
     });
   }
 
