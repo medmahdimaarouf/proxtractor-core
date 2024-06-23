@@ -7,6 +7,7 @@ import { UuidFactory } from "../inspector/uuid-factory";
 import { Pipe } from "src/interfaces/pipe.interface";
 import { Action, ActionMetaData, Provider } from "@proxtractor/common";
 import { ActionComponent } from "src/interfaces/action.interface";
+import { Task } from "src/interfaces/task.interface";
 
 export type ModuleStatus = "partial" | "completed";
 
@@ -17,7 +18,7 @@ export class Module {
   //private readonly _actions = new Map<InjectionToken,InstanceWrapper<Action>>();
   private readonly _actions = new Map<InjectionToken, InstanceWrapper<any>>();
   //private readonly _tasks = new Map<InjectionToken,InstanceWrapper<Task>>();
-  private readonly _tasks = new Map<InjectionToken, InstanceWrapper<any>>();
+  private readonly _tasks = new Map<InjectionToken, InstanceWrapper<Task>>();
   //private readonly _pipes = new Map<InjectionToken,InstanceWrapper<Pipe>>();
   private readonly _pipes = new Map<InjectionToken, InstanceWrapper<Pipe>>();
 

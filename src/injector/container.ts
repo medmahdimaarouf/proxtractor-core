@@ -4,7 +4,7 @@ import { Provider } from "./provider";
 import { InstanceWrapper } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { Pipe } from "src/interfaces/pipe.interface";
-import { ACTION_REFLECTOR_SELECTOR_KEY, Action, ActionMetaData, DATAPIPE_REFLECTOR_SELECTOR_KEY, InjectionToken, Type } from "@proxtractor/common";
+import { ACTION_REFLECTOR_SELECTOR_KEY, Action, DATAPIPE_REFLECTOR_SELECTOR_KEY, InjectionToken, Type } from "@proxtractor/common";
 import { ActionComponent } from "src/interfaces/action.interface";
 
 type ClassNodeType = "injectable" | "pipe" | "action" | "task";
