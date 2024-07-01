@@ -1,26 +1,26 @@
 import {
+  ACTION_REFLECTOR_SELECTOR_KEY,
   ACTION_WATERMARK,
-  ActionMetaData,
-  DynamicModule,
+  DATAPIPE_REFLECTOR_SELECTOR_KEY,
   INJECTABLE_WATERMARK,
-  InjectionToken,
   MODULE_REFLECTION_DECLARATIONS_KEY,
   MODULE_REFLECTION_EXPORTS_KEY,
+  MODULE_REFLECTION_IMPORTS_KEY,
   MODULE_REFLECTION_PROVIDERS_KEY,
   MODULE_WATERMARK,
+  ModuleWithProviders,
   PIPE_WATERMARK,
   Provider,
   REFLECTOR_TYPE_KEY,
   TASK_WATERMARK,
-  Type,
+  Type
 } from "@proxtractor/common";
-import { InvalidModuleException, InvalidProviderException, ModuleCircularDependecyException, UnknownClassInModuleException } from "./errors/exceptions/invalid-module-class.exception";
+import { InvalidProviderException, UnknownClassInModuleException } from "./errors/exceptions/invalid-module-class.exception";
 import { ClassProvider, ExistingProvider, FactoryProvider, ValueProvider } from "./injector";
 import { PrxContainer } from "./injector/container";
 import { Module } from "./injector/module";
 import { ModuleDefinition } from "./interfaces/modules/module-definition.interface";
 import { MetaDataScanner } from "./metadata-scanner";
-import { ModuleRef } from "./injector/module_ref";
 
 export interface DependencyNode {
   token: string;
@@ -39,71 +39,62 @@ export class DependenciesScanner {
   constructor(private container: PrxContainer, private metaDataScanner: MetaDataScanner) {}
 
   async scan(moduleRef: ModuleDefinition) {
-    const { module: module, token: token, inserted: inserted } = await this.scanModule(moduleRef);
+    const module = await this.scanModules(moduleRef);
     return module;
   }
 
-  async scanModule(moduleDef: ModuleDefinition): Promise<{ token: InjectionToken; module: Module; inserted: boolean }> {
+  async scanModules(moduleDef: ModuleDefinition): Promise<Module> {
+    console.log(`scanning  : ${moduleDef}`)
     if (this.isPromiseDynamicModule(moduleDef)) {
       moduleDef = await moduleDef;
     }
+    const module: Module = this.isModuleWithProviders(moduleDef) ? this.container.insertModuleWithProviders(moduleDef) : this.container.insertModule(moduleDef);
+    const imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, module.metatype) || [];
+    const exports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_EXPORTS_KEY, module.metatype) || [];
+    for await(const importedModuleDef of imports) {
+      const importedModule: Module = await this.scanModules(importedModuleDef);
+      module.addImport(importedModule);
+    }
 
-    if (this.isDynamicModule(moduleDef)) {
-      const { module: module, token: token, inserted: inserted } = this.container.insertModule(moduleDef.module);
-      moduleDef.providers?.forEach((p) => module.addProvider(p));
-      return { module: module, token: token, inserted: inserted };
-    } else if (this.isModule(moduleDef)) {
-      const { module: module, token: token, inserted: inserted } = this.container.insertModule(moduleDef);
-      await this.scanModuleImports(token);
-      await this.scanModuleProviders(module);
-      await this.scanModuleComponents(module);
-      //await this.scanModuleExports(module);
-      module.status = "completed";
-      return { module: module, token: token, inserted: inserted };
-    } else throw new InvalidModuleException(moduleDef ? (moduleDef as Type<any>).name : "Unknown");
+    this.scanModuleProviders(module);
+    this.scanModuleComponents(module);
+
+    for (const exported of exports) {
+    }
+    module.status = "completed";
+    return module;
   }
 
   scanModuleExports(module: Module) {
     //throw new Error("Method not implemented.");
   }
 
-  async scanDynamicModule(dynamicModule: DynamicModule) {
-    const { module: module, token: token, inserted: inserted } = this.container.insertModule(dynamicModule.module);
-  }
-
-  async scanModuleImports(token: InjectionToken) {
-    const moduleRef: Module = this.container.getModule(token);
-    const module_imports: Array<ModuleDefinition> = this.metaDataScanner.scanModuleMetaData(moduleRef.metatype).imports!;
-    for await (let module_def of module_imports) {
-      const { module: module, token: token, inserted: inserted } = await this.scanModule(module_def);
-      if (inserted && module.status == "partial") throw new ModuleCircularDependecyException(module.name, moduleRef.metatype.name);
-    }
-  }
-
-  scanModuleProviders(moduleRef: Module) {
-    const module_providers: Array<Provider> = Reflect.getMetadata(MODULE_REFLECTION_PROVIDERS_KEY, moduleRef.metatype);
-    module_providers.forEach((p) => {
-      this.scanModuleProvider(moduleRef, p);
-    });
-  }
-
   scanModuleComponents(moduleRef: Module) {
     const declarations: Array<Type<any>> = Reflect.getMetadata(MODULE_REFLECTION_DECLARATIONS_KEY, moduleRef.metatype) || [];
     declarations.forEach((declaration) => {
-      if (this.isInjectable(declaration)) this.container.insertInjectableToModule(declaration, moduleRef.token);
-      else if (this.isDataPipe(declaration)) this.container.insertDataPipeToModule(declaration, moduleRef);
-      else if (this.isAction(declaration)) {
-        this.container.insertActionToModule(declaration, moduleRef);
-      } else if (this.isTask(declaration)) this.container.insertTaskToModule(declaration, moduleRef);
-      else throw new UnknownClassInModuleException(moduleRef.metatype.name, declaration.name);
+      if (this.isDataPipe(declaration)) {
+        moduleRef.addDataPipe(Reflect.getMetadata(DATAPIPE_REFLECTOR_SELECTOR_KEY, declaration), declaration);
+        //this.container.insertDataPipeToModule(declaration, moduleRef);}
+      } else if (this.isAction(declaration)) {
+        moduleRef.addAction(Reflect.getMetadata(ACTION_REFLECTOR_SELECTOR_KEY, declaration), declaration);
+        // this.container.insertActionToModule(declaration, moduleRef);
+      } else if (this.isTask(declaration)) {
+        moduleRef.addTask(declaration);
+        //this.container.insertTaskToModule(declaration, moduleRef);
+      } else throw new UnknownClassInModuleException(moduleRef.metatype.name, declaration.name);
     });
   }
 
-  scanModuleProvider(moduleRef: Module, provider: Provider) {
-    if (!this.isInjectable(provider as Type<any>) && !this.isClassProvider(provider) && !this.isExistProvider(provider) && !this.isFactoryProvider(provider) && !this.isValueProvider(provider)) {
-      throw new InvalidProviderException(provider);
+  scanModuleProviders(module: Module) {
+    const providers: Array<Provider> = Reflect.getMetadata(MODULE_REFLECTION_PROVIDERS_KEY, module.metatype) || [];
+    for (const provider of providers) {
+      if (this.isInjectable(provider)) module.addInjectable(provider);
+      else if (this.isValueProvider(provider)) module.addValueProvider(provider);
+      else if (this.isClassProvider(provider)) module.addClassProvider(provider);
+      else if (this.isFactoryProvider(provider)) module.addFactoryProvider(provider as any);
+      else if (this.isExistProvider(provider)) module.addExistingProvider(provider);
+      else throw new InvalidProviderException(provider);
     }
-    this.container.insertProviderToModule(provider, moduleRef);
   }
 
   isTask(metatype: Type<any>) {
@@ -118,18 +109,18 @@ export class DependenciesScanner {
     return Reflect.getMetadata(REFLECTOR_TYPE_KEY, metatype) == MODULE_WATERMARK;
   }
 
-  private isInjectable(metatype: Type<any>): boolean {
+  private isInjectable(metatype: Provider): metatype is Type<any> {
     return Reflect.getMetadata(REFLECTOR_TYPE_KEY, metatype) == INJECTABLE_WATERMARK;
   }
 
   private isDataPipe(metatype: Type<any>): boolean {
     return Reflect.getMetadata(REFLECTOR_TYPE_KEY, metatype) == PIPE_WATERMARK;
   }
-  private isDynamicModule(module: ModuleDefinition): module is DynamicModule {
-    return module && !!(module as DynamicModule).module;
+  private isModuleWithProviders(module: ModuleDefinition): module is ModuleWithProviders {
+    return module && !!(module as ModuleWithProviders).module;
   }
 
-  private isPromiseDynamicModule(obj: ModuleDefinition): obj is Promise<DynamicModule> {
+  private isPromiseDynamicModule(obj: ModuleDefinition): obj is Promise<ModuleWithProviders> {
     return obj instanceof Promise;
   }
 
@@ -137,7 +128,7 @@ export class DependenciesScanner {
     return !!(provider as ValueProvider).useValue;
   }
 
-  private isFactoryProvider(provider: Provider) {
+  private isFactoryProvider(provider: Provider): boolean /*provider is FactoryProvider*/ {
     return !!(provider as FactoryProvider).useFactory;
   }
 
