@@ -1,6 +1,6 @@
 import { PrxContainer } from "src/injector/container";
 import { SerializedGraph } from "./serialized-graph";
-import { ModuleContainer } from "src/injector/module_container";
+import { ModuleContainer } from "src/injector/module-container";
 
 export class GraphInspector {
     private graph:SerializedGraph = new SerializedGraph();
