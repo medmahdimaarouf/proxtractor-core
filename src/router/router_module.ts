@@ -1,4 +1,4 @@
-import { DynamicModule, PrxModule } from "@proxtractor/common";
+import { ModuleWithProviders, PrxModule } from "@proxtractor/common";
 import { Routes } from "./interfaces/route.interface";
 import { Inject } from "src/injector";
 
@@ -14,7 +14,7 @@ export class RouterModule {
   /*
 const
   */
-  register(routes: Routes): DynamicModule {
+  register(routes: Routes): ModuleWithProviders {
     return {
       module: RouterModule,
       providers: [
