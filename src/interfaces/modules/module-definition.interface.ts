@@ -1,6 +1,6 @@
-import { DynamicModule, Type } from "@proxtractor/common";
+import { ModuleWithProviders, Type } from "@proxtractor/common";
 
 export type ModuleDefinition =
   | Type<any>
-  | DynamicModule
-  | Promise<DynamicModule>;
+  | ModuleWithProviders
+  | Promise<ModuleWithProviders>;
