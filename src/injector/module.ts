@@ -1,13 +1,13 @@
 import { randomStringGenerator } from "../utils/random-string-generator.util";
-import { Type } from "./facade/type";
 import { InjectionToken } from "./injection_token";
 import { InstanceWrapper } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { UuidFactory } from "../inspector/uuid-factory";
 import { Pipe } from "src/interfaces/pipe.interface";
-import { Action, ActionMetaData, Provider } from "@proxtractor/common";
+import { Action, ActionMetaData, FactoryProvider, Provider, Type, ValueProvider } from "@proxtractor/common";
 import { ActionComponent } from "src/interfaces/action.interface";
 import { Task } from "src/interfaces/task.interface";
+import { ClassProvider, ExistingProvider } from "./provider";
 
 export type ModuleStatus = "partial" | "completed";
 
@@ -15,11 +15,8 @@ export class Module {
   private readonly _id: string;
   private readonly _providers = new Map<InjectionToken, InstanceWrapper<Injectable>>();
   private readonly _injectables = new Map<InjectionToken, InstanceWrapper<Injectable>>();
-  //private readonly _actions = new Map<InjectionToken,InstanceWrapper<Action>>();
-  private readonly _actions = new Map<InjectionToken, InstanceWrapper<any>>();
-  //private readonly _tasks = new Map<InjectionToken,InstanceWrapper<Task>>();
+  private readonly _actions = new Map<InjectionToken, InstanceWrapper<Action>>();
   private readonly _tasks = new Map<InjectionToken, InstanceWrapper<Task>>();
-  //private readonly _pipes = new Map<InjectionToken,InstanceWrapper<Pipe>>();
   private readonly _pipes = new Map<InjectionToken, InstanceWrapper<Pipe>>();
 
   private readonly _imports = new Set<Module>();
@@ -89,7 +86,7 @@ export class Module {
     return this._imports;
   }
 
-  get injectables(): Map<InjectionToken, InstanceWrapper<Injectable>> {
+  get injectables(): Map<InjectionToken, InstanceWrapper<any>> {
     return this._injectables;
   }
 
@@ -134,16 +131,62 @@ export class Module {
     return "";
   }
 
-  public addAction(component:ActionComponent): InjectionToken {
-    const injectionToken: InjectionToken = component.selector;
-    if (this._actions.has(injectionToken)) {
-      const actionWrapper = this._actions.get(injectionToken)!;
-      if (actionWrapper.metaType == component.ctr) throw new Error(`${component.ctr.name} and ${actionWrapper.metaType.name} has the same selector value ${component.selector}`);
-      return injectionToken;
+  public addInjectable(injectable: Type<any>): InjectionToken {
+    if (!this.injectables.has(injectable)) this.injectables.set(injectable, new InstanceWrapper(injectable));
+    return injectable;
+  }
+
+  public addValueProvider(valueProvider: ValueProvider): InjectionToken {
+    if (!this.providers.has(valueProvider.provide)) this.providers.set(valueProvider.provide, valueProvider as any);
+    return valueProvider.provide;
+  }
+
+  public addExistingProvider(existingProvider: ExistingProvider): InjectionToken {
+    if (!this.providers.has(existingProvider.provide)) this.providers.set(existingProvider.provide, existingProvider as any);
+    return existingProvider.provide;
+  }
+  public addFactoryProvider(factoryProvider: FactoryProvider): InjectionToken {
+    if (!this.providers.has(factoryProvider.provide)) this.providers.set(factoryProvider.provide, factoryProvider as any);
+    return factoryProvider.provide;
+  }
+  public addClassProvider(classProvider: ClassProvider): InjectionToken {
+    if (!this.providers.has(classProvider.provide)) this.providers.set(classProvider.provide, classProvider as any);
+    return classProvider.provide;
+  }
+
+  public addAction(selector: string, metatype: Type<any>): InjectionToken {
+    if (this.actions.has(selector)) {
+      const actionWrapper = this.actions.get(selector)!;
+      if (actionWrapper.metaType == metatype) throw new Error(`${metatype.name} and ${actionWrapper.metaType.name} has the same selector value ${selector}`);
+      return selector;
     } else {
-      this._actions.set(injectionToken, new InstanceWrapper(component.ctr));
-      return injectionToken;
+      this.actions.set(selector, new InstanceWrapper(metatype));
+      return selector;
     }
+  }
+
+  public addDataPipe(selector: string, metatype: Type<any>): InjectionToken {
+    if (this.dataPipes.has(selector)) {
+      const actionWrapper = this.dataPipes.get(selector)!;
+      if (actionWrapper.metaType == metatype) throw new Error(`${metatype.name} and ${actionWrapper.metaType.name} has the same selector value ${selector}`);
+      return selector;
+    } else {
+      this.dataPipes.set(selector, new InstanceWrapper(metatype));
+      return selector;
+    }
+  }
+
+  public addTask(task: Type<any>): InjectionToken {
+    if (!this.tasks.has(task)) this.tasks.set(task, new InstanceWrapper(task));
+    return task;
+  }
+
+  public addImport(module: Module) {
+    this.imports.add(module);
+  }
+
+  public addExport(module: Module) {
+    this.exports.add(module.token);
   }
   /*
     public addCoreProviders() {
