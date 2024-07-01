@@ -4,7 +4,7 @@ import { Provider } from "./provider";
 import { InstanceWrapper } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { Pipe } from "src/interfaces/pipe.interface";
-import { ACTION_REFLECTOR_SELECTOR_KEY, Action, DATAPIPE_REFLECTOR_SELECTOR_KEY, InjectionToken, Type } from "@proxtractor/common";
+import { ACTION_REFLECTOR_SELECTOR_KEY, Action, DATAPIPE_REFLECTOR_SELECTOR_KEY, InjectionToken, ModuleWithProviders, Type } from "@proxtractor/common";
 import { ActionComponent } from "src/interfaces/action.interface";
 
 type ClassNodeType = "injectable" | "pipe" | "action" | "task";
@@ -16,10 +16,8 @@ interface ClassNode {
 }
 
 export class PrxContainer {
-  
   readonly modules: Map<InjectionToken, Module> = new Map();
   readonly nodes: Map<InjectionToken, ClassNode> = new Map();
-
 
   getModule(token: InjectionToken): Module {
     return this.modules.get(token)!;
@@ -29,21 +27,23 @@ export class PrxContainer {
    * @param metatype
    * @returns
    */
-  insertModule(metatype: Type<any>): { module: Module; inserted: boolean; token: InjectionToken } {
+  insertModule(metatype: Type<any>): Module {
     if (this.modules.has(metatype)) {
-      return { module: this.modules.get(metatype)!, token: metatype, inserted: false };
-    }else{
+      return this.modules.get(metatype)!!;
+    } else {
       const module = new Module(metatype);
-      console.log(`inserting module : `,metatype)
-      this.modules.set(metatype,module);
-      return { module: module, token: metatype, inserted: false };
+      this.modules.set(metatype, module);
+      return module;
     }
   }
 
-  insertDynamicModule(metatype: Type<any>): { module: Module; inserted: boolean; token: InjectionToken } {
-    const { module: module, token: token, inserted: inserted } = this.insertModule(metatype);
-    // module to be cloned
-    return { module: module, token: token, inserted: inserted };
+  insertModuleWithProviders(moduleWithProviders: ModuleWithProviders): Module {
+    const moduleRef = moduleWithProviders.module;
+    const module: Module = this.insertModule(moduleRef);
+    for (const provider of moduleWithProviders.providers || []) {
+      module.addProvider(provider);
+    }
+    return module;
   }
 
   insertInjectableToModule(metaType: Type<any>, module: InjectionToken): ClassNode {
