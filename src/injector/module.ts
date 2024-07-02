@@ -1,25 +1,24 @@
+import { Action, FactoryProvider, Provider, Type, ValueProvider } from "@proxtractor/common";
+import { Pipe } from "src/interfaces/pipe.interface";
+import { Task } from "src/interfaces/task.interface";
+import { UuidFactory } from "../inspector/uuid-factory";
 import { randomStringGenerator } from "../utils/random-string-generator.util";
 import { InjectionToken } from "./injection_token";
 import { InstanceWrapper } from "./instance-wrapper";
 import { Injectable } from "./metadata";
-import { UuidFactory } from "../inspector/uuid-factory";
-import { Pipe } from "src/interfaces/pipe.interface";
-import { Action, ActionMetaData, FactoryProvider, Provider, Type, ValueProvider } from "@proxtractor/common";
-import { ActionComponent } from "src/interfaces/action.interface";
-import { Task } from "src/interfaces/task.interface";
 import { ClassProvider, ExistingProvider } from "./provider";
 
 export type ModuleStatus = "partial" | "completed";
 
 export class Module {
   private readonly _id: string;
-  private readonly _providers = new Map<InjectionToken, InstanceWrapper<Injectable>>();
+  private readonly _providers = new Map<InjectionToken, Provider>();
   private readonly _injectables = new Map<InjectionToken, InstanceWrapper<Injectable>>();
   private readonly _actions = new Map<InjectionToken, InstanceWrapper<Action>>();
   private readonly _tasks = new Map<InjectionToken, InstanceWrapper<Task>>();
   private readonly _pipes = new Map<InjectionToken, InstanceWrapper<Pipe>>();
 
-  private readonly _imports = new Set<Module>();
+  private readonly _imports = new Map<InjectionToken, Module>();
   private readonly _exports = new Set<InjectionToken>();
 
   private _distance = 0;
@@ -73,8 +72,32 @@ export class Module {
     this._initOnPreview = initOnPreview;
   }
 
-  get providers(): Map<InjectionToken, InstanceWrapper<Injectable>> {
+  get providers(): Map<InjectionToken, Provider> {
     return this._providers;
+  }
+
+  public getProvider(token: InjectionToken): Provider | undefined {
+    return this.providers.get(token);
+  }
+
+  public getInjectable(token: InjectionToken): InstanceWrapper | undefined {
+    return this.injectables.get(token);
+  }
+
+  public getAction(token: InjectionToken): InstanceWrapper | undefined {
+    return this.actions.get(token);
+  }
+
+  public getDataPipe(token: InjectionToken): InstanceWrapper | undefined {
+    return this.dataPipes.get(token);
+  }
+
+  public getTask(token: InjectionToken): InstanceWrapper | undefined {
+    return this.tasks.get(token);
+  }
+
+  public getModule(token: InjectionToken): Module | undefined {
+    return this.imports.get(token);
   }
 
   /* get middlewares(): Map<InjectionToken, InstanceWrapper<Injectable>> {
@@ -82,7 +105,7 @@ export class Module {
     }
     */
 
-  get imports(): Set<Module> {
+  get imports(): Map<InjectionToken, Module> {
     return this._imports;
   }
 
@@ -127,13 +150,16 @@ export class Module {
     this._distance = value;
   }
 
-  public addProvider(provider: Provider): InjectionToken {
-    return "";
+  public addInjectable(injectable: Type<any>): InjectionToken {
+    if (!this.injectables.has(injectable)) this.injectables.set(injectable, new InstanceWrapper(this, injectable));
+    return injectable;
   }
 
-  public addInjectable(injectable: Type<any>): InjectionToken {
-    if (!this.injectables.has(injectable)) this.injectables.set(injectable, new InstanceWrapper(injectable));
-    return injectable;
+  public addProvider(provider: Provider) {
+    if (this.isValueProvider(provider)) this.addValueProvider(provider);
+    else if (this.isClassProvider(provider)) this.addClassProvider(provider);
+    else if (this.isFactoryProvider(provider)) this.addFactoryProvider(provider as any);
+    else if (this.isExistProvider(provider)) this.addExistingProvider(provider);
   }
 
   public addValueProvider(valueProvider: ValueProvider): InjectionToken {
@@ -160,7 +186,7 @@ export class Module {
       if (actionWrapper.metaType == metatype) throw new Error(`${metatype.name} and ${actionWrapper.metaType.name} has the same selector value ${selector}`);
       return selector;
     } else {
-      this.actions.set(selector, new InstanceWrapper(metatype));
+      this.actions.set(selector, new InstanceWrapper(this, metatype));
       return selector;
     }
   }
@@ -171,23 +197,55 @@ export class Module {
       if (actionWrapper.metaType == metatype) throw new Error(`${metatype.name} and ${actionWrapper.metaType.name} has the same selector value ${selector}`);
       return selector;
     } else {
-      this.dataPipes.set(selector, new InstanceWrapper(metatype));
+      this.dataPipes.set(selector, new InstanceWrapper(this, metatype));
       return selector;
     }
   }
 
   public addTask(task: Type<any>): InjectionToken {
-    if (!this.tasks.has(task)) this.tasks.set(task, new InstanceWrapper(task));
+    if (!this.tasks.has(task)) this.tasks.set(task, new InstanceWrapper(this, task));
     return task;
   }
 
+  /*addModuleExport(module: Type<any>) {
+    throw new Error("Method not implemented.");
+  }
+  addInjectableExport(injectable: Type<any>) {
+    throw new Error("Method not implemented.");
+  }
+
+  addProviderExport(provider: string | symbol) {
+    throw new Error("Method not implemented.");
+  }*/
+
+  hasModule(metatype: Type<any>) {
+    return this.imports.has(metatype);
+  }
+
   public addImport(module: Module) {
-    this.imports.add(module);
+    this.imports.set(module.metatype, module);
   }
 
   public addExport(module: Module) {
     this.exports.add(module.token);
   }
+
+  private isValueProvider(provider: Provider): provider is ValueProvider {
+    return !!(provider as ValueProvider).useValue;
+  }
+
+  private isFactoryProvider(provider: Provider): boolean /*provider is FactoryProvider*/ {
+    return !!(provider as FactoryProvider).useFactory;
+  }
+
+  private isClassProvider(provider: Provider): provider is ClassProvider {
+    return !!(provider as ClassProvider).useClass;
+  }
+
+  private isExistProvider(provider: Provider): provider is ExistingProvider {
+    return !!(provider as ExistingProvider).useExisting;
+  }
+
   /*
     public addCoreProviders() {
       this.addModuleAsProvider();
