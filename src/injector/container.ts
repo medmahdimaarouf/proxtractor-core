@@ -25,28 +25,27 @@ export class PrxContainer {
    * @param metatype
    * @returns
    */
-  insertModule(metatype: Type<any>): Module {
+  insertModule(metatype: Type<any>): { module: Module; inserted: boolean } {
     if (this.modules.has(metatype)) {
-      return this.modules.get(metatype)!!;
+      return { module: this.modules.get(metatype)!!, inserted: false };
     } else {
       const module = new Module(metatype);
       this.modules.set(metatype, module);
-      return module;
+      return { module: module, inserted: true };
     }
   }
 
-  insertModuleWithProviders(moduleWithProviders: ModuleWithProviders): Module {
+  insertModuleWithProviders(moduleWithProviders: ModuleWithProviders): { module: Module; inserted: boolean } {
     const metatype = moduleWithProviders.module;
-    if(this.modules.has(metatype)){
-
-    }else{
+    if (this.modules.has(metatype)) {
+    } else {
       //const module:Module = this.insertModule(metatype)
     }
-    const module: Module = this.insertModule(metatype);
+    const { module: module, inserted: inserted } = this.insertModule(metatype);
     for (const provider of moduleWithProviders.providers || []) {
       module.addProvider(provider);
     }
-    return module;
+    return { module: module, inserted: true };
   }
 
   insertInjectableToModule(metaType: Type<any>, module: InjectionToken): ClassNode {
@@ -56,7 +55,7 @@ export class PrxContainer {
       this.nodes.set(metaType, { metatype: metaType, type: "injectable", token: metaType, module: moduleRef.token });
     }
     let node = this.nodes.get(metaType)!;
-    moduleRef.injectables.set(node.token, new InstanceWrapper<Injectable>(moduleRef,metaType));
+    moduleRef.injectables.set(node.token, new InstanceWrapper<Injectable>(moduleRef, metaType));
     return node;
   }
 
@@ -72,7 +71,7 @@ export class PrxContainer {
       });
     }
     let node = this.nodes.get(metatypeToken)!;
-    moduleRef.dataPipes.set(node.token, new InstanceWrapper<Pipe>(moduleRef,metaType));
+    moduleRef.dataPipes.set(node.token, new InstanceWrapper<Pipe>(moduleRef, metaType));
     return node;
   }
 
@@ -88,7 +87,7 @@ export class PrxContainer {
       });
     }
     let node = this.nodes.get(metatypeToken)!;
-    moduleRef.actions.set(node.token, new InstanceWrapper<Action>(moduleRef,metaType));
+    moduleRef.actions.set(node.token, new InstanceWrapper<Action>(moduleRef, metaType));
     return node;
   }
 
@@ -99,7 +98,7 @@ export class PrxContainer {
       this.nodes.set(metaType, { metatype: metaType, type: "task", token: metaType, module: moduleRef.token });
     }
     let node = this.nodes.get(metaType)!;
-    moduleRef.tasks.set(node.token, new InstanceWrapper<any>(moduleRef,metaType));
+    moduleRef.tasks.set(node.token, new InstanceWrapper<any>(moduleRef, metaType));
     return node;
   }
 
