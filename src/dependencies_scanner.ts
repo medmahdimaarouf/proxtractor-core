@@ -44,7 +44,8 @@ export class DependenciesScanner {
       throw new InvalidModuleException(moduleDef.toString());
     }*/
 
-    const module: Module = this.isModuleWithProviders(moduleDef) ? this.container.insertModuleWithProviders(moduleDef) : this.container.insertModule(moduleDef);
+    const { module: module, inserted: inserted } = this.isModuleWithProviders(moduleDef) ? this.container.insertModuleWithProviders(moduleDef) : this.container.insertModule(moduleDef);
+    if (!inserted) return module;
     const imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, module.metatype) || [];
     for await (const importedModuleDef of imports) {
       const importedModule: Module = await this.scanModules(importedModuleDef);
