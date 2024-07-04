@@ -61,3 +61,10 @@ export abstract class Injector {
    */
   abstract get(token: any, notFoundValue?: any): any;
 }
+
+
+class NullInjector implements Injector {
+  get<T>(token: InjectionToken<T>): T {
+    throw new Error(`No provider found for ${String(token)}`);
+  }
+}
