@@ -63,7 +63,7 @@ export abstract class Injector {
 }
 
 
-class NullInjector implements Injector {
+export class NullInjector extends Injector {
   get<T>(token: InjectionToken<T>): T {
     throw new Error(`No provider found for ${String(token)}`);
   }
