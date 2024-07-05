@@ -167,3 +167,7 @@ Task Option Multi-selection value options ( example : button type in click puppe
 X - injector and container relationship
 X - dependencies instantaion
 X - module initialization strategy
+
+X - engine module
+X - routing module
+X - data store / file store modules
