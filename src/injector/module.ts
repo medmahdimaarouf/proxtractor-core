@@ -113,11 +113,11 @@ export class Module {
     return this._injectables;
   }
 
-  get actions(): Map<InjectionToken, InstanceWrapper<Action>> {
+  get actions(): Map<InjectionToken, InstanceWrapper<any>> {
     return this._actions;
   }
 
-  get dataPipes(): Map<InjectionToken, InstanceWrapper<Pipe>> {
+  get dataPipes(): Map<InjectionToken, InstanceWrapper<any>> {
     return this._pipes;
   }
 
@@ -128,15 +128,6 @@ export class Module {
   get exports(): Set<InjectionToken> {
     return this._exports;
   }
-
-  /*get instance(): NestModule {
-      if (!this._providers.has(this._metatype)) {
-        throw new RuntimeException();
-      }
-      const module = this._providers.get(this._metatype);
-      return module.instance as NestModule;
-    }
-    */
 
   get metatype(): Type<any> {
     return this._metatype;
@@ -183,7 +174,7 @@ export class Module {
   public addAction(selector: string, metatype: Type<any>): InjectionToken {
     if (this.actions.has(selector)) {
       const actionWrapper = this.actions.get(selector)!;
-      if (actionWrapper.metaType == metatype) throw new Error(`${metatype.name} and ${actionWrapper.metaType.name} has the same selector value ${selector}`);
+      //if (actionWrapper.metaType == metatype) throw new Error(`${metatype.name} and ${actionWrapper.metaType.name} has the same selector value ${selector}`);
       return selector;
     } else {
       this.actions.set(selector, new InstanceWrapper(this, metatype));
@@ -194,7 +185,7 @@ export class Module {
   public addDataPipe(selector: string, metatype: Type<any>): InjectionToken {
     if (this.dataPipes.has(selector)) {
       const actionWrapper = this.dataPipes.get(selector)!;
-      if (actionWrapper.metaType == metatype) throw new Error(`${metatype.name} and ${actionWrapper.metaType.name} has the same selector value ${selector}`);
+      //if (actionWrapper.metaType == metatype) throw new Error(`${metatype.name} and ${actionWrapper.metaType.name} has the same selector value ${selector}`);
       return selector;
     } else {
       this.dataPipes.set(selector, new InstanceWrapper(this, metatype));
