@@ -161,5 +161,9 @@ export class MyModule {
 # Features 
 
 Task Option Multi-selection value options ( example : button type in click puppeteer action .)
-- module dependencies scan must take module token insted of module class container
+- module dependencies scan must take module token inserted of module class container
 - module dependencies scaned after modules scan reflection 
+
+X - injector and container relationship
+X - dependencies instantaion
+X - module initialization strategy
