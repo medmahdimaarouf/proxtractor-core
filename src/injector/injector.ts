@@ -1,65 +1,10 @@
-/**
- * @license
- * Copyright Google Inc. All Rights Reserved.
- *
- * Use of this source code is governed by an MIT-style license that can be
- * found in the LICENSE file at https://angular.io/license
- */
+import { Type } from "./facade/type";
+import { InjectionToken } from "./injection_token";
+import { Module } from "./module";
 
-import {stringify} from './facade/lang';
-import {Type} from './facade/type';
-
-import {InjectionToken} from './injection_token';
-import { Module } from './module';
-
-const _THROW_IF_NOT_FOUND = new Object();
-export const THROW_IF_NOT_FOUND = _THROW_IF_NOT_FOUND;
-
-class _NullInjector implements Injector {
-  get(token: any, notFoundValue: any = _THROW_IF_NOT_FOUND): any {
-    if (notFoundValue === _THROW_IF_NOT_FOUND) {
-      throw new Error(`No provider for ${stringify(token)}!`);
-    }
-    return notFoundValue;
-  }
-}
-
-/**
- * @whatItDoes Injector interface
- * @howToUse
- * ```
- * const injector: Injector = ...;
- * injector.get(...);
- * ```
- *
- * @description
- * For more details, see the {@linkDocs guide/dependency-injection "Dependency Injection Guide"}.
- *
- * ### Example
- *
- * {@example core/di/ts/injector_spec.ts region='Injector'}
- *
- * `Injector` returns itself when given `Injector` as a token:
- * {@example core/di/ts/injector_spec.ts region='injectInjector'}
- *
- * @stable
- */
 export abstract class AbstarctInjector {
-  /**
-   * Retrieves an instance from the injector based on the provided token.
-   * If not found:
-   * - Throws {@link NoProviderError} if no `notFoundValue` that is not equal to
-   * Injector.THROW_IF_NOT_FOUND is given
-   * - Returns the `notFoundValue` otherwise
-   */
-  abstract get<T>(token: Type<T>|InjectionToken<T>, notFoundValue?: T): T;
-  /**
-   * @deprecated from v4.0.0 use Type<T> or InjectToken<T>
-   * @suppress {duplicate}
-   */
-  abstract get(token: any, notFoundValue?: any): any;
+  abstract get<T>(token: any): T;
 }
-
 
 export class NullInjector extends AbstarctInjector {
   get<T>(token: InjectionToken<T>): T {
@@ -67,10 +12,13 @@ export class NullInjector extends AbstarctInjector {
   }
 }
 
-export class Injector {
-  constructor(private readonly module: Module) {}
 
-  public get<T>(token: InjectionToken<T>): T {
+export class Injector extends AbstarctInjector {
+  constructor(private readonly module: Module) {
+    super();
+  }
+
+  public get<T>(token: InjectionToken): T {
     const provider = this.module.getProvider(token);
 
     if (!provider) {
@@ -97,8 +45,10 @@ export class Injector {
   }
 
   private createInstance<T>(type: Type<T>): T {
-    const dependencies = Reflect.getMetadata('design:paramtypes', type) || [];
+    const dependencies = Reflect.getMetadata("design:paramtypes", type) || [];
     const injections = dependencies.map((dependency: any) => this.get(dependency));
     return new type(...injections);
   }
 }
+
+export const NULL_INJECTOR = new NullInjector();
