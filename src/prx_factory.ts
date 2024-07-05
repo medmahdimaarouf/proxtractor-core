@@ -6,6 +6,7 @@ import { MetaDataScanner } from "./metadata-scanner";
 import { PrxApplication } from "./prx_application";
 import { PrxApplicationOptions } from "./interfaces/prx-application-options.interface";
 import { ExceptionsZone } from "./errors/exceptions-zone";
+import { ModulesInitializer } from "./modules-initializer";
 
 export class PrxFactoryStatic {
   bootstrap(module: any, options?: PrxApplicationOptions): Promise<PrxApplication> {
@@ -13,10 +14,13 @@ export class PrxFactoryStatic {
       let container: PrxContainer = new PrxContainer();
       let metaDataScanner: MetaDataScanner = new MetaDataScanner();
       let dependenciesScanner: DependenciesScanner = new DependenciesScanner(container, metaDataScanner);
+      const modulesInitializer:ModulesInitializer = new ModulesInitializer(container);
 
       ExceptionsZone.asyncRun(
         async () => {
-          await dependenciesScanner.scanModules(module);
+          const moduleContainer = await dependenciesScanner.scanModules(module);
+          await dependenciesScanner.createInstances(module);
+          await modulesInitializer.init(moduleContainer);
           console.log(Array.from(container.modules.values()));
           const app = PrxApplication.createInstance();
           const server: PrxServer = new PrxServer();
