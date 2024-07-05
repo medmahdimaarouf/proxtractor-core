@@ -28,6 +28,9 @@ import { MetaDataScanner } from "./metadata-scanner";
 import { isSymbol } from "./utils/shared.utils";
 
 export class DependenciesScanner {
+  createInstances(module: any) {
+    throw new Error("Method not implemented.");
+  }
   constructor(private container: PrxContainer, private metaDataScanner: MetaDataScanner) {}
 
   async scan(moduleRef: ModuleDefinition) {
