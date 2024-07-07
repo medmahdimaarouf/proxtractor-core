@@ -28,13 +28,34 @@ import { MetaDataScanner } from "./metadata-scanner";
 import { isSymbol } from "./utils/shared.utils";
 
 export class DependenciesScanner {
-  createInstances(module: any) {
-    throw new Error("Method not implemented.");
-  }
   constructor(private container: PrxContainer, private metaDataScanner: MetaDataScanner) {}
 
-  async scan(moduleRef: ModuleDefinition) {
-    const module = await this.scanModules(moduleRef);
+  async scan(moduleRef: Type<any>) {
+    await this.scanForModules(moduleRef);
+    await this.scanModulesImports(moduleRef);
+  }
+
+  public async scanModulesImports(moduleDef: Type<any>) {
+    const moduleRef: Module = this.container.getModule(moduleDef);
+    const imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, moduleRef) || [];
+    for await (const importedModuleDef of imports) {
+      const module: Module = this.isModuleWithProviders(importedModuleDef) ? this.container.addModuleWithProviders(importedModuleDef) : this.container.getModule(importedModuleDef);
+      moduleRef.addImport(module);
+    }
+  }
+
+  public async scanForModules(moduleDef: ModuleDefinition) {
+    if (this.isPromiseDynamicModule(moduleDef)) {
+      moduleDef = await moduleDef;
+    }
+
+    const metatype = this.isModuleWithProviders(moduleDef) ? moduleDef.module : moduleDef;
+    const { inserted: inserted, module: module } = await this.container.insertModule(metatype);
+    if (inserted) return module;
+    const imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, module.metatype) || [];
+    for await (const importedModuleDef of imports) {
+      await this.scanModules(importedModuleDef);
+    }
     return module;
   }
 
@@ -46,9 +67,13 @@ export class DependenciesScanner {
     /*if (!this.isModule(moduleDef as Type<any>) || !this.isModuleWithProviders(moduleDef)) {
       throw new InvalidModuleException(moduleDef.toString());
     }*/
-
     const { module: module, inserted: inserted } = this.isModuleWithProviders(moduleDef) ? this.container.insertModuleWithProviders(moduleDef) : this.container.insertModule(moduleDef);
-    if (!inserted) return module;
+
+    if (!inserted) {
+      //if (module.status == "pending") throw new InvalidModuleException(module.metatype.name);
+      //else if (module.status == "partial") throw new InvalidModuleException(module.metatype.name);else
+      return module;
+    }
     const imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, module.metatype) || [];
     for await (const importedModuleDef of imports) {
       const importedModule: Module = await this.scanModules(importedModuleDef);
@@ -70,7 +95,7 @@ export class DependenciesScanner {
       } else if (this.isInjectable(moduleExport)) {
         if (!module.getInjectable(moduleExport)) throw new InvalidModuleExportException(module.metatype.name, moduleExport.toString());
       } else if (this.isModule(moduleExport)) {
-        if (!module.getModule(moduleExport)) throw new InvalidModuleExportException(module.metatype.name, moduleExport);
+        if (!module.getModuleImportByMetatype(moduleExport)) throw new InvalidModuleExportException(module.metatype.name, moduleExport);
       } else module.exports.add(moduleExport);
     }
   }
@@ -100,6 +125,9 @@ export class DependenciesScanner {
     }
   }
 
+  createInstances(module: any) {
+    throw new Error("Method not implemented.");
+  }
   private isProvider(provider: Provider): provider is Provider {
     return !!(provider as any).provide;
   }
