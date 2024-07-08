@@ -30,18 +30,24 @@ import { isSymbol } from "./utils/shared.utils";
 export class DependenciesScanner {
   constructor(private container: PrxContainer, private metaDataScanner: MetaDataScanner) {}
 
-  async scan(moduleRef: Type<any>) {
-    await this.scanForModules(moduleRef);
-    await this.scanModulesImports(moduleRef);
+  async scan(moduleDef: Type<any>) {
+    await this.scanForModules(moduleDef);
+    await this.scanModulesImports(moduleDef);
+    //await this.scanModulesExports(moduleDef);
+  }
+
+  async scanModulesExports(moduleDef: Type<any>) {
+    throw new Error("Method not implemented.");
   }
 
   public async scanModulesImports(moduleDef: Type<any>) {
     const moduleRef: Module = this.container.getModule(moduleDef);
-    const imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, moduleRef) || [];
-    for await (const importedModuleDef of imports) {
+    const imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, moduleDef) || [];
+    for (const importedModuleDef of imports) {
       const module: Module = this.isModuleWithProviders(importedModuleDef) ? this.container.addModuleWithProviders(importedModuleDef) : this.container.getModule(importedModuleDef);
       moduleRef.addImport(module);
     }
+    moduleRef.status = 'completed'
   }
 
   public async scanForModules(moduleDef: ModuleDefinition) {
@@ -50,12 +56,16 @@ export class DependenciesScanner {
     }
 
     const metatype = this.isModuleWithProviders(moduleDef) ? moduleDef.module : moduleDef;
-    const { inserted: inserted, module: module } = await this.container.insertModule(metatype);
-    if (inserted) return module;
+    const { inserted: inserted, module: module } = this.container.insertModule(metatype);
+    if (!inserted) return module;
     const imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, module.metatype) || [];
     for await (const importedModuleDef of imports) {
-      await this.scanModules(importedModuleDef);
+      await this.scanForModules(importedModuleDef);
     }
+
+    await this.scanModuleProviders(module);
+    await this.scanModuleComponents(module);
+
     return module;
   }
 
@@ -126,7 +136,7 @@ export class DependenciesScanner {
   }
 
   createInstances(module: any) {
-    throw new Error("Method not implemented.");
+    //throw new Error("Method not implemented.");
   }
   private isProvider(provider: Provider): provider is Provider {
     return !!(provider as any).provide;
