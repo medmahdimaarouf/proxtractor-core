@@ -164,6 +164,9 @@ export class MyModule {
 }
 ```
 # Features 
+to be listed
+
+# Missing features from 06/08/2024
 
 - Task Option Multi-selection value options ( example : button type in click puppeteer action .)
 - Task Option Multi-selection value options ( example : button type in click puppeteer action ).
@@ -176,10 +179,3 @@ export class MyModule {
 - Cli create , build run and manage projects .
 - Tasks , modules and actions lifecycles
 
-X - injector and container relationship ok
-X - dependencies instantaion ok
-X - module initialization strategy
-
-X - engine module
-X - routing module
-X - data store / file store modules
