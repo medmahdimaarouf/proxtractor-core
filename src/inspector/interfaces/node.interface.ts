@@ -1,5 +1,5 @@
-import { Scope } from "@proxtractor/common";
 import { InjectionToken } from "../../injector";
+import { Type } from "../../injector/facade/type";
 
 /*
 export type ModuleNode = {
@@ -25,23 +25,15 @@ export type Node = {
   label: string;
 } & (ClassNode | ModuleNode);
 */
-export type DependencyNodeType = "module" | "provider" | "task" | "action" | "pipe" | "injectable";
+export type DependencyNodeType = "provider" | "task" | "action" | "pipe" | "injectable";
 
 export interface DependencyNode {
   id: string;
-  label: string;
+  name: string;
+  module: string;
   type: DependencyNodeType;
-}
-
-export interface ClassNodeDependency extends DependencyNode {
-  parent: string;
-  exported: boolean;
-  scope: Scope;
+  metattype: Type<any>;
   token: InjectionToken;
-  type: Exclude<DependencyNodeType, "module">;
-}
-
-export interface ModuleDependencyNode extends DependencyNode {
-  dynamic: boolean;
-  type: "module";
+  exported: boolean;
+  metadata: any;
 }

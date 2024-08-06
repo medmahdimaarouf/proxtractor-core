@@ -300,23 +300,6 @@ export class Logger implements LoggerService {
     return dateTimeFormatter.format(Date.now());
   }
 
-  static overrideLogger(logger: LoggerService | LogLevel[] | boolean) {
-    if (Array.isArray(logger)) {
-      Logger.logLevels = logger;
-      return (this.staticInstanceRef as any).setLogLevels(logger);
-    }
-    if (isObject(logger)) {
-      if (logger instanceof Logger && logger.constructor !== Logger) {
-        const errorMessage = `Using the "extends Logger" instruction is not allowed in Nest v9. Please, use "extends ConsoleLogger" instead.`;
-        this.staticInstanceRef?.error(errorMessage);
-        throw new Error(errorMessage);
-      }
-      this.staticInstanceRef = logger as LoggerService;
-    } else {
-      this.staticInstanceRef = undefined;
-    }
-  }
-
   static isLevelEnabled(level: LogLevel): boolean {
     const logLevels = Logger.logLevels;
     return isLogLevelEnabled(level, logLevels);

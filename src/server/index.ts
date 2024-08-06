@@ -1,6 +1,6 @@
 import { Server } from "http";
-import { PrxContainer } from "src/injector/container";
-import { PrxApplication } from "src/prx_application";
+import { PrxContainer } from "../injector/container";
+import { PrxApplication } from "../prx_application";
 
 export class PrxServer {
   private httpServer: Server;

@@ -1,4 +1,4 @@
-import { PrxContainer } from "src/injector/container";
+import { PrxContainer } from "../injector/container";
 
 export class RouterResolver {
   constructor(private container: PrxContainer) {}

@@ -1,6 +1,6 @@
 import { ModuleWithProviders, PrxModule } from "@proxtractor/common";
 import { Routes } from "./interfaces/route.interface";
-import { Inject } from "src/injector";
+import { Inject } from "../injector";
 
 export const ROUTES_PROVDER_VALUE = "router:routes";
 
@@ -14,7 +14,7 @@ export class RouterModule {
   /*
 const
   */
-  register(routes: Routes): ModuleWithProviders {
+  static register(routes: Routes): ModuleWithProviders {
     return {
       module: RouterModule,
       providers: [

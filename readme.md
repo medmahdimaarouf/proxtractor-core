@@ -95,7 +95,7 @@ export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
 
 }
 ```
-## Task template should be
+## Task template should be (V1)
 
 ```
 <?xml version="1.0" encoding="UTF-8" ?>
@@ -122,6 +122,41 @@ export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
             </action-selector>
         </pipe-selector>
     </script>
+</task>
+
+```
+## Task template should be (V2)
+
+```
+
+<?xml version="1.0" encoding="UTF-8" ?>
+<task>
+    <metadata>
+        <meta type="title">
+            <!-- Task title here -->
+        </meta>
+        <meta type="description">
+            <!-- Task description here -->
+        </meta>
+        <meta type="version">1.0</meta>
+    </metadata>
+    <input>
+        <schema>
+        </schema>
+    </input>
+    <playbook>
+        <pipe-selector>
+            <!--
+                The engine will affect each action return data to each pipe accumulator in key order.
+                If you do not give a pipe accumulator key , the engine will use default pipe accumulator.
+                If the key is not found , it will use argumented pipe accumulator.
+                -->
+            <action-selector pipe-option-key="value" for="parent-pipe-accumulator">
+            </action-selector>
+            <action-selector>
+            </action-selector>
+        </pipe-selector>
+    </playbook>
 </task>
 
 ```

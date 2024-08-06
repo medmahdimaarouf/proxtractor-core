@@ -6,7 +6,8 @@
  * found in the LICENSE file at https://angular.io/license
  */
 
-import {Injector, THROW_IF_NOT_FOUND} from './injector';
+import { InjectionToken } from './injection_token';
+import {Injector} from './injector';
 import {Self, SkipSelf} from './metadata';
 import {Provider} from './provider';
 import {cyclicDependencyError, instantiationError, noProviderError, outOfBoundsError} from './reflective_errors';
@@ -15,7 +16,6 @@ import {ReflectiveDependency, ResolvedReflectiveFactory, ResolvedReflectiveProvi
 
 // Threshold for the dynamic version
 const UNDEFINED = new Object();
-
 /**
  * A ReflectiveDependency injection container used for instantiating objects and resolving
  * dependencies.
@@ -51,7 +51,9 @@ const UNDEFINED = new Object();
  *
  * @stable
  */
-export abstract class ReflectiveInjector implements Injector {
+
+export abstract class ReflectiveInjector {
+ 
   /**
    * Turns an array of provider definitions into an array of resolved providers.
    *
@@ -115,7 +117,7 @@ export abstract class ReflectiveInjector implements Injector {
    * because it needs to resolve the passed-in providers first.
    * See {@link Injector#resolve} and {@link Injector#fromResolvedProviders}.
    */
-  static resolveAndCreate(providers: Provider[], parent?: Injector): ReflectiveInjector {
+  static resolveAndCreate(providers: Provider[], parent?/*: Injector*/): ReflectiveInjector {
     const ResolvedReflectiveProviders = ReflectiveInjector.resolve(providers);
     return ReflectiveInjector.fromResolvedProviders(ResolvedReflectiveProviders, parent);
   }
@@ -143,7 +145,7 @@ export abstract class ReflectiveInjector implements Injector {
    * ```
    * @experimental
    */
-  static fromResolvedProviders(providers: ResolvedReflectiveProvider[], parent?: Injector):
+  static fromResolvedProviders(providers: ResolvedReflectiveProvider[], parent?/*: Injector*/):
       ReflectiveInjector {
     return new ReflectiveInjector_(providers, parent);
   }
@@ -163,7 +165,7 @@ export abstract class ReflectiveInjector implements Injector {
    * expect(child.parent).toBe(parent);
    * ```
    */
-  abstract get parent(): Injector;
+  abstract get parent()/*: Injector*/;
 
   /**
    * Resolves an array of providers and creates a child injector from those providers.
@@ -273,7 +275,6 @@ export abstract class ReflectiveInjector implements Injector {
    */
   abstract instantiateResolved(provider: ResolvedReflectiveProvider): any;
 
-  abstract get(token: any, notFoundValue?: any): any;
 }
 
 export class ReflectiveInjector_ implements ReflectiveInjector {
@@ -282,14 +283,14 @@ export class ReflectiveInjector_ implements ReflectiveInjector {
   /** @internal */
   public _providers: ResolvedReflectiveProvider[];
   /** @internal */
-  public _parent: Injector;
+  public _parent/*: Injector*/;
 
   keyIds: number[];
   objs: any[];
   /**
    * Private
    */
-  constructor(_providers: ResolvedReflectiveProvider[], _parent?: Injector) {
+  constructor(_providers: ResolvedReflectiveProvider[], _parent?/*: Injector*/) {
     this._providers = _providers;
     this._parent = _parent!;
 
@@ -304,11 +305,11 @@ export class ReflectiveInjector_ implements ReflectiveInjector {
     }
   }
 
-  get(token: any, notFoundValue: any = THROW_IF_NOT_FOUND): any {
+  /*get(token: any, notFoundValue: any = 'THROW_IF_NOT_FOUND'): any {
     return this._getByKey(ReflectiveKey.get(token), null as any, notFoundValue);
-  }
+  }*/
 
-  get parent(): Injector { return this._parent; }
+  get parent()/*: Injector*/ { return this._parent; }
 
   resolveAndCreateChild(providers: Provider[]): ReflectiveInjector {
     const ResolvedReflectiveProviders = ReflectiveInjector.resolve(providers);
@@ -317,7 +318,7 @@ export class ReflectiveInjector_ implements ReflectiveInjector {
 
   createChildFromResolved(providers: ResolvedReflectiveProvider[]): ReflectiveInjector {
     const inj = new ReflectiveInjector_(providers);
-    inj._parent = this;
+    //inj._parent = this;
     return inj;
   }
 
@@ -365,8 +366,7 @@ export class ReflectiveInjector_ implements ReflectiveInjector {
 
     let deps: any[];
     try {
-      deps =
-          ResolvedReflectiveFactory.dependencies.map(dep => this._getByReflectiveDependency(dep));
+      //deps = ResolvedReflectiveFactory.dependencies.map(dep => this._getByReflectiveDependency(dep));
     } catch (e) {
       if (e.addKey) {
         e.addKey(this, provider.key);
@@ -376,7 +376,7 @@ export class ReflectiveInjector_ implements ReflectiveInjector {
 
     let obj: any;
     try {
-      obj = factory(...deps);
+      //obj = factory(...deps);
     } catch (e) {
       throw instantiationError(this, e, e.stack, provider.key);
     }
@@ -384,11 +384,11 @@ export class ReflectiveInjector_ implements ReflectiveInjector {
     return obj;
   }
 
-  private _getByReflectiveDependency(dep: ReflectiveDependency): any {
-    return this._getByKey(dep.key, dep.visibility, dep.optional ? null : THROW_IF_NOT_FOUND);
-  }
+ /* private _getByReflectiveDependency(dep: ReflectiveDependency): any {
+    return this._getByKey(dep.key, dep.visibility, dep.optional ? null : 'THROW_IF_NOT_FOUND');
+  }*/
 
-  private _getByKey(key: ReflectiveKey, visibility: Self|SkipSelf, notFoundValue: any): any {
+ /* private _getByKey(key: ReflectiveKey, visibility: Self|SkipSelf, notFoundValue: any): any {
     if (key === INJECTOR_KEY) {
       return this;
     }
@@ -399,7 +399,7 @@ export class ReflectiveInjector_ implements ReflectiveInjector {
     } else {
       return this._getByKeyDefault(key, notFoundValue, visibility);
     }
-  }
+  }*/
 
   private _getObjByKeyId(keyId: number): any {
     for (let i = 0; i < this.keyIds.length; i++) {
@@ -417,7 +417,7 @@ export class ReflectiveInjector_ implements ReflectiveInjector {
 
   /** @internal */
   _throwOrNull(key: ReflectiveKey, notFoundValue: any): any {
-    if (notFoundValue !== THROW_IF_NOT_FOUND) {
+    if (notFoundValue !== 'THROW_IF_NOT_FOUND') {
       return notFoundValue;
     } else {
       throw noProviderError(this, key);
@@ -431,7 +431,7 @@ export class ReflectiveInjector_ implements ReflectiveInjector {
   }
 
   /** @internal */
-  _getByKeyDefault(key: ReflectiveKey, notFoundValue: any, visibility: Self|SkipSelf): any {
+  /*_getByKeyDefault(key: ReflectiveKey, notFoundValue: any, visibility: Self|SkipSelf): any {
     let inj: Injector;
 
     if (visibility instanceof SkipSelf) {
@@ -451,7 +451,7 @@ export class ReflectiveInjector_ implements ReflectiveInjector {
     } else {
       return this._throwOrNull(key, notFoundValue);
     }
-  }
+  }*/
 
   get displayName(): string {
     const providers =
