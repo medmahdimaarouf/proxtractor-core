@@ -199,8 +199,8 @@ Task Option Multi-selection value options ( example : button type in click puppe
 - module dependencies scan must take module token inserted of module class container
 - module dependencies scaned after modules scan reflection 
 
-X - injector and container relationship
-X - dependencies instantaion
+X - injector and container relationship ok
+X - dependencies instantaion ok
 X - module initialization strategy
 
 X - engine module
