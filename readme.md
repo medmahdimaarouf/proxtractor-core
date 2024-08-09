@@ -95,37 +95,7 @@ export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
 
 }
 ```
-## Task template should be (V1)
-
-```
-<?xml version="1.0" encoding="UTF-8" ?>
-<task>
-    <title>Task title here</title>
-    <description>
-        <!-- Task description here -->
-    </description>
-    <version>1.0</version>
-    <input>
-        <schema>
-        </schema>
-    </input>
-    <script>
-        <pipe-selector>
-            <!--
-                The engine will affect each action return data to each pipe accumulator in key order.
-                If you do not give a pipe accumulator key , the engine will use default pipe accumulator.
-                If the key is not found , it will use argumented pipe accumulator.
-                -->
-            <action-selector pipe-option-key="value" for="parent-pipe-accumulator">
-            </action-selector>
-            <action-selector>
-            </action-selector>
-        </pipe-selector>
-    </script>
-</task>
-
-```
-## Task template should be (V2)
+## Task template should be 
 
 ```
 
@@ -194,15 +164,18 @@ export class MyModule {
 }
 ```
 # Features 
+to be listed
 
-Task Option Multi-selection value options ( example : button type in click puppeteer action .)
-- module dependencies scan must take module token inserted of module class container
-- module dependencies scaned after modules scan reflection 
+# Missing features from 06/08/2024
 
-X - injector and container relationship ok
-X - dependencies instantaion ok
-X - module initialization strategy
+- Task Option Multi-selection value options ( example : button type in click puppeteer action .)
+- Task Option Multi-selection value options ( example : button type in click puppeteer action ).
+- Modules initialization .
+- Pre- Parsing & building tasks.
+- Data store / file store services.
+- Data accumlations in data pipes engine task worker.
+- Routing and server.
+- Confgiuration service.
+- Cli create , build run and manage projects .
+- Tasks , modules and actions lifecycles
 
-X - engine module
-X - routing module
-X - data store / file store modules
