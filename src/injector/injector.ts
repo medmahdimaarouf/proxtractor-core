@@ -57,6 +57,16 @@ export class ReflectiveInjector extends Injector<ClassDependencyContainer<any>> 
 
     return instance;
   }
+
+  resolveMethodArgs(fn: Function): Array<any> {
+    const injectedParams: Map<number, InjectMetaData> = Reflect.getMetadata(INJECT_FACTORY_DEPENDENCY_KEY, fn) || new Map();
+    let constructorDependencies: Array<Type<any>> = Reflect.getMetadata("design:paramtypes", fn) || [];
+
+    return constructorDependencies.map((paramType, index: number) => {
+      const injectParam: InjectMetaData | undefined = injectedParams.get(index);
+      return !!injectParam ? this.resolve({ token: injectParam.token, scope: injectParam.scope?.scope }) : this.resolve({ token: paramType });
+    });
+  }
 }
 
 export class ProviderInjector extends Injector<ProviderDependencyContainer> {

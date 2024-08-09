@@ -1,4 +1,5 @@
-import { Action, ActionMetaData, BaseDataPipe, DataPipeMetaData, FactoryProvider, IDataSchemaNode, InjectableMetaData, ModuleMetaData, Provider, Scope, TaskMetaData, Type, ValueProvider } from "@proxtractor/common";
+import { Engine } from "./../engine/engine";
+import { Action, ActionMetaData, BaseDataPipe, DataPipeMetaData, FactoryProvider, IDataSchemaNode, InitializableModule, InjectableMetaData, ModuleMetaData, Provider, Scope, TaskMetaData, Type, ValueProvider } from "@proxtractor/common";
 import { UuidFactory } from "../inspector/uuid-factory";
 import { randomStringGenerator } from "../utils/random-string-generator.util";
 import { InjectionToken } from "./injection_token";
@@ -26,12 +27,18 @@ export class Module extends ClassDependencyContainer<any> {
   private _token: InjectionToken;
   private _status: ModuleStatus;
   public exposeStatus: ModuleStatus = "partial";
+  private readonly coreProviders: Array<InjectionToken> = [Injector, Engine];
   constructor(metaData: ModuleMetaData) {
     super(metaData);
     //this.addCoreProviders();
     this._id = this.generateUuid();
-    this.providers.set(Injector, new ProviderDependencyContainer({ provide: Injector, useValue: this.injector }));
+    this.registerCoreProviders();
     this._status = "partial";
+  }
+
+  private registerCoreProviders() {
+    this.providers.set(Injector, new ProviderDependencyContainer({ provide: Injector, useValue: this.injector }));
+    this.providers.set(Injector, new ProviderDependencyContainer({ provide: Engine, useValue: new Engine(this) }));
   }
 
   get id(): string {
@@ -188,6 +195,16 @@ export class Module extends ClassDependencyContainer<any> {
     return metaData.ctr;
   }
 
+  public async initialize() {
+    const instance: any = this.injector.resolve({ scope: Scope.DEFAULT });
+    if (typeof instance.init === "function") {
+      return await (instance as InitializableModule).init(this.injector.resolveMethodArgs((instance as InitializableModule).init));
+    }
+  }
+
+  public isCoreProvider(token: InjectionToken): boolean {
+    return this.coreProviders.includes(token);
+  }
   /*addModuleExport(module: Type<any>) {
     throw new Error("Method not implemented.");
   }

@@ -1,4 +1,4 @@
-import { InjectionToken, ModuleMetaData, Provider, Type } from "@proxtractor/common";
+import { InjectionToken, ModuleMetaData, Provider, Scope, Type, InitializableModule } from "@proxtractor/common";
 import { uid } from "uid";
 import { DependencyContainer } from "./instance-wrapper";
 import { Module } from "./module";
@@ -34,7 +34,7 @@ export class PrxContainer {
     }
   }
 
-  addModuleWithProviders(metaData: ModuleMetaData,providers:Array<Provider>): { module: Module; inserted: boolean } {
+  addModuleWithProviders(metaData: ModuleMetaData, providers: Array<Provider>): { module: Module; inserted: boolean } {
     const module: Module = new Module(metaData);
     module.token = metaData.ctr.name + ":" + uid();
     providers?.forEach((p) => module.addProvider(p));
@@ -46,6 +46,10 @@ export class PrxContainer {
     for (const module of this.modules.values()) {
       module.createInstances();
     }
+  }
+
+  async initializeModules() {
+    return Promise.all(Array.from(this.modules.values(), (m) => m.initialize));
   }
 
   /*

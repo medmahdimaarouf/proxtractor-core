@@ -4,7 +4,6 @@ import { ExceptionsZone } from "./errors/exceptions-zone";
 import { PrxContainer } from "./injector/container";
 import { PrxApplicationOptions } from "./interfaces/prx-application-options.interface";
 import { MetaDataScanner } from "./metadata-scanner";
-import { ModulesInitializer } from "./modules-initializer";
 import { PrxApplication } from "./prx_application";
 import { PrxServer } from "./server/index";
 import { ConsoleLogger } from "./services";
@@ -16,7 +15,6 @@ export class PrxFactoryStatic {
       let container: PrxContainer = new PrxContainer();
       let metaDataScanner: MetaDataScanner = new MetaDataScanner();
       let dependenciesScanner: DependenciesScanner = new DependenciesScanner(container, metaDataScanner);
-      const modulesInitializer: ModulesInitializer = new ModulesInitializer(container);
       logger.log(`Initializing ...`);
       await ExceptionsZone.asyncRun(
         async () => {
@@ -24,7 +22,7 @@ export class PrxFactoryStatic {
           await dependenciesScanner.scan(module);
           await container.createInstances();
           logger.log(`Modules initializing...`);
-          await modulesInitializer.initialize();
+          await container.initializeModules();
           logger.log(`Building tasks ...`);
           this.buildTasks(container);
           //console.log(Array.from(container.modules.values()));
@@ -51,13 +49,11 @@ export class PrxFactoryStatic {
     let container: PrxContainer = new PrxContainer();
     let metaDataScanner: MetaDataScanner = new MetaDataScanner();
     let dependenciesScanner: DependenciesScanner = new DependenciesScanner(container, metaDataScanner);
-    const modulesInitializer: ModulesInitializer = new ModulesInitializer(container);
 
     await ExceptionsZone.asyncRun(
       async () => {
         await dependenciesScanner.scan(module);
         await container.createInstances();
-        await modulesInitializer.initialize();
         //console.log(Array.from(container.modules.values()));
         const app = PrxApplication.createInstance(container);
         const server: PrxServer = new PrxServer();
