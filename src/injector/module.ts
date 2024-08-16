@@ -28,8 +28,8 @@ export class Module extends ClassDependencyContainer<any> {
   private _status: ModuleStatus;
   public exposeStatus: ModuleStatus = "partial";
   private readonly coreProviders: Array<InjectionToken> = [Injector, Engine];
-  constructor(metaData: ModuleMetaData) {
-    super(metaData);
+  constructor(metaData: ModuleMetaData, host?: DependencyContainer) {
+    super(metaData, host);
     //this.addCoreProviders();
     this._id = this.generateUuid();
     this.registerCoreProviders();
@@ -271,7 +271,7 @@ export class Module extends ClassDependencyContainer<any> {
       return this.dataPipes.get(token)!;
     } else if (this.tasks.has(token)) {
       return this.tasks.get(token)!;
-    } else return undefined;
+    } else return this.host.get(token);
   }
 
   /*

@@ -18,7 +18,7 @@ export abstract class DependencyContainer<T = any> {
 
 export class ClassDependencyContainer<T = any> extends DependencyContainer<Type<T>> {
   private _injector: ReflectiveInjector;
-  constructor(public metadata: ReflectiveMetaData, host?: Module) {
+  constructor(public metadata: ReflectiveMetaData, host?: DependencyContainer) {
     super(metadata.ctr, host);
     this._injector = new ReflectiveInjector(this);
   }

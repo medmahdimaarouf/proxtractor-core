@@ -1,6 +1,8 @@
-import { InjectionToken, ModuleMetaData, Provider, Scope, Type, InitializableModule } from "@proxtractor/common";
+import { InjectionToken, ModuleMetaData, Provider, Type } from "@proxtractor/common";
 import { uid } from "uid";
-import { DependencyContainer } from "./instance-wrapper";
+import { Injector, NullInjector } from "./injector";
+import { ClassDependencyContainer, DependencyContainer, NullDependencyContainerHost, ProviderDependencyContainer } from "./instance-wrapper";
+import { Injectable } from "./metadata";
 import { Module } from "./module";
 
 type ClassNodeType = "injectable" | "pipe" | "action" | "task";
@@ -11,9 +13,16 @@ interface ClassNode {
   type: ClassNodeType;
 }
 
-export class PrxContainer {
+export class PrxContainer extends DependencyContainer {
   readonly modules: Map<InjectionToken, Module> = new Map();
-  readonly nodes: Map<InjectionToken, DependencyContainer> = new Map();
+  //readonly nodes: Map<InjectionToken, DependencyContainer> = new Map();
+  readonly globalModules: Map<InjectionToken, Module> = new Map();
+  readonly globalInjectables: Map<InjectionToken, ClassDependencyContainer<Injectable>> = new Map();
+  readonly internalProviders: Map<InjectionToken, ProviderDependencyContainer> = new Map();
+
+  constructor() {
+    super(NullDependencyContainerHost);
+  }
 
   getRootModule(): Module {
     return this.modules.values().next().value;
@@ -27,18 +36,21 @@ export class PrxContainer {
     if (this.modules.has(metaData.ctr)) {
       return { module: this.modules.get(metaData.ctr)!!, inserted: false };
     } else {
-      const module = new Module(metaData);
+      const module = new Module(metaData, this);
       module.token = metaData.ctr;
       this.modules.set(metaData.ctr, module);
       return { module: module, inserted: true };
     }
   }
 
-  addModuleWithProviders(metaData: ModuleMetaData, providers: Array<Provider>): { module: Module; inserted: boolean } {
-    const module: Module = new Module(metaData);
+  addModuleWithProviders(metaData: ModuleMetaData, providers: Array<Provider>, global?: boolean): { module: Module; inserted: boolean } {
+    const module: Module = new Module(metaData, this);
     module.token = metaData.ctr.name + ":" + uid();
     providers?.forEach((p) => module.addProvider(p));
-    this.modules.set(module.token, module);
+    if (global) {
+      if (!this.globalModules.has(metaData.ctr)) this.globalModules.set(module.token, module);
+      else throw new Error(`The module '${metaData.ctr.name}' is already global  `);
+    } else this.modules.set(module.token, module);
     return { module: module, inserted: !this.modules.has(metaData.ctr) };
   }
 
@@ -50,6 +62,22 @@ export class PrxContainer {
 
   async initializeModules() {
     return Promise.all(Array.from(this.modules.values(), (m) => m.initialize));
+  }
+
+  get injector(): Injector<DependencyContainer<any>> {
+    return new NullInjector(this.dependency);
+  }
+
+  get(token: InjectionToken): DependencyContainer | undefined {
+    if (this.internalProviders.has(token)) return this.internalProviders.get(token);
+    else if (this.globalInjectables.has(token)) return this.globalInjectables.get(token);
+    else {
+      for (let module of this.globalModules.values()) {
+        const container = module.get(token);
+        if (container != undefined) return container;
+      }
+    }
+    return undefined;
   }
 
   /*
@@ -118,5 +146,4 @@ export class PrxContainer {
     return node;
   }
 */
-  addModuleToModule(modue: Module, token: InjectionToken) {}
 }

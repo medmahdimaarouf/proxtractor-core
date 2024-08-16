@@ -58,7 +58,7 @@ export class DependenciesScanner {
     }
 
     if (this.isModuleWithProviders(moduleDef)) {
-      return this.container.addModuleWithProviders(this.metaDataScanner.scanModuleMetaData(moduleDef.module), moduleDef.providers || []);
+      return this.container.addModuleWithProviders(this.metaDataScanner.scanModuleMetaData(moduleDef.module), moduleDef.providers || [], moduleDef.global);
     } else return this.container.insertModule(this.metaDataScanner.scanModuleMetaData(this.isForwardReference(moduleDef) ? moduleDef.forwardRef() : moduleDef));
   }
   public async scanDependencies(modules?: Array<Module>) {
