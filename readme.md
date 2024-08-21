@@ -165,17 +165,17 @@ export class MyModule {
 ```
 # Features 
 to be listed
-
+ok - Modules initialization .
+ok - Data store
+ok - Confgiuration service.
 # Missing features from 06/08/2024
 
 - Task Option Multi-selection value options ( example : button type in click puppeteer action .)
 - Task Option Multi-selection value options ( example : button type in click puppeteer action ).
-- Modules initialization .
 - Pre- Parsing & building tasks.
-- Data store / file store services.
+- file store services.
 - Data accumlations in data pipes engine task worker.
 - Routing and server.
-- Confgiuration service.
 - Cli create , build run and manage projects .
 - Tasks , modules and actions lifecycles
 
