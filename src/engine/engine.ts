@@ -1,4 +1,4 @@
-import { Scope, TaskMetaData, Type } from "@proxtractor/common";
+import { DataSetAdapter, Scope, TaskMetaData, Type } from "@proxtractor/common";
 import { TaskBuilder } from "../builder";
 import { ClassDependencyContainer } from "../injector/instance-wrapper";
 import { Module } from "../injector/module";
@@ -8,20 +8,20 @@ import { ConsoleLogger } from "../services";
 
 export class Engine {
   builder: TaskBuilder;
-  logger:ConsoleLogger = new ConsoleLogger();
+  logger: ConsoleLogger = new ConsoleLogger();
   static workers: Set<TaskWorker> = new Set();
 
   constructor(private module: Module) {
     this.builder = new TaskBuilder(module);
   }
 
-  makeTakWorker(metatype: Type<any>,): TaskWorker {
+  makeTakWorker(metatype: Type<any>): TaskWorker {
     const { instance: taskInstance, metadata: metadata } = this.initializeTask(metatype);
-    this.logger.log(`Building task ${metatype.name} ...`)
+    this.logger.log(`Building task ${metatype.name} ...`);
     const worker: TaskWorker | undefined = this.builder.build(
       metadata,
       (template) => {
-        this.logger.log(`Task ${metatype.name} build succeed`)
+        this.logger.log(`Task ${metatype.name} build succeed`);
         const worker: TaskWorker = new TaskWorker(template);
         return worker;
       },
@@ -40,7 +40,7 @@ export class Engine {
     else {
       const instance = taskContainer.injector.resolve({ scope: Scope.REQUEST });
       // impelment task lifecyles
-      return { metadata: taskContainer.metadata as TaskMetaData, instance: instance };
+      return { metadata: taskContainer.metadata as TaskMetaData, instance: instance, dataset: metatype.name.toLocaleLowerCase() };
     }
   }
 }

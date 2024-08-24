@@ -1,4 +1,4 @@
-import { Action, ActionMetaData, ActionObservable, BaseDataPipe, DataPipeMetaData, IDataSchemaNode, Scope, TaskContext } from "@proxtractor/common";
+import { Action, ActionMetaData, ActionObservable, BaseDataPipe, IDataModel, Scope, TaskContext } from "@proxtractor/common";
 import { uid } from "uid";
 import { TaskPlaybook, TaskPlaybookNode, TaskTemplate } from "../builder";
 import { TaskContextFactory } from "./task-context-factory";
@@ -33,13 +33,17 @@ export class TaskWorker {
         return resolve(context);
       }
       for await (let node of scope) {
-        let next: Promise<TaskContext> = node.type === "action" ? this.runActionNode(node, context) : this.runDataPipeNode(node, context);
-        await next
-          .then((newContext) => (context = newContext))
-          .catch((error) => {
+        let next: Promise<TaskContext>;
+        if (node.type === "action") {
+          next = this.runActionNode(node, context);
+          await next.catch((error) => {
             // default required action execution node scope
             reject(error);
           });
+        } else {
+          const datapipe: BaseDataPipe<IDataModel> = this.getNodeInstance(node);
+          context.pipe = datapipe;
+        }
       }
       resolve(context);
     });
@@ -52,17 +56,14 @@ export class TaskWorker {
 
       await observable.subscribe(
         async (context) => {
-          if (node.children.size)
-            await this.runScope(node.children, context)
-              .then((newContext) => (context = newContext))
-              .catch((error) => reject(error));
+          if (node.children.size) await this.runScope(node.children, context).catch((error) => reject(error));
         },
         async (error) => {
           this.logger.error(`Action '${node.bindings.get("label")?.value || node.metadata.ctr.name}' error `, error);
           // default required action execution node
           if (true) reject(error);
         },
-         (complete) => {
+        (complete) => {
           this.logger.log(`Action '${node.bindings.get("label")?.value || node.metadata.ctr.name}' has been completed`);
           resolve(complete);
         }
@@ -73,15 +74,14 @@ export class TaskWorker {
 
   private async runDataPipeNode(node: TaskPlaybookNode, context: TaskContext): Promise<TaskContext> {
     return new Promise(async (resolve, reject) => {
-      const instance = this.getNodeInstance<BaseDataPipe<IDataSchemaNode>>(node);
+      const instance = this.getNodeInstance<BaseDataPipe<IDataModel>>(node);
       this.logger.log(`Running DataPipe '${node.bindings.get("label")?.value || node.metadata.ctr.name}' ...`);
       try {
-        await instance.accumulate({ value: new Array() });
         this.logger.log(`DataPipe '${node.bindings.get("label")?.value || node.metadata.ctr.name}' has been completed`);
-        if (node.children.size)
-          await this.runScope(node.children, context)
-            .then((context) => resolve(context))
-            .catch((error) => reject(error));
+        if (node.children.size) {
+          await this.runScope(node.children, context).catch((error) => reject(error));
+          //await instance.accumulate(context.data);
+        }
         resolve(context);
       } catch (error) {
         this.logger.error(`DataPipe '${node.bindings.get("label")?.value || node.metadata.ctr.name}' error `, error);
@@ -91,7 +91,7 @@ export class TaskWorker {
     });
   }
 
-  private getNodeInstance<T extends Action | BaseDataPipe<IDataSchemaNode>>(playbookNode: TaskPlaybookNode): T {
+  private getNodeInstance<T extends Action | BaseDataPipe<IDataModel>>(playbookNode: TaskPlaybookNode): T {
     if (playbookNode.type == "action") {
       const instance: Action = playbookNode.injector.resolve({ scope: Scope.REQUEST });
       for (const [name, bind] of playbookNode.bindings) {
@@ -99,7 +99,7 @@ export class TaskWorker {
       }
       return instance as T;
     }
-    return playbookNode.injector.resolve<BaseDataPipe<IDataSchemaNode>>({ scope: Scope.REQUEST }) as T;
+    return playbookNode.injector.resolve<BaseDataPipe<IDataModel>>({ scope: Scope.REQUEST }) as T;
   }
 }
 /*
