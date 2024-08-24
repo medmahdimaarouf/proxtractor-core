@@ -1,5 +1,5 @@
 import { Engine } from "./../engine/engine";
-import { Action, ActionMetaData, BaseDataPipe, DataPipeMetaData, FactoryProvider, IDataModel, InitializableModule, INJECT_METHOD_DEPENDENCY_KEY, InjectableMetaData, ModuleMetaData, Provider, Scope, TaskMetaData, Type, ValueProvider } from "@proxtractor/common";
+import { Action, ActionMetaData, DataPipe, DataPipeMetaData, FactoryProvider, IDataModel, InitializableModule, INJECT_METHOD_DEPENDENCY_KEY, InjectableMetaData, ModuleMetaData, Provider, Scope, TaskMetaData, Type, ValueProvider } from "@proxtractor/common";
 import { UuidFactory } from "../inspector/uuid-factory";
 import { randomStringGenerator } from "../utils/random-string-generator.util";
 import { InjectionToken } from "./injection_token";
@@ -16,7 +16,7 @@ export class Module extends ClassDependencyContainer<any> {
   private readonly _injectables = new Map<InjectionToken, ClassDependencyContainer<Injectable>>();
   private readonly _actions = new Map<InjectionToken, ClassDependencyContainer<Action>>();
   private readonly _tasks = new Map<InjectionToken, ClassDependencyContainer<Type<any>>>();
-  private readonly _pipes = new Map<InjectionToken, ClassDependencyContainer<BaseDataPipe<IDataModel>>>();
+  private readonly _pipes = new Map<InjectionToken, ClassDependencyContainer<DataPipe<IDataModel>>>();
 
   private readonly _imports = new Map<InjectionToken, Module>();
   private readonly _exports = new Set<InjectionToken>();
@@ -96,7 +96,7 @@ export class Module extends ClassDependencyContainer<any> {
     return this.actions.get(token);
   }
 
-  public getDataPipe(token: InjectionToken): ClassDependencyContainer<BaseDataPipe<IDataModel>> | undefined {
+  public getDataPipe(token: InjectionToken): ClassDependencyContainer<DataPipe<IDataModel>> | undefined {
     return this.dataPipes.get(token);
   }
 
@@ -124,7 +124,7 @@ export class Module extends ClassDependencyContainer<any> {
     return this._actions;
   }
 
-  get dataPipes(): Map<InjectionToken, ClassDependencyContainer<BaseDataPipe<IDataModel>>> {
+  get dataPipes(): Map<InjectionToken, ClassDependencyContainer<DataPipe<IDataModel>>> {
     return this._pipes;
   }
 
