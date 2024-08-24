@@ -1,4 +1,4 @@
-import { ClassProvider, ExistingProvider, FactoryProvider, INJECT_CONSTRCUTOR_DEPENDENCY_KEY, INJECT_FACTORY_DEPENDENCY_KEY, INJECT_PROPERTY_DEPENDENCY_KEY, InjectionScope, InjectMetaData, Provider, Scope, ValueProvider } from "@proxtractor/common";
+import { ClassProvider, ExistingProvider, FactoryProvider, INJECT_CONSTRCUTOR_DEPENDENCY_KEY, INJECT_METHOD_DEPENDENCY_KEY, INJECT_PROPERTY_DEPENDENCY_KEY, InjectionScope, InjectMetaData, Provider, Scope, ValueProvider } from "@proxtractor/common";
 import { Type } from "./facade/type";
 import { InjectionToken } from "./injection_token";
 import { ClassDependencyContainer, DependencyContainer, NULL_DEPENDENCY_CONTAINER, ProviderDependencyContainer } from "./instance-wrapper";
@@ -7,15 +7,15 @@ import { Module } from "./module";
 export abstract class Injector<C extends DependencyContainer> {
   value: any;
   constructor(protected readonly container: C) {}
-  resolveAll<T = any>(dependencies: Array<{ token?: InjectionToken<T>; scope?: Scope }>): Array<T> {
-    return dependencies?.map((d) => this.resolve(d));
+  resolveAll<T = any>(dependencies: Array<{ token?: InjectionToken<T>; scope?: Scope; optional?: boolean }>): Array<T> {
+    return dependencies?.map((options) => this.resolve(options));
   }
-  abstract resolve<T>(params?: { token?: InjectionToken<T>; scope?: Scope }): T;
+  abstract resolve<T>(options?: { token?: InjectionToken<T>; scope?: Scope; optional?: boolean }): T;
 }
 
 export class NullInjector extends Injector<any> {
-  resolve<T>(params?: { token?: InjectionToken<T>; scope?: Scope }): T {
-    throw new Error(`No provider found for ${String(params?.token)}`);
+  resolve<T>(params?: { token?: InjectionToken<T>; scope?: Scope; optional?: boolean }): T {
+    return null as any;
   }
 }
 
@@ -24,17 +24,17 @@ export class ReflectiveInjector extends Injector<ClassDependencyContainer<any>> 
     super(container);
   }
 
-  public resolve<T>(params?: { token?: InjectionToken; scope?: Scope }): T {
-    if (!params?.token) {
-      if (params?.scope == Scope.REQUEST) return this.createInstance();
+  resolve<T>(options?: { token?: InjectionToken<T>; scope?: Scope; optional?: boolean }): T {
+    if (!options?.token) {
+      if (options?.scope == Scope.REQUEST) return this.createInstance();
       else {
         if (!this.value) this.value = this.createInstance();
         return this.value;
       }
     }
-    const container: DependencyContainer | undefined = this.container.get(params.token);
-    if (container) return container.injector.resolve({ scope: params.scope });
-    else throw new Error(`Unsupported provider type for ${String(params.token)}`);
+    const injector: Injector<DependencyContainer> = this.container.getInjector(options.token);
+    if (injector === NULL_INJECTOR && !options.optional) throw new Error(`Null injector found for ${(options.token as Type<any>).name || options.token.toString()} in ${(this.container.host as Module).name}`);
+    else return injector.resolve({ scope: options.scope, optional: options.optional });
   }
 
   private createInstance<T>(): T {
@@ -44,7 +44,13 @@ export class ReflectiveInjector extends Injector<ClassDependencyContainer<any>> 
 
     const injections = constructorDependencies.map((paramType, index: number) => {
       const injectParam: InjectMetaData | undefined = injectedParams.get(index);
-      return !!injectParam ? this.resolve({ token: injectParam.token, scope: injectParam.scope?.scope }) : this.resolve({ token: paramType });
+      return !!injectParam
+        ? this.resolve({
+            token: injectParam.token,
+            scope: injectParam.scope?.scope,
+            optional: injectParam.scope?.optional || (injectParam.scope?.skipSelf && paramType === _class),
+          })
+        : this.resolve({ token: paramType });
     });
 
     const instance = new _class(...injections);
@@ -58,36 +64,41 @@ export class ReflectiveInjector extends Injector<ClassDependencyContainer<any>> 
     return instance;
   }
 
-  resolveMethodArgs(fn: Function): Array<any> {
-    const injectedParams: Map<number, InjectMetaData> = Reflect.getMetadata(INJECT_FACTORY_DEPENDENCY_KEY, fn) || new Map();
-    let constructorDependencies: Array<Type<any>> = Reflect.getMetadata("design:paramtypes", fn) || [];
-
-    return constructorDependencies.map((paramType, index: number) => {
+  resolveMethodArgs(key: string): Array<any> {
+    const injectedParams: Map<number, InjectMetaData> = Reflect.getMetadata(INJECT_METHOD_DEPENDENCY_KEY, this.container.dependency.prototype, key) || new Map();
+    let fnDependencies: Array<Type<any>> = Reflect.getMetadata("design:paramtypes", this.container.dependency.prototype, key) || [];
+    return fnDependencies.map((paramType, index: number) => {
       const injectParam: InjectMetaData | undefined = injectedParams.get(index);
-      return !!injectParam ? this.resolve({ token: injectParam.token, scope: injectParam.scope?.scope }) : this.resolve({ token: paramType });
+      return !!injectParam
+        ? this.resolve({
+            token: injectParam.token,
+            scope: injectParam.scope?.scope,
+            optional: injectParam.scope?.optional,
+          })
+        : this.resolve({ token: paramType });
     });
   }
 }
 
 export class ProviderInjector extends Injector<ProviderDependencyContainer> {
-  resolve<T>(params?: { token?: InjectionToken<T>; scope?: Scope }): T {
-    if (!params?.token) {
-      if (params?.scope == Scope.REQUEST) return this.createInstance();
+  resolve<T>(options?: { token?: InjectionToken<T>; scope?: Scope; optional?: boolean }): T {
+    if (!options?.token) {
+      if (options?.scope == Scope.REQUEST) return this.createInstance();
       else {
         if (!this.value) this.value = this.createInstance();
         return this.value;
       }
     }
-    const container: DependencyContainer | undefined = this.container.get(params.token);
-    if (container) return container.injector.resolve({ scope: params.scope });
-    else throw new Error(`Unsupported provider type for ${String(params.token)}`);
+    const injector: Injector<DependencyContainer> = this.container.getInjector(options.token);
+    if (injector === NULL_INJECTOR && !options.optional) throw new Error(`Null injector found for ${(options.token as Type<any>).name || options.token.toString()} in ${(this.container.host as Module).name}`);
+    else return injector.resolve({ scope: options.scope, optional: options.optional });
   }
 
   private createInstance<T>(): T {
     if (this.isValueProvider(this.container.dependency)) return this.resolveValueProvider(this.container.dependency);
     else if (this.isClassProvider(this.container.dependency)) return this.resolveClassProvider(this.container.dependency);
     else if (this.isFactoryProvider(this.container.dependency)) return this.resolveFactoryProvider(this.container.dependency);
-    else if (this.isExistProvider(this.container.dependency)) return this.container.get(this.container.dependency.useExisting)?.injector.resolve()!;
+    else if (this.isExistProvider(this.container.dependency)) return this.resolveExisingProvider(this.container.dependency);
     else return this.resolveInjectableProvider(this.container.dependency);
   }
 
@@ -98,7 +109,13 @@ export class ProviderInjector extends Injector<ProviderDependencyContainer> {
 
     const injections = constructorDependencies.map((paramType, index: number) => {
       const injectParam: InjectMetaData | undefined = injectedParams.get(index);
-      return !!injectParam ? this.resolve({ token: injectParam.token, scope: injectParam.scope?.scope }) : this.resolve({ token: paramType });
+      return !!injectParam
+        ? this.resolve({
+            token: injectParam.token,
+            scope: injectParam.scope?.scope,
+            optional: injectParam.scope?.optional || (injectParam.scope?.skipSelf && paramType === _class),
+          })
+        : this.resolve({ token: paramType });
     });
 
     const instance = new _class(...injections);
@@ -122,7 +139,13 @@ export class ProviderInjector extends Injector<ProviderDependencyContainer> {
 
     const injections = constructorDependencies.map((paramType, index: number) => {
       const injectParam: InjectMetaData | undefined = injectedParams.get(index);
-      return !!injectParam ? this.resolve({ token: injectParam.token, scope: injectParam.scope?.scope }) : this.resolve({ token: paramType });
+      return !!injectParam
+        ? this.resolve({
+            token: injectParam.token,
+            scope: injectParam.scope?.scope,
+            optional: injectParam.scope?.optional || (injectParam.scope?.skipSelf && paramType === _class),
+          })
+        : this.resolve({ token: paramType });
     });
 
     const instance = new _class(...injections);
@@ -142,10 +165,20 @@ export class ProviderInjector extends Injector<ProviderDependencyContainer> {
 
     const injections = constructorDependencies.map((paramType, index: number) => {
       const injectParam: InjectMetaData | undefined = injectedParams.get(index);
-      return !!injectParam ? this.resolve({ token: injectParam.token, scope: injectParam.scope?.scope }) : this.resolve({ token: paramType });
+      return !!injectParam
+        ? this.resolve({
+            token: injectParam.token,
+            scope: injectParam.scope?.scope,
+            optional: injectParam.scope?.optional,
+          })
+        : this.resolve({ token: paramType });
     });
 
     return provider.useFactory(injections);
+  }
+
+  private resolveExisingProvider<T>(provider: ExistingProvider): T {
+    return this.container.getInjector(provider.useExisting).resolve()!;
   }
 
   private isValueProvider(provider: Provider): provider is ValueProvider {

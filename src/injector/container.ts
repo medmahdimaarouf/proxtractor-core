@@ -46,6 +46,7 @@ export class PrxContainer extends DependencyContainer {
   addModuleWithProviders(metaData: ModuleMetaData, providers: Array<Provider>, global?: boolean): { module: Module; inserted: boolean } {
     const module: Module = new Module(metaData, this);
     module.token = metaData.ctr.name + ":" + uid();
+    module.isGlobal = !!global;
     providers?.forEach((p) => module.addProvider(p));
     if (global) {
       if (!this.globalModules.has(metaData.ctr)) this.globalModules.set(module.token, module);
@@ -61,7 +62,8 @@ export class PrxContainer extends DependencyContainer {
   }
 
   async initializeModules() {
-    return Promise.all(Array.from(this.modules.values(), (m) => m.initialize));
+    await Promise.all(Array.from(this.globalModules.values(), (m) => m.initialize()));
+    await Promise.all(Array.from(this.modules.values(), (m) => m.initialize()));
   }
 
   get injector(): Injector<DependencyContainer<any>> {
@@ -79,7 +81,6 @@ export class PrxContainer extends DependencyContainer {
     }
     return undefined;
   }
-
   /*
   insertInjectableToModule(metaType: Type<any>, module: InjectionToken): ClassNode {
     const moduleRef = this.modules.get(module)!;

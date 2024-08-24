@@ -1,6 +1,6 @@
 import { InjectionToken, Provider, ReflectiveMetaData, Type } from "@proxtractor/common";
 import { Module } from "./module";
-import { Injector, ProviderInjector, ReflectiveInjector } from "./injector";
+import { Injector, NullInjector, ProviderInjector, ReflectiveInjector } from "./injector";
 
 export type DependencyType = "provider" | "injectable" | "action" | "datapipe" | "task";
 
@@ -14,6 +14,10 @@ export abstract class DependencyContainer<T = any> {
   }
   abstract get injector(): Injector<DependencyContainer>;
   abstract get(token: InjectionToken): DependencyContainer | undefined;
+  getInjector(token: InjectionToken): Injector<DependencyContainer> {
+    let container: DependencyContainer | undefined = this.get(token);
+    return container ? container.injector : new NullInjector(token);
+  }
 }
 
 export class ClassDependencyContainer<T = any> extends DependencyContainer<Type<T>> {
@@ -49,7 +53,7 @@ export class ProviderDependencyContainer extends DependencyContainer<Provider> {
   }
 
   get(token: InjectionToken): DependencyContainer | undefined {
-    throw new Error("Method not implemented.");
+    return this.dependencies.get(token) || this.host.get(token);
   }
 }
 

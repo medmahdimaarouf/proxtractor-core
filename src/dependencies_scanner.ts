@@ -62,7 +62,7 @@ export class DependenciesScanner {
     } else return this.container.insertModule(this.metaDataScanner.scanModuleMetaData(this.isForwardReference(moduleDef) ? moduleDef.forwardRef() : moduleDef));
   }
   public async scanDependencies(modules?: Array<Module>) {
-    if (!modules) modules = Array.from(this.container.modules.values());
+    if (!modules) modules = Array.from(this.container.modules.values()).concat(Array.from(this.container.globalModules.values()));
     for await (let module of modules) {
       await this.scanModuleProviders(module);
       await this.scanModuleComponents(module);
@@ -141,7 +141,7 @@ export class DependenciesScanner {
         this.exposeDependenciesExports(_import, "local");
         this.exposeModuleExports(_import);
       }
-      this.applyModuleExports(module, _import);
+      if (!_import.isGlobal) this.applyModuleExports(module, _import);
     }
     this.exposeDependenciesExports(module, "public");
     module.exposeStatus = "completed";
@@ -164,8 +164,8 @@ export class DependenciesScanner {
     source.exports.forEach((token) => {
       const dependencyContainer: DependencyContainer | undefined = source.get(token);
 
-      if (!dependencyContainer) throw new Error("Not exist depedency for export");
-      if (target.get(token)) throw new Error("Export already exists");
+      if (!dependencyContainer) throw new Error(`Exported member "${(token as Type<any>).name || token.toString()} is not exists in module "${target.name}`);
+      if (target.get(token)) throw new Error(`Duplicated exported member '${(token as Type<any>).name || token.toString()} to module ${target.name}'`);
 
       if (this.isAction(dependencyContainer.dependency)) target.actions.set(token, dependencyContainer as ClassDependencyContainer);
       else if (this.isDataPipe(dependencyContainer.dependency)) target.dataPipes.set(token, dependencyContainer as ClassDependencyContainer);
@@ -174,8 +174,6 @@ export class DependenciesScanner {
       else target.providers.set(token, dependencyContainer as ProviderDependencyContainer);
     });
   }
-
-  addExportToModule(_export: DependencyContainer, module: Module) {}
 
   private scanModuleComponents(moduleRef: Module) {
     const declarations: Array<Type<any>> = Reflect.getMetadata(MODULE_REFLECTION_DECLARATIONS_KEY, moduleRef.metatype) || [];
@@ -204,10 +202,10 @@ export class DependenciesScanner {
 
   private getExportToken(_export: Type<any> | string | symbol): InjectionToken | undefined {
     if (isSymbol(_export) || isString(_export)) return _export;
-    else if (this.isAction(_export)) return Reflect.getMetadata(ACTION_REFLECTOR_SELECTOR_KEY, _export);
-    else if (this.isDataPipe(_export)) return Reflect.getMetadata(DATAPIPE_REFLECTOR_SELECTOR_KEY, _export);
+    else if (this.isAction(_export)) return this.metaDataScanner.scanActionMetaData(_export).selector;
+    else if (this.isDataPipe(_export)) return this.metaDataScanner.scanDataPipeMetaData(_export).selector;
     else if (this.isModule(_export) || this.isInjectable(_export) || this.isTask(_export)) return _export;
-    else return undefined;
+    else return _export;
   }
 
   private isProvider(provider: Object): provider is Provider {
