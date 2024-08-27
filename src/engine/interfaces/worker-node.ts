@@ -1,68 +1,117 @@
-import { Action, DataPipe, IDataModel, Scope, TaskContext } from "@proxtractor/common";
-import { WorkerNodeStatus } from "./worker-status.interface";
-import { TaskPlaybookNode } from "../../builder/interfaces";
-export interface IWorkerNode {
-  id: string;
-  status: WorkerNodeStatus;
-}
-export abstract class WorkerNode<T extends DataPipe<IDataModel> | Action> {
-  id: string;
-  status: WorkerNodeStatus = WorkerNodeStatus.READY;
-  constructor(protected playbookNode: TaskPlaybookNode, public parent?: WorkerNode<any>) {}
+import { Action, ActionObservable, DataPipe, DataPipeAction, IDataModel, Scope, TaskContext } from "@proxtractor/common";
+import { TaskPlaybookNode } from "../../builder";
+import { ConsoleLogger } from "../../services";
 
-  get isRoot(): boolean {
-    return !this.parent;
+export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
+  logger: ConsoleLogger = new ConsoleLogger();
+  instance: T;
+  workingIndex: number = 0;
+
+  get label(): string {
+    return new String(this.playbookNode.bindings.get("label") || this.playbookNode.dependency.metadata.ctr.name).toString();
+  }
+  get playbookNodeId(): string {
+    return this.playbookNode.id;
   }
 
-  get root(): WorkerNode<any> {
-    let root: WorkerNode<any> = this.parent || this;
-    while (root.parent != undefined) root = root.parent;
-    return root;
+  constructor(protected playbookNode: TaskPlaybookNode, protected parent?: WorkerNode) {
+    super();
+    playbookNode.children.forEach((child) => this.add(child));
   }
+  abstract run(context: TaskContext): Promise<TaskContext>;
 
-  protected getNodeInstance<T extends Action | DataPipe<IDataModel>>(): T {
-    if (this.playbookNode.type == "action") {
-      const instance: Action = this.playbookNode.injector.resolve({ scope: Scope.REQUEST });
-      for (const [property, bind] of this.playbookNode.bindings) {
-        instance[property] = bind.value;
-      }
-      return instance as T;
-    }
-    return this.playbookNode.injector.resolve<DataPipe<IDataModel>>({ scope: Scope.REQUEST }) as T;
-  }
-
-  abstract start(context: TaskContext): Promise<TaskContext>;
-}
-
-export class ActionWorkerNode extends WorkerNode<Action> {
-  async start(context: TaskContext): Promise<TaskContext> {
+  async runScope(context: TaskContext): Promise<TaskContext> {
     return new Promise(async (resolve, reject) => {
-      await this.getNodeInstance<Action>()
-        .start(context)
-        .subscribe(
-          async (context) => {
-            await this.onNext(context);
-          },
-          async (error) => {
-            this.onError(error);
-          },
-          async (complete) => {
-            context = complete;
-            resolve(context);
-          }
-        );
+      for await (let playBookNode of this) {
+        let workerNode: WorkerNode;
+        switch (playBookNode.type) {
+          case "action":
+            workerNode = new WorkerActionNode(playBookNode, this);
+            break;
+          case "datapipe":
+            workerNode = new WorkerDataPipeNode(playBookNode, this);
+            break;
+        }
+        await workerNode.run(context).catch(reject);
+      }
       resolve(context);
     });
   }
 
-  onNext(context: TaskContext) {}
+  createInstance(): void {
+    this.instance = this.playbookNode.dependency.injector.resolve({ scope: Scope.REQUEST });
+    for (const [property, value] of this.playbookNode.bindings) {
+      this.instance[property] = value;
+    }
+  }
 
-  onError(error: Error) {}
+  init() {
+    if (!this.instance) this.createInstance();
+    if ("onInit" in (this.instance as any) && typeof this.instance["onInit"] === "function") (this.instance as any).onInit();
+  }
+
+  destroy() {
+    if ("onDestroy" in (this.instance as any) && typeof this.instance["onDestroy"] === "function") (this.instance as any).onDestroy();
+  }
+
+  public firstParentDataPipe(playbookId?: string): WorkerDataPipeNode | undefined {
+    let parent: WorkerNode | undefined = this.parent;
+    while (parent) {
+      if (parent instanceof WorkerDataPipeNode) {
+        if (playbookId && parent.playbookNodeId === playbookId) return parent;
+        if (!playbookId) return parent;
+      }
+      parent = parent.parent;
+    }
+    return undefined;
+  }
 }
 
-export class DataPipeWorkerNode extends WorkerNode<DataPipe<IDataModel>> {
-  async start(context: TaskContext): Promise<TaskContext> {
-    const instance = this.getNodeInstance<DataPipe<IDataModel>>();
+export class WorkerActionNode extends WorkerNode<Action | DataPipeAction<IDataModel>> {
+  run(context: TaskContext): Promise<TaskContext> {
+    return new Promise(async (resolve, reject) => {
+      this.logger.log(`Running action '${this.label}' ...`);
+      this.init();
+      const observable: ActionObservable<TaskContext> = this.instance.start(context);
+
+      await observable.subscribe(
+        async (context) => {
+          await this.runScope(context).catch((error) => reject(error));
+        },
+        async (error) => {
+          this.logger.error(`X Action '${this.label}' error `, error);
+          // default required action execution node
+          if (true) reject(error);
+        },
+        () => {
+          this.logger.log(`✔ Action '${this.label}' has been completed`);
+        }
+      );
+      if (this.instance instanceof DataPipeAction && this.playbookNode.pipe) {
+        this.instance.getData();
+        const dataPipeWorkerNode: WorkerDataPipeNode | undefined = this.firstParentDataPipe(this.playbookNode.pipe.id);
+        if (dataPipeWorkerNode) dataPipeWorkerNode.instance.accumulate(this.instance.getData(), this.playbookNode.pipe.accessor);
+      }
+      this.destroy();
+      resolve(context);
+    });
+  }
+}
+
+export class WorkerDataPipeNode extends WorkerNode<DataPipe<IDataModel>> {
+  async run(context: TaskContext): Promise<TaskContext> {
+    this.logger.log(`Running datapipe '${this.label}' ...`);
+    this.init();
+
+    /**@todo complete datapipe traitment here */
+    this.instance.getData();
+    const dataPipeWorkerNode: WorkerDataPipeNode | undefined = this.firstParentDataPipe(this.playbookNode.pipe?.id);
+    if (dataPipeWorkerNode) dataPipeWorkerNode.instance.accumulate(this.instance.data, this.playbookNode.pipe?.accessor);
+
+    await this.runScope(context).catch((error) => {
+      this.logger.error(`X Action '${this.label}' error `, error);
+    });
+    this.logger.log(`✔ DataPipe '${this.label}' has been completed`);
     return context;
   }
 }
