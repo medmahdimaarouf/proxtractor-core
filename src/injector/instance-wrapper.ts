@@ -14,9 +14,13 @@ export abstract class DependencyContainer<T = any> {
   }
   abstract get injector(): Injector<DependencyContainer>;
   abstract get(token: InjectionToken): DependencyContainer | undefined;
-  getInjector(token: InjectionToken): Injector<DependencyContainer> {
+  public getInjector(token: InjectionToken): Injector<DependencyContainer> {
     let container: DependencyContainer | undefined = this.get(token);
     return container ? container.injector : new NullInjector(token);
+  }
+
+  public isHostedBy(container: DependencyContainer): boolean {
+    return this.host === container;
   }
 }
 

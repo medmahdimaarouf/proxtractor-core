@@ -1,10 +1,10 @@
-import { Engine } from "./../engine/engine";
-import { Action, ActionMetaData, DataPipe, DataPipeMetaData, FactoryProvider, IDataModel, InitializableModule, INJECT_METHOD_DEPENDENCY_KEY, InjectableMetaData, ModuleMetaData, Provider, Scope, TaskMetaData, Type, ValueProvider } from "@proxtractor/common";
+import { Action, ActionMetaData, DataPipe, DataPipeMetaData, FactoryProvider, IDataModel, InitializableModule, InjectableMetaData, ModuleMetaData, Provider, Scope, TaskMetaData, Type, ValueProvider } from "@proxtractor/common";
 import { UuidFactory } from "../inspector/uuid-factory";
 import { randomStringGenerator } from "../utils/random-string-generator.util";
+import { Engine } from "./../engine/engine";
 import { InjectionToken } from "./injection_token";
 import { Injector, NULL_INJECTOR, NullInjector } from "./injector";
-import { ClassDependencyContainer, DependencyContainer, ProviderDependencyContainer } from "./instance-wrapper";
+import { ClassDependencyContainer, DependencyContainer, NULL_DEPENDENCY_CONTAINER, ProviderDependencyContainer } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { ClassProvider, ExistingProvider } from "./provider";
 
@@ -22,7 +22,6 @@ export class Module extends ClassDependencyContainer<any> {
   private readonly _exports = new Set<InjectionToken>();
 
   private _distance = 0;
-  private _initOnPreview = false;
   private _isGlobal = false;
   private _token: InjectionToken;
   private _status: ModuleStatus;
@@ -30,15 +29,9 @@ export class Module extends ClassDependencyContainer<any> {
   private readonly internalProviders: Array<InjectionToken> = [Injector, Engine];
   constructor(metaData: ModuleMetaData, host?: DependencyContainer) {
     super(metaData, host);
-    //this.addCoreProviders();
     this._id = this.generateUuid();
     this.registerInternalProviders();
-    this._status = "partial";
-  }
-
-  private registerInternalProviders() {
-    this.providers.set(Injector, new ProviderDependencyContainer({ provide: Injector, useValue: this.injector }));
-    this.providers.set(Engine, new ProviderDependencyContainer({ provide: Engine, useValue: new Engine(this) }));
+    this.calculateDistance();
   }
 
   get id(): string {
@@ -68,20 +61,44 @@ export class Module extends ClassDependencyContainer<any> {
     return this._isGlobal;
   }
 
+  get injectables(): Map<InjectionToken, DependencyContainer<any>> {
+    return this._injectables;
+  }
+
+  get actions(): Map<InjectionToken, ClassDependencyContainer<Action>> {
+    return this._actions;
+  }
+
+  get dataPipes(): Map<InjectionToken, ClassDependencyContainer<DataPipe<IDataModel>>> {
+    return this._pipes;
+  }
+
+  get tasks(): Map<InjectionToken, ClassDependencyContainer<any>> {
+    return this._tasks;
+  }
+
+  get exports(): Set<InjectionToken> {
+    return this._exports;
+  }
+
+  get distance(): number {
+    return this._distance;
+  }
+
+  get isModuleWithProvider(): boolean {
+    return this.token === this.metatype;
+  }
+
   set isGlobal(global: boolean) {
     this._isGlobal = global;
   }
 
-  get initOnPreview() {
-    return this._initOnPreview;
-  }
-
-  set initOnPreview(initOnPreview: boolean) {
-    this._initOnPreview = initOnPreview;
-  }
-
   get providers(): Map<InjectionToken, ProviderDependencyContainer> {
     return this._providers;
+  }
+
+  get imports(): Map<InjectionToken, Module> {
+    return this._imports;
   }
 
   public getProvider(token: InjectionToken): ProviderDependencyContainer | undefined {
@@ -110,38 +127,6 @@ export class Module extends ClassDependencyContainer<any> {
 
   public getModuleImportByMetatype(metatype: Type<any>): Module | undefined {
     return Array.from(this.imports.values()).find((m) => m.metatype === metatype);
-  }
-
-  get imports(): Map<InjectionToken, Module> {
-    return this._imports;
-  }
-
-  get injectables(): Map<InjectionToken, DependencyContainer<any>> {
-    return this._injectables;
-  }
-
-  get actions(): Map<InjectionToken, ClassDependencyContainer<Action>> {
-    return this._actions;
-  }
-
-  get dataPipes(): Map<InjectionToken, ClassDependencyContainer<DataPipe<IDataModel>>> {
-    return this._pipes;
-  }
-
-  get tasks(): Map<InjectionToken, ClassDependencyContainer<any>> {
-    return this._tasks;
-  }
-
-  get exports(): Set<InjectionToken> {
-    return this._exports;
-  }
-
-  get distance(): number {
-    return this._distance;
-  }
-
-  set distance(value: number) {
-    this._distance = value;
   }
 
   public addInjectable(metaData: InjectableMetaData): InjectionToken {
@@ -181,7 +166,7 @@ export class Module extends ClassDependencyContainer<any> {
 
   public addDataPipe(metaData: DataPipeMetaData): InjectionToken {
     if (this.dataPipes.has(metaData.selector)) {
-      const actionWrapper = this.dataPipes.get(metaData.selector)!;
+      //const actionWrapper = this.dataPipes.get(metaData.selector)!;
       //if (actionWrapper.metaType == metatype) throw new Error(`${metatype.name} and ${actionWrapper.metaType.name} has the same selector value ${selector}`);
       return metaData.selector;
     } else {
@@ -208,11 +193,43 @@ export class Module extends ClassDependencyContainer<any> {
     return this.internalProviders.includes(token);
   }
 
-  hasModule(metatype: Type<any>) {
+  public isOwnDependecy(token: InjectionToken): boolean {
+    return this.get(token)?.host === this;
+  }
+
+  public getInjector(token: InjectionToken): Injector<DependencyContainer> | NullInjector {
+    if (this.providers.has(token)) return this.providers.get(token)!.injector;
+    else if (this.injectables.has(token)) {
+      return this.injectables.get(token)!.injector;
+    } else if (this.actions.has(token)) {
+      return this.actions.get(token)!.injector;
+    } else if (this.dataPipes.has(token)) {
+      return this.dataPipes.get(token)!.injector;
+    } else if (this.tasks.has(token)) {
+      return this.tasks.get(token)!.injector;
+    } else if (!this.isGlobal) return this.host.get(token)?.injector || NULL_INJECTOR;
+    else return NULL_INJECTOR;
+  }
+
+  public get(token: InjectionToken): DependencyContainer | undefined {
+    if (this.providers.has(token)) return this.providers.get(token)!;
+    else if (this.injectables.has(token)) {
+      return this.injectables.get(token)!;
+    } else if (this.actions.has(token)) {
+      return this.actions.get(token)!;
+    } else if (this.dataPipes.has(token)) {
+      return this.dataPipes.get(token)!;
+    } else if (this.tasks.has(token)) {
+      return this.tasks.get(token)!;
+    } else if (!this.isGlobal) return this.host.get(token);
+    else return undefined;
+  }
+
+  public hasModule(metatype: Type<any>) {
     return this.imports.has(metatype);
   }
 
-  createInstances() {
+  public createInstances() {
     for (const provider of this.providers.values()) {
       provider.injector.resolve({ scope: Scope.DEFAULT });
     }
@@ -222,11 +239,17 @@ export class Module extends ClassDependencyContainer<any> {
   }
 
   public addImport(module: Module) {
-    this.imports.set(module.token, module);
+    if (!this.getModuleImportByMetatype(module.metatype)) this.imports.set(module.token, module);
+    else throw new Error(`Duplicated module import ${module.name} in ${this.name} module`);
   }
 
   public addExport(module: Module) {
     this.exports.add(module.token);
+  }
+
+  private registerInternalProviders() {
+    this.providers.set(Injector, new ProviderDependencyContainer({ provide: Injector, useValue: this.injector }));
+    this.providers.set(Engine, new ProviderDependencyContainer({ provide: Engine, useValue: new Engine(this) }));
   }
 
   private isValueProvider(provider: Provider): provider is ValueProvider {
@@ -245,32 +268,19 @@ export class Module extends ClassDependencyContainer<any> {
     return !!(provider as ExistingProvider).useExisting;
   }
 
-  public getInjector(token: InjectionToken): Injector<DependencyContainer> | NullInjector {
-    if (this.providers.has(token)) return this.providers.get(token)!.injector;
-    else if (this.injectables.has(token)) {
-      return this.injectables.get(token)!.injector;
-    } else if (this.actions.has(token)) {
-      return this.actions.get(token)!.injector;
-    } else if (this.dataPipes.has(token)) {
-      return this.dataPipes.get(token)!.injector;
-    } else if (this.tasks.has(token)) {
-      return this.tasks.get(token)!.injector;
-    } else if (!this.isGlobal) return this.host.get(token)?.injector || NULL_INJECTOR;
-    else return NULL_INJECTOR;
+  private calculateDistance(): void {
+    this._distance = 0;
+    let host: DependencyContainer = this;
+    while (host && host != NULL_DEPENDENCY_CONTAINER) {
+      this._distance++;
+      host = host.host;
+    }
   }
 
-  get(token: InjectionToken): DependencyContainer | undefined {
-    if (this.providers.has(token)) return this.providers.get(token)!;
-    else if (this.injectables.has(token)) {
-      return this.injectables.get(token)!;
-    } else if (this.actions.has(token)) {
-      return this.actions.get(token)!;
-    } else if (this.dataPipes.has(token)) {
-      return this.dataPipes.get(token)!;
-    } else if (this.tasks.has(token)) {
-      return this.tasks.get(token)!;
-    } else if (!this.isGlobal) return this.host.get(token);
-    else return undefined;
+  private generateUuid(): string {
+    const prefix = "M_";
+    const key = this.name?.toString() ?? this.token?.toString();
+    return key ? UuidFactory.get(`${prefix}_${key}`) : randomStringGenerator();
   }
 
   /*
@@ -762,10 +772,4 @@ export class Module extends ClassDependencyContainer<any> {
         : false;
     }
     */
-
-  private generateUuid(): string {
-    const prefix = "M_";
-    const key = this.name?.toString() ?? this.token?.toString();
-    return key ? UuidFactory.get(`${prefix}_${key}`) : randomStringGenerator();
-  }
 }
