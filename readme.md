@@ -163,13 +163,24 @@ export class MyModule {
     
 }
 ```
-# Missing features from 06/08/2024
-1- Data accumlations in data pipes engine task worker.
-2- Tasks , modules and actions lifecycles
-3- Routing and server.
-4- file store services.
-5- Pre- Parsing & building tasks.
-6- Task Option Multi-selection value options ( example : button type in click puppeteer action .)
-7- Task Option Multi-selection value options ( example : button type in click puppeteer action ).
-8- Cli create , build run and manage projects .
+# Testing features from 27/08/2024
+
+- Data accumlations in data pipes engine task worker.
+- Pre- Parsing & building tasks.
+- Tasks and actions lifecycles
+
+# Missing features from 27/08/2024
+
+- Routing and server.
+- file store services.
+- Task Option Multi-selection value options .
+- Task Option Multi-selection value options .
+- clarify log and error messages.
+- testing tools.
+- @Proxtractor/cli 
+    - create project command.
+    - build & run project command.
+    - generate project components .
+    - add/install project dependencies.
+
 
