@@ -1,4 +1,5 @@
 import { ProxyRouterNode } from "./adapters/interfaces";
+import { TaskBuilder } from "./builder";
 import { DependenciesScanner } from "./dependencies_scanner";
 import { ExceptionsZone } from "./errors/exceptions-zone";
 import { PrxContainer } from "./injector/container";
@@ -25,7 +26,7 @@ export class PrxFactoryStatic {
           logger.log(`Modules initializing...`);
           await container.initializeModules();
           logger.log(`Building tasks ...`);
-          this.buildTasks(container);
+          await container.buildTasks();
           const app = PrxApplication.createInstance(container);
           const server: PrxServer = new PrxServer();
           logger.log(`Proxtractor server initializing ...`);
@@ -39,10 +40,6 @@ export class PrxFactoryStatic {
         true
       );
     });
-  }
-
-  buildTasks(container: PrxContainer): Promise<any> {
-    return new Promise((resolve, reject) => setTimeout(resolve, 3000));
   }
 
   async initialize(module: any, options?: PrxApplicationOptions): Promise<PrxContainer> {

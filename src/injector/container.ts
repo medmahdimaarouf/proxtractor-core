@@ -1,9 +1,11 @@
-import { InjectionToken, ModuleMetaData, Provider, Type } from "@proxtractor/common";
+import { InjectionToken, ModuleMetaData, Provider, TaskMetaData, Type } from "@proxtractor/common";
 import { uid } from "uid";
 import { Injector, NullInjector } from "./injector";
 import { ClassDependencyContainer, DependencyContainer, NullDependencyContainerHost, ProviderDependencyContainer } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { Module } from "./module";
+import { ConsoleLogger } from "../services";
+import { TaskBuilder, TaskTemplate } from "../builder";
 
 type ClassNodeType = "injectable" | "pipe" | "action" | "task";
 interface ClassNode {
@@ -62,12 +64,27 @@ export class PrxContainer extends DependencyContainer {
   }
 
   async initializeModules() {
-    await Promise.all(Array.from(this.globalModules.values(), (m) => m.initialize()));
-    await Promise.all(Array.from(this.modules.values(), (m) => m.initialize()));
+    await Promise.all(this.getModules({ global: true }).map((m) => m.initialize()));
   }
 
   get injector(): Injector<DependencyContainer<any>> {
     return new NullInjector(this.dependency);
+  }
+
+  getStaticModules(options?: { global?: boolean }): Module[] {
+    return Array.from(this.modules.values())
+      .concat(options?.global ? Array.from(this.globalModules.values()) : [])
+      .filter((m) => !m.isModuleWithProvider);
+  }
+
+  getModulesWithProviders(options?: { global?: boolean }): Module[] {
+    return Array.from(this.modules.values())
+      .concat(options?.global ? Array.from(this.globalModules.values()) : [])
+      .filter((m) => m.isModuleWithProvider);
+  }
+
+  getModules(options?: { global?: boolean }): Module[] {
+    return Array.from(this.modules.values()).concat(options?.global ? Array.from(this.globalModules.values()) : []);
   }
 
   get(token: InjectionToken): DependencyContainer | undefined {
@@ -81,6 +98,34 @@ export class PrxContainer extends DependencyContainer {
     }
     return undefined;
   }
+
+  async buildTasks(): Promise<Map<string, TaskTemplate>> {
+    let hasError: boolean = false;
+    const logger: ConsoleLogger = new ConsoleLogger();
+    const taskTemplates: Map<string, TaskTemplate> = new Map();
+    for await (let module of this.getModules({ global: false })) {
+      for await (const task of module.tasks.values()) {
+        const taskBuilder: TaskBuilder = new TaskBuilder(task.host as Module);
+        const templatePath: string = (task.metadata as TaskMetaData).template;
+        if (taskTemplates.has(templatePath)) continue;
+        await taskBuilder.build(
+          task.metadata as TaskMetaData,
+          (template) => {
+            taskTemplates.set(templatePath, template);
+          },
+          (error) => {
+            hasError = true;
+            logger.error(`${error.message}
+            Task ${templatePath}`);
+          }
+        );
+      }
+
+      if (hasError) throw new Error(`Failed to build tasks `);
+    }
+    return taskTemplates;
+  }
+
   /*
   insertInjectableToModule(metaType: Type<any>, module: InjectionToken): ClassNode {
     const moduleRef = this.modules.get(module)!;
