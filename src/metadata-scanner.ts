@@ -42,12 +42,11 @@ export class MetaDataScanner {
   }
 
   public scanActionMetaData(target: Type<any>): ActionMetaData {
-    const options: Map<any, any> = Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, target) || new Map();
     return {
       type: "action",
       ctr: target,
       selector: Reflect.getMetadata(ACTION_REFLECTOR_SELECTOR_KEY, target),
-      options: options,
+      options: Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, target) || new Map(),
       providers: Reflect.getMetadata(ACTION_REFLECTOR_PROVIDERS_KEY, target) || [],
     };
   }
@@ -56,6 +55,7 @@ export class MetaDataScanner {
     return {
       type: "datapipe",
       ctr: target,
+      options: Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, target) || new Map(),
       selector: Reflect.getMetadata(DATAPIPE_REFLECTOR_SELECTOR_KEY, target) || [],
       accumulators: Reflect.getMetadata(DATAPIPE_REFLECTOR_ACCUMULATORS_KEY, target) || new Map(),
     };
