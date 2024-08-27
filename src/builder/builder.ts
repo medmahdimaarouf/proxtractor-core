@@ -7,30 +7,24 @@ import { TaskMetaDataTypes, TaskPlaybook, TaskPlaybookNode, TaskPlaybookNodeArg,
 import { ObjectSerializer } from "./object-serializer";
 import { XMLDocument, XMLParser } from "./parser";
 import { XMLElement } from "./parser/xml-element";
+import { uid } from "uid";
+
+const PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY = "data-pipe";
+const PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY = "data-pipe-accessor";
+const PLAYBOOK_NODE_LOG_ON_ERROR_KEY = "log-on-error";
+const PLAYBOOK_NODE_LOG_ON_SUCCESS_KEY = "log-on-success";
+
+const PLAYBOOK_NODE_ID_KEY = "id";
+
+const INTERNAL_MAPPING_KEYS = [PLAYBOOK_NODE_ID_KEY, PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY, PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY, PLAYBOOK_NODE_LOG_ON_ERROR_KEY, PLAYBOOK_NODE_LOG_ON_SUCCESS_KEY];
+
+const IS_INTERNAL_MAPPING_KEY = (key: string) => INTERNAL_MAPPING_KEYS.includes(key.toLocaleLowerCase().trim());
+const IS_INTERNAL_MAPPING_KEYS = (keys: Array<string>) => keys.every(IS_INTERNAL_MAPPING_KEY);
+const HAS_INTERNAL_MAPPING_KEY = (keys: Array<string>) => keys.some(IS_INTERNAL_MAPPING_KEY);
 
 export class TaskBuilder {
-  constructor(private module: Module) {}
-
-  buildTasks<T>(complete: (template: Map<InjectionToken, TaskTemplate>) => T, errorHandler: (error: Error) => void): T {
-    const templates: Map<InjectionToken, TaskTemplate> = new Map();
-    for (const [token, taskContainer] of this.module.tasks) {
-      this.build(
-        taskContainer.metadata as TaskMetaData,
-        (template) => {
-          templates.set(token, template);
-        },
-        (error) => errorHandler(error)
-      );
-    }
-    return complete(templates);
-  }
-
+  constructor(private hostModule: Module) {}
   build<T>(metadata: TaskMetaData, success: (template: TaskTemplate) => T, errorHandler: (error: Error) => void): T | undefined {
-    const template: TaskTemplate = {
-      playbook: new Set(),
-      metadata: new Map(),
-    };
-
     const errors: Array<Error> = new Array();
 
     const internalErrorHandler = (error: Error) => {
@@ -38,14 +32,24 @@ export class TaskBuilder {
     };
 
     const document: XMLDocument | undefined = XMLParser.parseFileSync({ path: metadata.template, encoding: "utf-8" }, internalErrorHandler);
+    if (document) {
+      const template: TaskTemplate = {
+        path:metadata.template,
+        dataset: document.documentElement().attributes().get("dataset"),
+        bucket: document.documentElement().attributes().get("bucket"),
+        playbook: new TaskPlaybook(),
+        metadata: new Map(),
+      };
 
-    if (document && this.validateTemplateStructure(document, internalErrorHandler)) {
-      template.metadata = this.buildTemplateMetaData(document.documentElement(), internalErrorHandler);
-      template.playbook = this.buildTemplatePlaybook(document.documentElement(), internalErrorHandler);
+      if (document && this.validateTemplateStructure(document, internalErrorHandler)) {
+        template.metadata = this.buildTemplateMetaData(document.documentElement(), internalErrorHandler);
+        template.playbook = this.buildTemplatePlaybook(document.documentElement(), internalErrorHandler);
+      }
+
+      if (!errors.length) return success(template);
     }
 
-    if (!errors.length) return success(template);
-    else errors.forEach((e) => errorHandler(e));
+    errors.forEach((e) => errorHandler(e));
   }
 
   buildTemplateMetaData(root: XMLElement, errorHandler: (error: Error) => void): TaskTemplateMetaData {
@@ -95,6 +99,7 @@ export class TaskBuilder {
     }
     for (const node of playbookRootElement.children() || []) {
       this.buildPlaybookNode(
+        taskPlaybook,
         node,
         (playbookNode) => {
           taskPlaybook.add(playbookNode);
@@ -105,68 +110,67 @@ export class TaskBuilder {
     return taskPlaybook;
   }
 
-  buildPlaybookNode(node: XMLElement, success: (node: TaskPlaybookNode) => void, errorHandler: (error: Error) => void): void {
+  buildPlaybookNode(playbook: TaskPlaybook, node: XMLElement, success: (node: TaskPlaybookNode) => void, errorHandler: (error: Error) => void, parent?: TaskPlaybookNode): void {
     const selector: string = node.tagName();
-    const id: string | undefined = node.getAttribute("id") || undefined;
-    const dependency: ClassDependencyContainer | undefined = this.module.getAction(selector) || this.module.dataPipes.get(selector);
-
+    const dependency: ClassDependencyContainer | undefined = this.hostModule.getAction(selector) || this.hostModule.getDataPipe(selector);
     if (!dependency) {
-      errorHandler(new Error(`Could not find task action/pipe in module ${this.module.name} with selector ${selector}`));
+      errorHandler(new Error(`Could not find task action/pipe in module ${this.hostModule.name} with selector ${selector}`));
       return;
     }
-    const scope: Set<TaskPlaybookNode> = new Set();
-    for (const child of node.children()) {
-      this.buildPlaybookNode(
-        child,
-        (childNode) => {
-          scope.add(childNode);
-        },
-        errorHandler
-      );
-    }
-
-    success({
-      id: id,
-      metadata: dependency.metadata,
-      injector: dependency.injector,
-      children: scope,
+    let playBookNode: TaskPlaybookNode = {
+      id: node.getAttribute(PLAYBOOK_NODE_ID_KEY) || uid(4),
+      parent: parent,
+      pipe: node.hasAttributes([PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY, PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY])
+        ? {
+            id: node.getAttribute(PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY)!,
+            accessor: node.getAttribute(PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY)!,
+          }
+        : undefined,
+      dependency: dependency,
+      children: new Set(),
+      errorLog: node.getAttribute(PLAYBOOK_NODE_LOG_ON_ERROR_KEY) || undefined,
+      successLog: node.getAttribute(PLAYBOOK_NODE_LOG_ON_SUCCESS_KEY) || undefined,
       bindings: this.buildTemplateNodeBindings({ node: node, metadata: dependency.metadata }, errorHandler),
       type: dependency.metadata.type as "datapipe" | "action",
-    });
+    };
+    if (node.children().length > 0)
+      for (const child of node.children()) {
+        this.buildPlaybookNode(
+          playbook,
+          child,
+          (childNode) => {
+            playBookNode.children.add(childNode);
+          },
+          errorHandler,
+          playBookNode
+        );
+      }
+    success(playBookNode);
   }
 
   buildTemplateNodeBindings(params: { node: XMLElement; metadata: ReflectiveMetaData }, errorHandler: (error: Error) => void) {
     const { node, metadata } = params;
     const bindings: Map<string, TaskPlaybookNodeArg<any>> = new Map();
-
-    if (metadata.type == "action") {
-      for (const [name, arg] of node.attributes()) {
-        const optionMetaData: ActionOptionMetaData | undefined = Array.from((metadata as ActionMetaData).options.values()).find((e) => e.name.trim() == name.trim());
-        if (!optionMetaData) errorHandler(Error(`Could not bind option '${name}' to ${metadata.ctr.name} [${(metadata as ActionMetaData).selector}], option is not not decorated in ${metadata.ctr.name}`));
-        else {
-          try {
-            bindings.set(name, {
-              name: optionMetaData.name,
-              value: ObjectSerializer.serialize(arg,optionMetaData.propertyType),
-              required: optionMetaData.required,
-              property: optionMetaData.property,
-            });
-          } catch (e) {
-            errorHandler(new Error(`Enable to bind option '${optionMetaData.name}' for property ${optionMetaData.property} , the value '${arg}' is not serializable to the type ${optionMetaData.propertyType.name || optionMetaData.propertyType}`));
-          }
-        }
-      }
-
-      for (const [propertyKey, option] of (metadata as ActionMetaData).options) {
-        if (!bindings.has(option.name) && option.required) {
-          if (option.default) bindings.set(propertyKey.toString(), option.default);
-          else errorHandler(new Error(`The option '${option.name}' is required for '${metadata.ctr.name}'[${(metadata as ActionMetaData).selector}]`));
+    for (const [name, arg] of node.attributes()) {
+      if (IS_INTERNAL_MAPPING_KEY(name)) continue;
+      const optionMetaData: ActionOptionMetaData | undefined = Array.from((metadata as ActionMetaData).options.values()).find((e) => e.name.trim() == name.trim());
+      if (!optionMetaData) errorHandler(Error(`Could not bind option '${name}' to ${metadata.ctr.name} [${(metadata as ActionMetaData).selector}], option is not not decorated in ${metadata.ctr.name}`));
+      else {
+        try {
+          bindings.set(optionMetaData.property, ObjectSerializer.serialize(arg, optionMetaData.propertyType));
+        } catch (e) {
+          errorHandler(new Error(`Enable to bind option '${optionMetaData.name}' for property ${optionMetaData.property} , the value '${arg}' is not serializable to the type ${optionMetaData.propertyType.name || optionMetaData.propertyType}`));
         }
       }
     }
-
-    if (metadata.type == "datapipe") {
+    // for for required options
+    for (const [propertyKey, option] of (metadata as ActionMetaData).options) {
+      if (!bindings.has(option.name) && option.required) {
+        if (option.default) bindings.set(propertyKey.toString(), option.default);
+        else errorHandler(new Error(`The option '${option.name}' is required for '${metadata.ctr.name}'[${(metadata as ActionMetaData).selector}]`));
+      }
     }
+
     return bindings;
   }
 

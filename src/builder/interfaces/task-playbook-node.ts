@@ -1,19 +1,28 @@
+import { TaskContext, Type } from "@proxtractor/common";
 import { ReflectiveMetaDataType } from "@proxtractor/common/dist/interfaces/reflective-metadata-type";
-import { ReflectiveInjector } from "../../injector/injector";
-import { ReflectiveMetaData } from "@proxtractor/common";
+import { ClassDependencyContainer } from "../../injector/instance-wrapper";
 
 export interface TaskPlaybookNodeArg<T> {
-  name: string;
-  required: boolean;
   value: T;
   property: string | symbol;
 }
 
 export interface TaskPlaybookNode {
-  id?: string;
-  metadata:ReflectiveMetaData,
-  bindings: Map<string, TaskPlaybookNodeArg<any>>;
+  id: string;
+  parent?: TaskPlaybookNode;
+  pipe?: {
+    id?: string;
+    accessor?: string;
+  };
+  errorLog?: string;
+  successLog?: string;
+  dependency: ClassDependencyContainer;
+  bindings: Map<string, unknown>;
   children: Set<TaskPlaybookNode>;
-  injector: ReflectiveInjector;
-  type:Exclude<ReflectiveMetaDataType, "class" | "injectable" | "module" | "factory" | "task" | "inject">
+  type: Exclude<ReflectiveMetaDataType, "class" | "injectable" | "module" | "factory" | "task" | "inject">;
 }
+
+export type TaskPlaybookActioNode = TaskPlaybookNode & {
+  type: "action";
+  context: Type<TaskContext>;
+};
