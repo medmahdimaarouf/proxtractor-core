@@ -33,9 +33,11 @@ export class XMLElement {
   getAttribute(key: string): string | null {
     return this.hasAttribute(key) ? this.attributes().get(key)! : null;
   }
-
-  hasAttributes(): boolean {
-    return this.attributes().size > 0;
+  hasAttributes(): boolean;
+  hasAttributes(keys?: Array<string>): boolean;
+  hasAttributes(keys?: Array<string>): boolean {
+    const attributes = this.attributes();
+    return keys ? keys.every((key) => attributes.has(key)) : attributes.size > 0;
   }
 
   hasChildren(): boolean {
