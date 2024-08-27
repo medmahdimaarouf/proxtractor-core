@@ -1,4 +1,5 @@
 import {
+  Action,
   ACTION_REFLECTOR_OPTIONS_KEY,
   ACTION_REFLECTOR_PROVIDERS_KEY,
   ACTION_REFLECTOR_SELECTOR_KEY,
@@ -24,10 +25,9 @@ import {
   TASK_REFLECTION_TEMPLATE_URL_KEY,
   TASK_WATERMARK,
   TaskMetaData,
-  Type
+  Type,
 } from "@proxtractor/common";
 import { ModuleDefinition } from "./interfaces";
-
 
 export class MetaDataScanner {
   public scanModuleMetaData(target: Type<any>): ModuleMetaData {
@@ -46,7 +46,7 @@ export class MetaDataScanner {
       type: "action",
       ctr: target,
       selector: Reflect.getMetadata(ACTION_REFLECTOR_SELECTOR_KEY, target),
-      options: Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, target) || new Map(),
+      options: Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, target) || Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, Action),
       providers: Reflect.getMetadata(ACTION_REFLECTOR_PROVIDERS_KEY, target) || [],
     };
   }
@@ -55,7 +55,7 @@ export class MetaDataScanner {
     return {
       type: "datapipe",
       ctr: target,
-      options: Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, target) || new Map(),
+      options: Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, target) || Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, Action),
       selector: Reflect.getMetadata(DATAPIPE_REFLECTOR_SELECTOR_KEY, target) || [],
       accumulators: Reflect.getMetadata(DATAPIPE_REFLECTOR_ACCUMULATORS_KEY, target) || new Map(),
     };
