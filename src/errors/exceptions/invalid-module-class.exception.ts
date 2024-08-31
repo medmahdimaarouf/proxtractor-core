@@ -20,8 +20,8 @@ export class InvalidModuleExportException extends RuntimeException {
 }
 
 export class InvalidProviderException extends RuntimeException {
-  constructor(obj: Object) {
-    super(INVALID_PROVIDER_MESSAGE(obj));
+  constructor(provider: Object,moduleName:string) {
+    super(INVALID_PROVIDER_MESSAGE(provider,moduleName));
   }
 }
 
