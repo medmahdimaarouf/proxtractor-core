@@ -22,7 +22,7 @@ export class PrxFactoryStatic {
           logger.log(`Scaninng ...`);
           await dependenciesScanner.scan(module);
           await container.createInstances();
-          //console.log(Array.from(container.globalModules.values()));
+          //console.log(Array.from(container.getModules()));
           logger.log(`Modules initializing...`);
           await container.initializeModules();
           logger.log(`Building tasks ...`);

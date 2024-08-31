@@ -23,4 +23,6 @@ export {ResolvedReflectiveFactory, ResolvedReflectiveProvider} from './reflectiv
 export {ReflectiveKey} from './reflective_key';
 export {InjectionToken, OpaqueToken} from './injection_token';
 export {Class} from './util/decorators';
+export {Module} from "./module";
+export * from "./container"
 

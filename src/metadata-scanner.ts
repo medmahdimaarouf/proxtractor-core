@@ -5,6 +5,7 @@ import {
   ACTION_REFLECTOR_SELECTOR_KEY,
   ACTION_WATERMARK,
   ActionMetaData,
+  DATAPIPE_REFLECTOR_ACCESSOR_KEY,
   DATAPIPE_REFLECTOR_ACCUMULATORS_KEY,
   DATAPIPE_REFLECTOR_SELECTOR_KEY,
   DataPipeMetaData,
@@ -58,6 +59,7 @@ export class MetaDataScanner {
       options: Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, target) || Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, Action),
       selector: Reflect.getMetadata(DATAPIPE_REFLECTOR_SELECTOR_KEY, target) || [],
       accumulators: Reflect.getMetadata(DATAPIPE_REFLECTOR_ACCUMULATORS_KEY, target) || new Map(),
+      accessorKey:Reflect.getMetadata(DATAPIPE_REFLECTOR_ACCESSOR_KEY,target) || false
     };
   }
 

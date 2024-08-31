@@ -6,7 +6,7 @@ import { PrxServer } from "./server";
 
 export class PrxApplication {
   private readonly server: PrxServer;
-  constructor(private container: PrxContainer, options?: PrxApplicationOptions) {}
+  constructor(public container: PrxContainer, options?: PrxApplicationOptions) {}
   public static createInstance(container: PrxContainer, options?: PrxApplicationOptions): PrxApplication {
     return new PrxApplication(container, options);
   }

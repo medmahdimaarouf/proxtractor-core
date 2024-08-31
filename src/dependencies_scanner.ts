@@ -1,16 +1,4 @@
-import {
-  ACTION_REFLECTOR_SELECTOR_KEY,
-  DATAPIPE_REFLECTOR_SELECTOR_KEY,
-  ForwardReference,
-  MODULE_REFLECTION_DECLARATIONS_KEY,
-  MODULE_REFLECTION_EXPORTS_KEY,
-  MODULE_REFLECTION_IMPORTS_KEY,
-  MODULE_REFLECTION_PROVIDERS_KEY,
-  ModuleMetaData,
-  ModuleWithProviders,
-  Provider,
-  Type,
-} from "@proxtractor/common";
+import { ForwardReference, MODULE_REFLECTION_DECLARATIONS_KEY, MODULE_REFLECTION_EXPORTS_KEY, MODULE_REFLECTION_IMPORTS_KEY, MODULE_REFLECTION_PROVIDERS_KEY, ModuleMetaData, ModuleWithProviders, Provider, Type } from "@proxtractor/common";
 import { isString } from "class-validator";
 import { InvalidModuleExportException, InvalidProviderException, UnknownClassInModuleException } from "./errors/exceptions/invalid-module-class.exception";
 import { InjectionToken } from "./injector";
@@ -46,6 +34,19 @@ export class DependenciesScanner {
     const imports: Array<ModuleDefinition> = Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, module.metatype) || [];
     for await (const importedModuleDef of imports) {
       if (!importedModuleDef) throw new InvalidModuleExportException("underfined", module.metatype.name);
+      const importedModule = await this.scanModules(importedModuleDef);
+      module.addImport(importedModule);
+    }
+    return module;
+  }
+
+  public async scanModule(metdata: ModuleMetaData) {
+    const { inserted: inserted, module: module } = await this.addModule(metdata.ctr);
+
+    if (!inserted) return module;
+    const imports: Array<ModuleDefinition> = metdata.imports || [];
+    for await (const importedModuleDef of imports) {
+      if (!importedModuleDef) throw new InvalidModuleExportException("undefined", module.metatype.name);
       const importedModule = await this.scanModules(importedModuleDef);
       module.addImport(importedModule);
     }
@@ -131,7 +132,7 @@ export class DependenciesScanner {
       if (!token) throw new Error(`Invalid export item inside ${module.metatype.name} : ${_export.toString()}`);
       const container: DependencyContainer | undefined = module.get(token);
       if (container) module.exports.add(token);
-      else if (scope == "public") throw new Error(`Export ${(_export as any).name} is not loacted from source module ${module.metatype.name}`);
+      else if (scope == "public") throw new Error(`Export ${(_export as any).name} is not located from source module ${module.metatype.name}`);
     }
   }
 
@@ -196,7 +197,7 @@ export class DependenciesScanner {
     for (const provider of providers) {
       if (this.isInjectable(provider)) module.addInjectable(this.metaDataScanner.scanInjectableMetaData(provider));
       else if (this.isProvider(provider)) module.addProvider(provider);
-      else throw new InvalidProviderException(provider);
+      else throw new InvalidProviderException(provider, module.metatype.name);
     }
   }
 

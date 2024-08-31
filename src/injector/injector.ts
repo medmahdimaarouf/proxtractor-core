@@ -15,7 +15,8 @@ export abstract class Injector<C extends DependencyContainer> {
 
 export class NullInjector extends Injector<any> {
   resolve<T>(params?: { token?: InjectionToken<T>; scope?: Scope; optional?: boolean }): T {
-    return null as any;
+    if (!params?.optional) return undefined as any;
+    else throw new Error(`Null Injector found`);
   }
 }
 
@@ -44,13 +45,19 @@ export class ReflectiveInjector extends Injector<ClassDependencyContainer<any>> 
 
     const injections = constructorDependencies.map((paramType, index: number) => {
       const injectParam: InjectMetaData | undefined = injectedParams.get(index);
-      return !!injectParam
-        ? this.resolve({
-            token: injectParam.token,
-            scope: injectParam.scope?.scope,
-            optional: injectParam.scope?.optional || (injectParam.scope?.skipSelf && paramType === _class),
-          })
-        : this.resolve({ token: paramType });
+      const injector = this.container.getInjector(injectParam?.token || paramType);
+      if (injector === NULL_INJECTOR && !!injectParam?.scope?.optional) return undefined;
+      else if (injector === NULL_INJECTOR) throw new Error(`Null injector found in ${_class.name} constructor parametres [${index}] ${paramType.name}`);
+      else
+        return injector.resolve(
+          !!injectParam
+            ? {
+                token: injectParam.token,
+                scope: injectParam.scope?.scope,
+                optional: injectParam.scope?.optional || (injectParam.scope?.skipSelf && paramType === _class),
+              }
+            : { token: paramType }
+        );
     });
 
     const instance = new _class(...injections);
@@ -109,13 +116,19 @@ export class ProviderInjector extends Injector<ProviderDependencyContainer> {
 
     const injections = constructorDependencies.map((paramType, index: number) => {
       const injectParam: InjectMetaData | undefined = injectedParams.get(index);
-      return !!injectParam
-        ? this.resolve({
-            token: injectParam.token,
-            scope: injectParam.scope?.scope,
-            optional: injectParam.scope?.optional || (injectParam.scope?.skipSelf && paramType === _class),
-          })
-        : this.resolve({ token: paramType });
+      const injector = this.container.getInjector(injectParam?.token || paramType);
+      if (injector === NULL_INJECTOR && !!injectParam?.scope?.optional) return undefined;
+      else if (injector === NULL_INJECTOR) throw new Error(`Null injector found in ${_class.name} constructor parametres [${index}] ${paramType.name}`);
+      else
+        return injector.resolve(
+          !!injectParam
+            ? {
+                token: injectParam.token,
+                scope: injectParam.scope?.scope,
+                optional: injectParam.scope?.optional || (injectParam.scope?.skipSelf && paramType === _class),
+              }
+            : { token: paramType }
+        );
     });
 
     const instance = new _class(...injections);
