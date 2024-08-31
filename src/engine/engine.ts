@@ -1,10 +1,9 @@
-import { DataSetAdapter, Scope, TaskMetaData, Type } from "@proxtractor/common";
-import { TaskBuilder } from "../builder";
+import { Scope, TaskMetaData, Type } from "@proxtractor/common";
+import { TaskBuilder, TaskTemplate } from "../builder";
 import { ClassDependencyContainer } from "../injector/instance-wrapper";
 import { Module } from "../injector/module";
-import { EngineTask } from "./interfaces/engine-task.interface";
-import { TaskWorker } from "./task-worker";
 import { ConsoleLogger } from "../services";
+import { TaskWorker } from "./task-worker";
 
 export class Engine {
   logger: ConsoleLogger = new ConsoleLogger();
@@ -12,32 +11,40 @@ export class Engine {
 
   constructor(private module: Module) {}
 
-  makeTakWorker(metatype: Type<any>): TaskWorker {
+  runTask(metatype: Type<any>, options?: { loglevel?: "verbose" | "info" }) {
     let taskContainer: ClassDependencyContainer = this.module.getTask(metatype)!;
     if (!taskContainer) throw new Error(`Could not find task ${metatype.name} in module ${this.module.name}`);
-    const taskModule: Module = taskContainer.host! as Module;
-    const builder = new TaskBuilder(taskModule);
-    const { instance: taskInstance, metadata: metadata } = this.initializeTask(taskContainer);
+    const taskHostModule: Module = taskContainer.host as Module;
+    const builder = new TaskBuilder(taskHostModule);
+    const metadata: TaskMetaData = taskContainer.getMetadata<TaskMetaData>();
     this.logger.log(`Building task ${metatype.name} ...`);
-    const worker: TaskWorker | undefined = builder.build(
-      metadata,
-      (template) => {
-        this.logger.log(`Task ${metatype.name} build succeed`);
-        const worker: TaskWorker = new TaskWorker(template);
-        return worker;
-      },
-      (error) => {
-        this.logger.error(`task ${metadata.template}
-        Error : ${error.message}`);
-      }
-    );
-    if (!worker) throw new Error(`Failed to build task ${metatype.name}`);
-    return worker;
-  }
+    return new Promise(async (resolve, reject) => {
+      const template: TaskTemplate | undefined = builder.build(
+        metadata,
+        (template) => {
+          this.logger.log(`Task ${metatype.name} build succeed`);
+          return template;
+        },
+        (error) => {
+          this.logger.error(`Task build error ${metadata.template} \n ${error.message}`);
+          return false;
+        }
+      );
 
-  initializeTask(taskContainer: ClassDependencyContainer): EngineTask {
-    const instance = taskContainer.injector.resolve({ scope: Scope.REQUEST });
-    // impelment task lifecyles
-    return { metadata: taskContainer.metadata as TaskMetaData, instance: instance, dataset: taskContainer.metatype.name.toLocaleLowerCase() };
+      if (template) {
+        const wroker: TaskWorker = new TaskWorker(taskHostModule, template);
+        Engine.workers.add(wroker);
+        this.logger.log(`Running task ${template.metadata.get("title")}.`);
+        const instance = taskContainer.injector.resolve({ scope: Scope.REQUEST });
+        // apply task lifecycles.
+        await wroker
+          .start()
+          .then((context) => {
+            this.logger.log(`Task ${template.metadata.get("title")} has been completed .`);
+            resolve(context);
+          })
+          .catch((e) => reject(e));
+      } else reject(new Error(`Task ${metatype.name} build failed .`));
+    });
   }
 }

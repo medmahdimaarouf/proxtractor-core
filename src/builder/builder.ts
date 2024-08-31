@@ -120,7 +120,7 @@ export class TaskBuilder {
     let playBookNode: TaskPlaybookNode = {
       id: node.getAttribute(PLAYBOOK_NODE_ID_KEY) || uid(4),
       parent: parent,
-      pipe: node.hasAttributes([PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY, PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY])
+      pipe: node.hasAttribute(PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY) || node.hasAttribute(PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY)
         ? {
             id: node.getAttribute(PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY)!,
             accessor: node.getAttribute(PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY)!,

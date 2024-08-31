@@ -1,30 +1,29 @@
-import { Action, ActionObservable, DataPipe, IDataModel, Scope, TaskContext } from "@proxtractor/common";
+import { TaskContext } from "@proxtractor/common";
+import { Module } from "src/injector/module";
 import { uid } from "uid";
-import { TaskPlaybook, TaskPlaybookNode, TaskTemplate } from "../builder";
+import { TaskTemplate } from "../builder";
 import { ConsoleLogger } from "../services";
 import { TaskContextFactory } from "./task-context-factory";
-import { TaskPlaybookWorker, WorkerDataPipeNode } from "./worker-node";
+import { TaskPlaybookWorker } from "./worker-node";
+import { ClassDependencyContainer } from "src/injector/instance-wrapper";
 
 export class TaskWorker {
   id: string;
   context: TaskContext | null = null;
   logger: ConsoleLogger = new ConsoleLogger();
   contextFactory: TaskContextFactory = new TaskContextFactory();
-  private taskPlaybookWorker: TaskPlaybookWorker;
-  constructor(private template: TaskTemplate) {
+  constructor(private hostModule: Module, private template: TaskTemplate) {
     this.id = uid(6);
   }
 
-  async run(resulthandler: (result: any) => void, errorhandler: (error: Error) => void) {
-    const taskPlaybook: TaskPlaybook = this.template.playbook;
-
+  async start(): Promise<TaskContext> {
     this.context = this.initializeContext();
-    await this.taskPlaybookWorker
-      .run(this.context)
-      .then(() => {
-        this.logger.log(`Task ${this.template.metadata.get("title")} has been completed succefully`);
-      })
-      .catch((e) => errorhandler(e));
+    const taskDataPipeContainer: ClassDependencyContainer | undefined = this.hostModule.get("task-data-pipe") as ClassDependencyContainer;
+    if (!taskDataPipeContainer) throw new Error(`Task data pipe not found in your module , please import CommonModule from @proxtractor/common in your task module`);
+    else {
+      const taskPlaybookWorker: TaskPlaybookWorker = new TaskPlaybookWorker(taskDataPipeContainer, this.template);
+      return taskPlaybookWorker.run(this.context);
+    }
   }
 
   private initializeContext(): TaskContext {

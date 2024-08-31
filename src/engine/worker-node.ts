@@ -1,7 +1,7 @@
 import { Action, ActionObservable, DataPipe, DataPipeAction, DataSet, DataSetAdapter, IDataModel, Inject, KeyValueDataModel, ListDataModel, Option, Scope, TaskContext } from "@proxtractor/common";
 import { ClassDependencyContainer } from "../injector/instance-wrapper";
 import { uid } from "uid";
-import { TaskPlaybookNode } from "../builder";
+import { TaskPlaybookNode, TaskTemplate } from "../builder";
 import { ConsoleLogger } from "../services";
 
 export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
@@ -24,7 +24,9 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
 
   async runScope(context: TaskContext): Promise<TaskContext> {
     return new Promise(async (resolve, reject) => {
+      let stop = false;
       for await (let playBookNode of this) {
+        if (stop) break;
         let workerNode: WorkerNode;
         switch (playBookNode.type) {
           case "action":
@@ -34,7 +36,10 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
             workerNode = new WorkerDataPipeNode(playBookNode, this);
             break;
         }
-        await workerNode.run(context).catch(reject);
+        await workerNode.run(context).catch((error) => {
+          stop = true;
+          reject(error);
+        });
       }
       resolve(context);
     });
@@ -43,7 +48,7 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
   createInstance(): void {
     this.instance = this.playbookNode.dependency.injector.resolve({ scope: Scope.REQUEST });
     for (const [property, value] of this.playbookNode.bindings) {
-      this.instance[property.toString()] = value;
+      this.instance[property] = value;
     }
   }
 
@@ -75,75 +80,70 @@ export class WorkerActionNode extends WorkerNode<Action | DataPipeAction<IDataMo
       this.logger.log(`Running action '${this.label}' ...`);
       this.init();
       const observable: ActionObservable<TaskContext> = this.instance.start(context);
-
+      let rejectError: Error | undefined = undefined;
       await observable.subscribe(
-        async (context) => {
-          await this.runScope(context).catch((error) => reject(error));
+        async (newContext) => {
+          if (!rejectError)
+            await this.runScope(newContext).catch((err) => {
+              rejectError = err;
+            });
         },
         async (error) => {
           this.logger.error(`X Action '${this.label}' error `, error);
           // default required action execution node
-          if (true) reject(error);
-        },
-        () => {
-          this.logger.log(`✔ Action '${this.label}' has been completed`);
+          if (true) {
+            rejectError = error;
+          }
         }
       );
-      if (this.instance instanceof DataPipeAction && this.playbookNode.pipe) {
-        this.instance.getData();
-        const dataPipeWorkerNode: WorkerDataPipeNode | undefined = this.firstParentDataPipe(this.playbookNode.pipe.id);
-        if (dataPipeWorkerNode) dataPipeWorkerNode.instance.accumulate(this.instance.getData(), this.playbookNode.pipe.accessor);
+      if (!rejectError) {
+        if (this.instance instanceof DataPipeAction && this.playbookNode.pipe) {
+          const dataPipeWorkerNode: WorkerDataPipeNode | undefined = this.firstParentDataPipe(this.playbookNode.pipe.id);
+          if (dataPipeWorkerNode) dataPipeWorkerNode.instance.accumulate(this.instance.getData(), this.playbookNode.pipe.accessor);
+        }
+        this.destroy();
       }
-      this.destroy();
-      resolve(context);
+      this.logger.log(`✔ Action '${this.label}' has been completed ${rejectError ? "with error" + rejectError : ""}`);
+      !rejectError ? resolve(context) : reject(rejectError);
     });
   }
 }
 
 export class WorkerDataPipeNode extends WorkerNode<DataPipe<IDataModel>> {
   async run(context: TaskContext): Promise<TaskContext> {
-    this.logger.log(`Running datapipe '${this.label}' ...`);
     this.init();
-
-    /**@todo complete datapipe traitment here */
-    this.instance.getData();
-    const dataPipeWorkerNode: WorkerDataPipeNode | undefined = this.firstParentDataPipe(this.playbookNode.pipe?.id);
-    if (dataPipeWorkerNode) await dataPipeWorkerNode.instance.accumulate(this.instance.data, this.playbookNode.pipe?.accessor);
-
+    this.logger.log(`Running datapipe '${this.label}' ...`);
+    let rejectError: Error | undefined = undefined;
     await this.runScope(context).catch((error) => {
-      this.logger.error(`X Action '${this.label}' error `, error);
+      rejectError = error;
     });
-    this.logger.log(`✔ DataPipe '${this.label}' has been completed`);
-    return context;
+    if (!rejectError) {
+      try {
+        const dataPipeWorkerNode: WorkerDataPipeNode | undefined = this.firstParentDataPipe(this.playbookNode.pipe?.id);
+        if (dataPipeWorkerNode) {
+          dataPipeWorkerNode.instance.accumulate(this.instance.data, this.playbookNode.pipe?.accessor);
+        }
+        this.logger.log(`✔ DataPipe '${this.label}' has been completed`);
+        return Promise.resolve(context);
+      } catch (error) {
+        console.error(error);
+        return Promise.reject(rejectError);
+      }
+    }
+
+    this.logger.error(`X DataPipe '${this.label}' error `, rejectError);
+    return Promise.reject(rejectError);
   }
 }
 
 export class TaskPlaybookWorker extends WorkerDataPipeNode {
-  constructor(container: ClassDependencyContainer, scope: Set<TaskPlaybookNode>, datasetName: string) {
+  constructor(container: ClassDependencyContainer, template: TaskTemplate) {
     super({
       id: uid(),
       dependency: container,
-      bindings: new Map([["datasetName", datasetName]]),
-      children: scope,
+      bindings: new Map([["datasetName", template.dataset]]),
+      children: template.playbook,
       type: "datapipe",
     });
-  }
-}
-
-export class TaskDataPipe extends DataPipe<IDataModel> {
-  @Option({ name: "data-set", required: true })
-  datasetName: string;
-  constructor(@Inject(DataSetAdapter, { optional: true }) private dataSetAdapter?: DataSetAdapter<DataSet>) {
-    super(new ListDataModel<KeyValueDataModel>([]));
-  }
-  async accumulate(data: IDataModel) {
-    if (this.dataSetAdapter) {
-      let dataset: DataSet | undefined = await this.dataSetAdapter.getDataset(this.datasetName);
-      if (!dataset) {
-        dataset = await this.dataSetAdapter.createDataset(this.datasetName);
-      }
-
-      return dataset.save(data);
-    }
   }
 }
