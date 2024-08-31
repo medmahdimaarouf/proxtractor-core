@@ -1,6 +1,5 @@
-
 <p align="center">
-  <a href="http://proxtractor.com/" target="blank"><img src="https://res.cloudinary.com/medmahdimaarouf/image/upload/v1690126172/Proxtractor/prx-logo-dark.svg" width="120" alt="Proxtractor Logo" /></a>
+    <a href="http://proxtractor.com/" target="blank"><img src="https://res.cloudinary.com/medmahdimaarouf/image/upload/v1725070453/Proxtractor/prx-logo-light.png" width="120" alt="Proxtractor Logo" /></a>
 </p>
 
   <p align="center">A progressive <a href="http://nodejs.org" target="blank">Node.js</a> RPA framework for building efficient and scalable web services automation applications.</p>
@@ -19,12 +18,14 @@ Read more [here](https://docs.proxtractor.com/cli/overview).
 $ npm install -g @proxtractor/core
 
 ```
-<!> : take care about project architecture if you want to install as /cli 
+
+<!> : take care about project architecture if you want to install as /cli
+
 ## Pipe example should be
 
 ```
 @PrxPipe({
-    // required for task xml selector 
+    // required for task xml selector
     selector:"my-pipe",
 })
 export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
@@ -45,7 +46,7 @@ export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
 
 ```
 @PrxAction({
-    // required for task xml template 
+    // required for task xml template
     selector:"my-action",
 })
 export class MyAction /* implement Action lifecycle like OnInit , OnDestroy , OnSuccess , OnDataRecived .... */{
@@ -62,8 +63,8 @@ export class MyAction /* implement Action lifecycle like OnInit , OnDestroy , On
     }
 }
 ```
-NB : - Action can have pipe class as a injected dependency 
-     - Action should have driver agent type generic type.
+
+NB : - Action can have pipe class as a injected dependency - Action should have driver agent type generic type.
 
 ```
 @PrxInjectable({
@@ -78,8 +79,8 @@ export class ChromiumAgent{
 }
 ```
 
-
 ## Task example should be
+
 ```
 @PrxTask({
     template:"robot.xml"
@@ -95,7 +96,8 @@ export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
 
 }
 ```
-## Task template should be 
+
+## Task template should be
 
 ```
 
@@ -130,6 +132,7 @@ export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
 </task>
 
 ```
+
 ## Project schemantics ( to be updated in order of starter projects )
 
 ```
@@ -143,12 +146,13 @@ src
         app.module.ts
 main.ts
 .gitingore
-.env    
-package.json  
-tsconig.json  
+.env
+package.json
+tsconig.json
 readme.md
 ```
-#Proxtarctor modules design 
+
+#Proxtarctor modules design
 
 ```
 @PrxModule({
@@ -160,27 +164,35 @@ readme.md
     providers:[]
 })
 export class MyModule {
-    
+
 }
 ```
-# Testing features from 27/08/2024
 
-- Data accumlations in data pipes engine task worker.
+# Available features 31/08/2024
+
+- Decoraoters system and classes metadata.
+- File store adapters.
+- DataSource adapters
+- Common action , datapipes and services .
+- IOC containers in modular architecture.
+- Task builder.
+- Engine task worker.
 - Pre- Parsing & building tasks.
+- testing tools.
 - Tasks and actions lifecycles
 
-# Missing features from 27/08/2024
+# Testing features from 31/08/2024
 
-- Routing and server.
+- Data accumlations in data pipes engine task worker.
 - file store services.
 - Task Option Multi-selection value options .
-- Task Option Multi-selection value options .
+
+# Missing features from 31/08/2024
+
+- Routing and server.
 - clarify log and error messages.
-- testing tools.
-- @Proxtractor/cli 
-    - create project command.
-    - build & run project command.
-    - generate project components .
-    - add/install project dependencies.
-
-
+- @Proxtractor/cli
+  - create project command.
+  - build & run project command.
+  - generate project components .
+  - add/install project dependencies.
