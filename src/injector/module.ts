@@ -180,12 +180,10 @@ export class Module extends ClassDependencyContainer<any> {
     return metaData.ctr;
   }
 
-  public async initialize() {
+  public async initialize(): Promise<any> {
     const instance: any = this.injector.resolve({ scope: Scope.DEFAULT });
     if (!!instance.init) {
-      return await (instance as InitializableModule).init(...this.injector.resolveMethodArgs("init")).catch((error) => {
-        console.warn(`Failed to initialize ${this.name}`, error);
-      });
+      return (instance as InitializableModule).init(...this.injector.resolveMethodArgs("init"));
     }
   }
 

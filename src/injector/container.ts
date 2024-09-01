@@ -63,8 +63,12 @@ export class PrxContainer extends DependencyContainer {
     }
   }
 
-  async initializeModules() {
-    await Promise.all(this.getModules({ global: true }).map((m) => m.initialize()));
+  async initializeModules(): Promise<void> {
+    for await (let module of this.getModules({ global: true })) {
+      await module.initialize().catch(error => {
+        throw new Error(`Error while initializing module '${module.name}': ${error.message}`);
+      })
+    }
   }
 
   get injector(): Injector<DependencyContainer<any>> {
