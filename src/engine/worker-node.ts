@@ -36,7 +36,8 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
             workerNode = new WorkerDataPipeNode(playBookNode, this);
             break;
         }
-        await workerNode.run(context).catch((error) => {
+        const clonedContext = context.clone(context);
+        await workerNode.run(clonedContext).catch((error) => {
           stop = true;
           reject(error);
         });
