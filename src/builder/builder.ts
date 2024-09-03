@@ -23,7 +23,7 @@ const IS_INTERNAL_MAPPING_KEYS = (keys: Array<string>) => keys.every(IS_INTERNAL
 const HAS_INTERNAL_MAPPING_KEY = (keys: Array<string>) => keys.some(IS_INTERNAL_MAPPING_KEY);
 
 export class TaskBuilder {
-  constructor(private hostModule: Module) {}
+  constructor(private hostModule: Module) { }
   build<T>(metadata: TaskMetaData, success: (template: TaskTemplate) => T, errorHandler: (error: Error) => void): T | undefined {
     const errors: Array<Error> = new Array();
 
@@ -34,7 +34,7 @@ export class TaskBuilder {
     const document: XMLDocument | undefined = XMLParser.parseFileSync({ path: metadata.template, encoding: "utf-8" }, internalErrorHandler);
     if (document) {
       const template: TaskTemplate = {
-        path:metadata.template,
+        path: metadata.template,
         dataset: document.documentElement().attributes().get("dataset"),
         bucket: document.documentElement().attributes().get("bucket"),
         playbook: new TaskPlaybook(),
@@ -122,9 +122,9 @@ export class TaskBuilder {
       parent: parent,
       pipe: node.hasAttribute(PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY) || node.hasAttribute(PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY)
         ? {
-            id: node.getAttribute(PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY)!,
-            accessor: node.getAttribute(PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY)!,
-          }
+          id: node.getAttribute(PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY)!,
+          accessor: node.getAttribute(PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY)!,
+        }
         : undefined,
       dependency: dependency,
       children: new Set(),
@@ -165,7 +165,7 @@ export class TaskBuilder {
     }
     // for for required options
     for (const [propertyKey, option] of (metadata as ActionMetaData).options) {
-      if (!bindings.has(option.name) && option.required) {
+      if (!bindings.has(propertyKey.toString()) && option.required) {
         if (option.default) bindings.set(propertyKey.toString(), option.default);
         else errorHandler(new Error(`The option '${option.name}' is required for '${metadata.ctr.name}'[${(metadata as ActionMetaData).selector}]`));
       }
