@@ -36,7 +36,12 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
             workerNode = new WorkerDataPipeNode(playBookNode, this);
             break;
         }
-        const clonedContext = context.clone(context);
+        let clonedContext;
+        try {
+           clonedContext = context.clone(context);
+        } catch (err) {
+          console.error(`Enable to clone '${context.constructor.name}' `,err)
+        }
         await workerNode.run(clonedContext).catch((error) => {
           stop = true;
           reject(error);
@@ -87,7 +92,7 @@ export class WorkerActionNode extends WorkerNode<Action | DataPipeAction<IDataMo
           if (!rejectError)
             await this.runScope(newContext).catch((err) => {
               rejectError = err;
-            });
+            })
         },
         async (error) => {
           this.logger.error(`X Action '${this.label}' error `, error);
@@ -96,7 +101,10 @@ export class WorkerActionNode extends WorkerNode<Action | DataPipeAction<IDataMo
             rejectError = error;
           }
         }
-      );
+      ).catch(error => {
+        this.logger.error(`X Action '${this.label}' error `, error);
+        rejectError = error;
+      });
       if (!rejectError) {
         if (this.instance instanceof DataPipeAction && this.playbookNode.pipe) {
           const dataPipeWorkerNode: WorkerDataPipeNode | undefined = this.firstParentDataPipe(this.playbookNode.pipe.id);
