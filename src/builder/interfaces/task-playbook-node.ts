@@ -17,7 +17,7 @@ export interface TaskPlaybookNode {
   errorLog?: string;
   successLog?: string;
   dependency: ClassDependencyContainer;
-  bindings: Map<string, unknown>;
+  bindings:  Map<string, TaskPlaybookNodeArg<any>>;
   children: Set<TaskPlaybookNode>;
   type: Exclude<ReflectiveMetaDataType, "class" | "injectable" | "module" | "factory" | "task" | "inject">;
 }

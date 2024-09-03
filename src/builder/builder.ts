@@ -157,7 +157,10 @@ export class TaskBuilder {
       if (!optionMetaData) errorHandler(Error(`Could not bind option '${name}' to ${metadata.ctr.name} [${(metadata as ActionMetaData).selector}], option is not not decorated in ${metadata.ctr.name}`));
       else {
         try {
-          bindings.set(optionMetaData.property, ObjectSerializer.serialize(arg, optionMetaData.propertyType));
+          bindings.set(name, {
+            property: optionMetaData.property,
+            value: ObjectSerializer.serialize(arg, optionMetaData.propertyType)
+          });
         } catch (e) {
           errorHandler(new Error(`Enable to bind option '${optionMetaData.name}' for property ${optionMetaData.property} , the value '${arg}' is not serializable to the type ${optionMetaData.propertyType.name || optionMetaData.propertyType}`));
         }
@@ -165,8 +168,11 @@ export class TaskBuilder {
     }
     // for for required options
     for (const [propertyKey, option] of (metadata as ActionMetaData).options) {
-      if (!bindings.has(propertyKey.toString()) && option.required) {
-        if (option.default) bindings.set(propertyKey.toString(), option.default);
+      if (!bindings.has(option.name) && option.required) {
+        if (option.default) bindings.set(option.name, {
+          property: propertyKey,
+          value: option.default
+        });
         else errorHandler(new Error(`The option '${option.name}' is required for '${metadata.ctr.name}'[${(metadata as ActionMetaData).selector}]`));
       }
     }

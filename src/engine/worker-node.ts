@@ -38,9 +38,9 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
         }
         let clonedContext;
         try {
-           clonedContext = context.clone(context);
+          clonedContext = context.clone(context);
         } catch (err) {
-          console.error(`Enable to clone '${context.constructor.name}' `,err)
+          console.error(`Enable to clone '${context.constructor.name}' `, err)
         }
         await workerNode.run(clonedContext).catch((error) => {
           stop = true;
@@ -53,8 +53,8 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
 
   createInstance(): void {
     this.instance = this.playbookNode.dependency.injector.resolve({ scope: Scope.REQUEST });
-    for (const [property, value] of this.playbookNode.bindings) {
-      this.instance[property] = value;
+    for (const  nodeArg of this.playbookNode.bindings.values()) {
+      this.instance[nodeArg.property] = nodeArg.value;
     }
   }
 
@@ -150,7 +150,7 @@ export class TaskPlaybookWorker extends WorkerDataPipeNode {
     super({
       id: uid(),
       dependency: container,
-      bindings: new Map([["datasetName", template.dataset]]),
+      bindings: new Map([["datasetName", { property: 'datasetName', value: template.dataset }]]),
       children: template.playbook,
       type: "datapipe",
     });
