@@ -1,6 +1,6 @@
-import { ActionMetaData, ActionOptionMetaData, ReflectiveMetaData, TaskMetaData } from "@proxtractor/common";
+import { ActionMetaData, ActionOptionMetaData, DataSet, DataSetAdapter, ReflectiveMetaData, TaskMetaData } from "@proxtractor/common";
 import * as fs from "fs";
-import { InjectionToken } from "../injector";
+import { InjectionToken, Injector, ReflectiveInjector } from "../injector";
 import { ClassDependencyContainer } from "../injector/instance-wrapper";
 import { Module } from "../injector/module";
 import { TaskMetaDataTypes, TaskPlaybook, TaskPlaybookNode, TaskPlaybookNodeArg, TaskTemplate, TaskTemplateMetaData } from "./interfaces";
@@ -8,6 +8,8 @@ import { ObjectSerializer } from "./object-serializer";
 import { XMLDocument, XMLParser } from "./parser";
 import { XMLElement } from "./parser/xml-element";
 import { uid } from "uid";
+import { NULL_INJECTOR, NullInjector } from "src/injector/injector";
+import { TaskDataSetAdapter } from "./interfaces/task-dataset-adapter.interface";
 
 const PLAYBOOK_NODE_DATAPIPE_TARGETING_KEY = "data-pipe";
 const PLAYBOOK_NODE_DATAPIPE_ACCESSOR_VALUE_KEY = "data-pipe-accessor";
@@ -33,9 +35,11 @@ export class TaskBuilder {
 
     const document: XMLDocument | undefined = XMLParser.parseFileSync({ path: metadata.template, encoding: "utf-8" }, internalErrorHandler);
     if (document) {
+      const dataSetAdapterInjector: Injector<ClassDependencyContainer> | NullInjector = this.hostModule.getInjector(DataSetAdapter);
+      const dataSetName: string | null = document.documentElement().getAttribute("dataset");
       const template: TaskTemplate = {
         path: metadata.template,
-        dataset: document.documentElement().attributes().get("dataset"),
+        datasetAdapter: this.buildDataSetAdapter(document, metadata, e => e, internalErrorHandler),
         bucket: document.documentElement().attributes().get("bucket"),
         playbook: new TaskPlaybook(),
         metadata: new Map(),
@@ -52,6 +56,20 @@ export class TaskBuilder {
     errors.forEach((e) => errorHandler(e));
   }
 
+  buildDataSetAdapter(document: XMLDocument, metadata: TaskMetaData, success: (template: TaskDataSetAdapter) => TaskDataSetAdapter, errorHandler: (error: Error) => void): TaskDataSetAdapter | undefined {
+    const dataSetAdapterInjector: Injector<ClassDependencyContainer> | NullInjector = this.hostModule.getInjector(DataSetAdapter);
+    const dataSetName: string | null = document.documentElement().getAttribute("dataset");
+    if (dataSetName != null) {
+      if (dataSetName.length == 0) errorHandler(new Error(`An empty dataset name was specified`));
+      else if (dataSetAdapterInjector == NULL_INJECTOR) errorHandler(Error(`Null Injector for 'DataSetAdapter' required in '${metadata.ctr.name}' task template `))
+      else return success({
+        datasetName: dataSetName,
+        injector: dataSetAdapterInjector
+      })
+    }
+
+    return undefined;
+  }
   buildTemplateMetaData(root: XMLElement, errorHandler: (error: Error) => void): TaskTemplateMetaData {
     let templateMetaData: TaskTemplateMetaData = new TaskTemplateMetaData();
     let metdataElement = root.elementsByTagName("metadata").at(0);

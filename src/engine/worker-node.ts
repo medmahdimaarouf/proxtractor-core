@@ -53,7 +53,7 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
 
   createInstance(): void {
     this.instance = this.playbookNode.dependency.injector.resolve({ scope: Scope.REQUEST });
-    for (const  nodeArg of this.playbookNode.bindings.values()) {
+    for (const nodeArg of this.playbookNode.bindings.values()) {
       this.instance[nodeArg.property] = nodeArg.value;
     }
   }
@@ -150,7 +150,7 @@ export class TaskPlaybookWorker extends WorkerDataPipeNode {
     super({
       id: uid(),
       dependency: container,
-      bindings: new Map([["datasetName", { property: 'datasetName', value: template.dataset }]]),
+      bindings: new Map([["datasetName", { property: 'datasetName', value: template.datasetAdapter?.datasetName }]]),
       children: template.playbook,
       type: "datapipe",
     });
