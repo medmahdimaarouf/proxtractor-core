@@ -181,7 +181,7 @@ export class MyModule {
 - testing tools.
 - Tasks and actions lifecycles
 - Data accumlations in data pipes engine task worker.
-- 
+
 # Testing features from 31/08/2024
 
 - file store services.
