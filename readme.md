@@ -168,7 +168,7 @@ export class MyModule {
 }
 ```
 
-# Available features 31/08/2024
+# Available features 23/09/2024
 
 - Decoraoters system and classes metadata.
 - File store adapters.
@@ -182,12 +182,12 @@ export class MyModule {
 - Tasks and actions lifecycles
 - Data accumlations in data pipes engine task worker.
 
-# Testing features from 31/08/2024
+# Testing features from 23/09/2024
 
 - file store services.
 - Task Option Multi-selection value options .
 
-# Missing features from 31/08/2024
+# Missing features from 23/09/2024
 
 - Routing and server.
 - clarify log and error messages.
