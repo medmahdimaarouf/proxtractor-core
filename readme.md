@@ -180,10 +180,10 @@ export class MyModule {
 - Pre- Parsing & building tasks.
 - testing tools.
 - Tasks and actions lifecycles
-
+- Data accumlations in data pipes engine task worker.
+- 
 # Testing features from 31/08/2024
 
-- Data accumlations in data pipes engine task worker.
 - file store services.
 - Task Option Multi-selection value options .
 
