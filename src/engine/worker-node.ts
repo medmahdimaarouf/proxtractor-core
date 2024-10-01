@@ -10,7 +10,7 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
   workingIndex: number = 0;
 
   get label(): string {
-    return new String(this.playbookNode.bindings.get("label") || this.playbookNode.dependency.metadata.ctr.name).toString();
+    return new String(this.playbookNode.bindings.get("label")?.value || this.playbookNode.dependency.metadata.ctr.name).toString();
   }
   get playbookNodeId(): string {
     return this.playbookNode.id;
