@@ -10,7 +10,10 @@ import { MetaDataScanner } from "./metadata-scanner";
 import { isSymbol } from "./utils/shared.utils";
 
 export class DependenciesScanner {
-  constructor(private container: PrxContainer, private metaDataScanner: MetaDataScanner) {}
+  private metaDataScanner: MetaDataScanner
+  constructor(private container: PrxContainer) {
+      this.metaDataScanner = new MetaDataScanner();
+  }
 
   async scan(moduleDef: Type<any>) {
     await this.scanModules(moduleDef);

@@ -168,7 +168,7 @@ export class MyModule {
 }
 ```
 
-# Available features 31/08/2024
+# Available features 01/10/2024
 
 - Decoraoters system and classes metadata.
 - File store adapters.
@@ -180,16 +180,16 @@ export class MyModule {
 - Pre- Parsing & building tasks.
 - testing tools.
 - Tasks and actions lifecycles
-
-# Testing features from 31/08/2024
-
 - Data accumlations in data pipes engine task worker.
+
+# Testing features from 01/10/2024
+
 - file store services.
 - Task Option Multi-selection value options .
-
-# Missing features from 31/08/2024
-
 - Routing and server.
+
+# Missing features from 01/10/2024
+
 - clarify log and error messages.
 - @Proxtractor/cli
   - create project command.

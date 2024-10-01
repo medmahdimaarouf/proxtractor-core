@@ -1,3 +1,2 @@
-export * from "./router_tree.interface";
-export * from "./route.interface";
-export * from "./router.interface"
+export * from "./route-definition.interface";
+export * from "./route-child-definition.interface";

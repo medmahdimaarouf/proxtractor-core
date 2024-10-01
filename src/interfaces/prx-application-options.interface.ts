@@ -1,3 +1,5 @@
+import { LoggerService } from "../services";
+
 export interface PrxApplicationOptions {
-  port: number;
+  logger?: LoggerService
 }

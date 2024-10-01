@@ -6,14 +6,8 @@ import { Injectable } from "./metadata";
 import { Module } from "./module";
 import { ConsoleLogger } from "../services";
 import { TaskBuilder, TaskTemplate } from "../builder";
+import { Router } from "src/router";
 
-type ClassNodeType = "injectable" | "pipe" | "action" | "task";
-interface ClassNode {
-  metatype: Type<any>;
-  module: InjectionToken;
-  token: InjectionToken;
-  type: ClassNodeType;
-}
 
 export class PrxContainer extends DependencyContainer {
   readonly modules: Map<InjectionToken, Module> = new Map();
@@ -21,6 +15,7 @@ export class PrxContainer extends DependencyContainer {
   readonly globalModules: Map<InjectionToken, Module> = new Map();
   readonly globalInjectables: Map<InjectionToken, ClassDependencyContainer<Injectable>> = new Map();
   readonly internalProviders: Map<InjectionToken, ProviderDependencyContainer> = new Map();
+  readonly router: Router = new Router();
 
   constructor() {
     super(NullDependencyContainerHost);

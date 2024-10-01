@@ -18,6 +18,7 @@ import {
   MODULE_REFLECTION_EXPORTS_KEY,
   MODULE_REFLECTION_IMPORTS_KEY,
   MODULE_REFLECTION_PROVIDERS_KEY,
+  MODULE_REFLECTION_ROUTES_KEY,
   MODULE_WATERMARK,
   ModuleMetaData,
   PIPE_WATERMARK,
@@ -39,6 +40,7 @@ export class MetaDataScanner {
       imports: Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, target) || [],
       exports: Reflect.getMetadata(MODULE_REFLECTION_EXPORTS_KEY, target) || [],
       providers: Reflect.getMetadata(MODULE_REFLECTION_PROVIDERS_KEY, target) || [],
+      routes: Reflect.getMetadata(MODULE_REFLECTION_ROUTES_KEY, target) || [],
     };
   }
 
@@ -59,7 +61,7 @@ export class MetaDataScanner {
       options: Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, target) || Reflect.getOwnMetadata(ACTION_REFLECTOR_OPTIONS_KEY, Action),
       selector: Reflect.getMetadata(DATAPIPE_REFLECTOR_SELECTOR_KEY, target) || [],
       accumulators: Reflect.getMetadata(DATAPIPE_REFLECTOR_ACCUMULATORS_KEY, target) || new Map(),
-      accessorKey:Reflect.getMetadata(DATAPIPE_REFLECTOR_ACCESSOR_KEY,target) || false
+      accessorKey: Reflect.getMetadata(DATAPIPE_REFLECTOR_ACCESSOR_KEY, target) || false
     };
   }
 
