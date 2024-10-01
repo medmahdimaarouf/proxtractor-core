@@ -1,4 +1,4 @@
-import { ClassDependencyContainer } from "src/injector/instance-wrapper";
+import { ClassDependencyContainer } from "../injector/instance-wrapper";
 
 export class Router {
     requests: Map<string, ClassDependencyContainer> = new Map();

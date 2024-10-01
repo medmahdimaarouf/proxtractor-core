@@ -6,7 +6,7 @@ import { Injectable } from "./metadata";
 import { Module } from "./module";
 import { ConsoleLogger } from "../services";
 import { TaskBuilder, TaskTemplate } from "../builder";
-import { Router } from "src/router";
+import { Router } from "../router";
 
 
 export class PrxContainer extends DependencyContainer {

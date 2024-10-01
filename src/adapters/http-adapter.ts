@@ -1,7 +1,7 @@
 import { TaskMetaData } from "@proxtractor/common";
 import *as http from "http";
-import { PrxContainer } from "src/injector";
-import { Router } from "src/router";
+import { PrxContainer } from "../injector";
+import { Router } from "../router";
 
 export interface RouteTaskDefinition {
     metadata: TaskMetaData;

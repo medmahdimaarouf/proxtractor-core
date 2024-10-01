@@ -1,11 +1,11 @@
 import { TaskContext } from "@proxtractor/common";
-import { Module } from "src/injector/module";
+import { Module } from "../injector/module";
 import { uid } from "uid";
 import { TaskTemplate } from "../builder";
 import { ConsoleLogger } from "../services";
 import { TaskContextFactory } from "./task-context-factory";
 import { TaskPlaybookWorker } from "./worker-node";
-import { ClassDependencyContainer } from "src/injector/instance-wrapper";
+import { ClassDependencyContainer } from "../injector/instance-wrapper";
 
 export class TaskWorker {
   id: string;

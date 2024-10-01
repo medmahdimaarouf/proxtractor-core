@@ -1,8 +1,8 @@
 import { ModuleMetaData, ModuleRoutes } from "@proxtractor/common";
-import { Module } from "src/injector";
+import { Module } from "../injector";
 import { PrxContainer } from "../injector/container";
 import { Router } from "./router";
-import { ClassDependencyContainer } from "src/injector/instance-wrapper";
+import { ClassDependencyContainer } from "../injector/instance-wrapper";
 
 export class RoutesResolver {
   constructor(private container: PrxContainer) { }
