@@ -26,13 +26,13 @@ export abstract class PrxApplicationFactory {
           this.logger.log(`Modules initializing...`);
           await container.initializeModules();
           this.logger.log(`Building tasks ...`);
-          await container.buildTasks();
+          await container.buildTemplates();
           this.logger.log(`Resolving routes ...`);
           await routesResolver.resolveRoutes();
           resolve(container);
         },
         (err) => this.logger.error(err),
-        true
+        false
       );
     });
   }

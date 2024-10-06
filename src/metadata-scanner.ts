@@ -40,7 +40,7 @@ export class MetaDataScanner {
       imports: Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, target) || [],
       exports: Reflect.getMetadata(MODULE_REFLECTION_EXPORTS_KEY, target) || [],
       providers: Reflect.getMetadata(MODULE_REFLECTION_PROVIDERS_KEY, target) || [],
-      routes: Reflect.getMetadata(MODULE_REFLECTION_ROUTES_KEY, target) || [],
+      route: Reflect.getMetadata(MODULE_REFLECTION_ROUTES_KEY, target),
     };
   }
 

@@ -1,16 +1,5 @@
-import { ClassDependencyContainer } from "../injector/instance-wrapper";
+import { Route } from "./route";
 
 export class Router {
-    requests: Map<string, ClassDependencyContainer> = new Map();
-    children: Map<string, Router> = new Map();
-
-    addChild(path: string, route: Router): Router {
-        this.children.set(path, route);
-        return route;
-    }
-
-    addRequest(path: string, taskRequest: ClassDependencyContainer): Router {
-        this.requests.set(path, taskRequest)
-        return this;
-    }
+    constructor(private route: Route) { }
 }

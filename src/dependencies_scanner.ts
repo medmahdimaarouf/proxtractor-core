@@ -12,7 +12,7 @@ import { isSymbol } from "./utils/shared.utils";
 export class DependenciesScanner {
   private metaDataScanner: MetaDataScanner
   constructor(private container: PrxContainer) {
-      this.metaDataScanner = new MetaDataScanner();
+    this.metaDataScanner = new MetaDataScanner();
   }
 
   async scan(moduleDef: Type<any>) {
@@ -135,7 +135,7 @@ export class DependenciesScanner {
       if (!token) throw new Error(`Invalid export item inside ${module.metatype.name} : ${_export.toString()}`);
       const container: DependencyContainer | undefined = module.get(token);
       if (container) module.exports.add(token);
-      else if (scope == "public") throw new Error(`Export ${(_export as any).name} is not located from source module ${module.metatype.name}`);
+      else if (scope == "public") throw new Error(`Export ${typeof _export == "string" ? _export : (_export as any).name} is not located from source module ${module.metatype.name}`);
     }
   }
 

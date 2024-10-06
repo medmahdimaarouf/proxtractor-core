@@ -1,3 +1,5 @@
+import * as chalk from 'chalk';
+
 export const INVALID_CLASS_IN_MODULE = (moduleName: any, className: any) => {
   return `Invalid ${module} , unknown class ${className} decoration type `;
 };
@@ -45,3 +47,8 @@ export const INVALID_MODULE_EXPORT_MESSAGE = (moduleName: any, parentModuleName:
 export const INVALID_PROVIDER_MESSAGE = (obj: Object, moduleName: string) => `${String(obj.constructor.name).toString()} is not an @Injectable or a valid provider in module ${moduleName} `;
 
 export const CIRCULAR_MODULE_DEPENDENCY_MESSAGE = (name: string, parent: string) => `Module ${name} is a circular dependency of module ${parent}`;
+
+
+export const TASK_BUILD_EXCEPTION_MESSAGE =  (taskName:string,templatePath:string, moduleName: string,message:String)=>
+`${chalk.redBright(`X Error : failed to build Task ${taskName} in module ${moduleName} :`)} ${message}
+${chalk.blueBright(templatePath)} `;	

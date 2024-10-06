@@ -1,12 +1,13 @@
-import { InjectionToken, ModuleMetaData, Provider, TaskMetaData, Type } from "@proxtractor/common";
+import { InjectionToken, ModuleMetaData, Provider } from "@proxtractor/common";
 import { uid } from "uid";
+import { TaskTemplate } from "../builder";
+import { RuntimeException } from "../errors";
+import { Route } from "../router";
+import { ConsoleLogger } from "../services";
 import { Injector, NullInjector } from "./injector";
 import { ClassDependencyContainer, DependencyContainer, NullDependencyContainerHost, ProviderDependencyContainer } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { Module } from "./module";
-import { ConsoleLogger } from "../services";
-import { TaskBuilder, TaskTemplate } from "../builder";
-import { Router } from "../router";
 
 
 export class PrxContainer extends DependencyContainer {
@@ -15,7 +16,15 @@ export class PrxContainer extends DependencyContainer {
   readonly globalModules: Map<InjectionToken, Module> = new Map();
   readonly globalInjectables: Map<InjectionToken, ClassDependencyContainer<Injectable>> = new Map();
   readonly internalProviders: Map<InjectionToken, ProviderDependencyContainer> = new Map();
-  readonly router: Router = new Router();
+  private _router: Route | undefined = undefined;
+
+  get router(): Route {
+    return this._router!;
+  }
+
+  set router(router: Route) {
+    this._router = this._router || router;
+  }
 
   constructor() {
     super(NullDependencyContainerHost);
@@ -98,31 +107,21 @@ export class PrxContainer extends DependencyContainer {
     return undefined;
   }
 
-  async buildTasks(): Promise<Map<string, TaskTemplate>> {
-    let hasError: boolean = false;
-    const logger: ConsoleLogger = new ConsoleLogger();
-    const taskTemplates: Map<string, TaskTemplate> = new Map();
-    for await (let module of this.getModules({ global: false })) {
-      for await (const task of module.tasks.values()) {
-        const taskBuilder: TaskBuilder = new TaskBuilder(task.host as Module);
-        const templatePath: string = (task.metadata as TaskMetaData).template;
-        if (taskTemplates.has(templatePath)) continue;
-        await taskBuilder.build(
-          task.metadata as TaskMetaData,
-          (template) => {
-            taskTemplates.set(templatePath, template);
-          },
-          (error) => {
-            hasError = true;
-            logger.error(`${error.message}
-            Task ${templatePath}`);
-          }
-        );
+  async buildTemplates(): Promise<Map<string, TaskTemplate>> {
+    return new Promise<Map<string, TaskTemplate>>(async (resolve, reject) => {
+      let hasError: boolean = false;
+      const taskTemplates: Map<string, TaskTemplate> = new Map();
+      for await (let module of this.getModules({ global: false })) {
+        await module.buildTasks(template => {
+          taskTemplates.set(template.path, template);
+        },(error: RuntimeException) => {
+          hasError = true;
+          console.log(error.message)
+        })
       }
-
-      if (hasError) throw new Error(`Failed to build tasks `);
-    }
-    return taskTemplates;
+      if (hasError) reject(new Error(`Failed to build tasks `));
+      else resolve(taskTemplates);
+    })
   }
 
   /*

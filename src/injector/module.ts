@@ -7,6 +7,9 @@ import { Injector, NULL_INJECTOR, NullInjector } from "./injector";
 import { ClassDependencyContainer, DependencyContainer, NULL_DEPENDENCY_CONTAINER, ProviderDependencyContainer } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { ClassProvider, ExistingProvider } from "./provider";
+import { TaskBuilder, TaskTemplate } from "../builder";
+import { Observable } from "rxjs";
+import { TaskBuildException } from "../errors";
 
 export type ModuleStatus = "partial" | "completed";
 
@@ -26,6 +29,8 @@ export class Module extends ClassDependencyContainer<any> {
   private _token: InjectionToken;
   private _status: ModuleStatus;
   public exposeStatus: ModuleStatus = "partial";
+
+  private readonly tasksTemplates: Map<InjectionToken, TaskTemplate> = new Map();
   private readonly internalProviders: Array<InjectionToken> = [Injector, Engine];
   constructor(metaData: ModuleMetaData, host?: DependencyContainer) {
     super(metaData, host);
@@ -101,6 +106,8 @@ export class Module extends ClassDependencyContainer<any> {
     return this._imports;
   }
 
+
+
   public getProvider(token: InjectionToken): ProviderDependencyContainer | undefined {
     return this.providers.get(token);
   }
@@ -127,6 +134,10 @@ export class Module extends ClassDependencyContainer<any> {
 
   public getModuleImportByMetatype(metatype: Type<any>): Module | undefined {
     return Array.from(this.imports.values()).find((m) => m.metatype === metatype);
+  }
+
+  public getTaskTemplate(token: InjectionToken): TaskTemplate {
+    return this.tasksTemplates.get(token)!;
   }
 
   public addInjectable(metaData: InjectableMetaData): InjectionToken {
@@ -184,6 +195,23 @@ export class Module extends ClassDependencyContainer<any> {
     const instance: any = this.injector.resolve({ scope: Scope.DEFAULT });
     if (!!instance.init) {
       return (instance as InitializableModule).init(...this.injector.resolveMethodArgs("init"));
+    }
+  }
+
+  public async buildTasks(success: (template: TaskTemplate) => void, onError?: (e: TaskBuildException) => void) {
+    for await (const taskConainer of Array.from(this.tasks.values()).filter(t=>t.host == this)) {
+      const taskBuilder: TaskBuilder = new TaskBuilder(taskConainer.host as Module);
+      const taskMetaData: TaskMetaData = (taskConainer.metadata as TaskMetaData);
+      await taskBuilder.build(
+        taskMetaData,
+        (template) => {
+          this.tasksTemplates.set(taskMetaData.ctr, template);
+          success(template);
+        },
+        (error) => {
+         if(onError)  onError(new TaskBuildException(taskMetaData.ctr.name, taskMetaData.template, this.name, error.message));
+        }
+      );
     }
   }
 
