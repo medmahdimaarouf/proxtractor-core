@@ -3,11 +3,20 @@ import { ClassDependencyContainer } from "../injector/instance-wrapper";
 import { uid } from "uid";
 import { TaskPlaybookNode, TaskTemplate } from "../builder";
 import { ConsoleLogger } from "../services";
+import { Subject } from "rxjs";
+import { WorkerNode } from "./interfaces/worker-node.interface";
+import { TaskWorkerEvent } from "./interfaces/task-worker-event.interface";
+import { TaskWorkereEventType } from "./interfaces/worker-event-type.interface";
 
-export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
+export abstract class AbstractWorkerNode<T = any> extends Set<TaskPlaybookNode> implements WorkerNode<T> {
   logger: ConsoleLogger = new ConsoleLogger();
   instance: T;
   workingIndex: number = 0;
+  private _id: string;
+
+  public get id(): string {
+    return this._id;
+  }
 
   get label(): string {
     return new String(this.playbookNode.bindings.get("label")?.value || this.playbookNode.dependency.metadata.ctr.name).toString();
@@ -16,8 +25,9 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
     return this.playbookNode.id;
   }
 
-  constructor(protected playbookNode: TaskPlaybookNode, protected parent?: WorkerNode) {
+  constructor(protected playbookNode: TaskPlaybookNode, protected parent?: AbstractWorkerNode) {
     super();
+    this._id = uid();
     playbookNode.children.forEach((child) => this.add(child));
   }
   abstract run(context: TaskContext): Promise<TaskContext>;
@@ -27,7 +37,7 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
       let stop = false;
       for await (let playBookNode of this) {
         if (stop) break;
-        let workerNode: WorkerNode;
+        let workerNode: AbstractWorkerNode;
         switch (playBookNode.type) {
           case "action":
             workerNode = new WorkerActionNode(playBookNode, this);
@@ -53,7 +63,7 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
 
   createInstance(): void {
     this.instance = this.playbookNode.dependency.injector.resolve({ scope: Scope.REQUEST });
-    for (const  nodeArg of this.playbookNode.bindings.values()) {
+    for (const nodeArg of this.playbookNode.bindings.values()) {
       this.instance[nodeArg.property] = nodeArg.value;
     }
   }
@@ -68,7 +78,7 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
   }
 
   public firstParentDataPipe(playbookId?: string): WorkerDataPipeNode | undefined {
-    let parent: WorkerNode | undefined = this.parent;
+    let parent: AbstractWorkerNode | undefined = this.parent;
     while (parent) {
       if (parent instanceof WorkerDataPipeNode) {
         if (playbookId && parent.playbookNodeId === playbookId) return parent;
@@ -78,9 +88,9 @@ export abstract class WorkerNode<T = any> extends Set<TaskPlaybookNode> {
     }
     return undefined;
   }
+ 
 }
-
-export class WorkerActionNode extends WorkerNode<Action | DataPipeAction<IDataModel>> {
+export class WorkerActionNode extends AbstractWorkerNode<Action | DataPipeAction<IDataModel>> {
   run(context: TaskContext): Promise<TaskContext> {
     return new Promise(async (resolve, reject) => {
       this.logger.log(`Running action '${this.label}' ...`);
@@ -118,7 +128,7 @@ export class WorkerActionNode extends WorkerNode<Action | DataPipeAction<IDataMo
   }
 }
 
-export class WorkerDataPipeNode extends WorkerNode<DataPipe<IDataModel>> {
+export class WorkerDataPipeNode extends AbstractWorkerNode<DataPipe<IDataModel>> {
   async run(context: TaskContext): Promise<TaskContext> {
     this.init();
     this.logger.log(`Running datapipe '${this.label}' ...`);

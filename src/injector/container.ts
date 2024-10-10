@@ -2,7 +2,7 @@ import { InjectionToken, ModuleMetaData, Provider } from "@proxtractor/common";
 import { uid } from "uid";
 import { TaskTemplate } from "../builder";
 import { RuntimeException } from "../errors";
-import { Route } from "../router";
+import { Route, Router } from "../router";
 import { ConsoleLogger } from "../services";
 import { Injector, NullInjector } from "./injector";
 import { ClassDependencyContainer, DependencyContainer, NullDependencyContainerHost, ProviderDependencyContainer } from "./instance-wrapper";
@@ -16,13 +16,13 @@ export class PrxContainer extends DependencyContainer {
   readonly globalModules: Map<InjectionToken, Module> = new Map();
   readonly globalInjectables: Map<InjectionToken, ClassDependencyContainer<Injectable>> = new Map();
   readonly internalProviders: Map<InjectionToken, ProviderDependencyContainer> = new Map();
-  private _router: Route | undefined = undefined;
+  private _router: Router | undefined = undefined;
 
-  get router(): Route {
+  get router(): Router {
     return this._router!;
   }
 
-  set router(router: Route) {
+  set router(router: Router) {
     this._router = this._router || router;
   }
 

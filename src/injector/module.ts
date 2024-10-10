@@ -1,15 +1,15 @@
 import { Action, ActionMetaData, DataPipe, DataPipeMetaData, FactoryProvider, IDataModel, InitializableModule, InjectableMetaData, ModuleMetaData, Provider, Scope, TaskMetaData, Type, ValueProvider } from "@proxtractor/common";
+import { TaskBuilder, TaskTemplate } from "../builder";
+import { TaskBuildException } from "../errors";
 import { UuidFactory } from "../inspector/uuid-factory";
+import { Router } from "../router";
 import { randomStringGenerator } from "../utils/random-string-generator.util";
-import { Engine } from "./../engine/engine";
+import { Engine } from "./../engine";
 import { InjectionToken } from "./injection_token";
 import { Injector, NULL_INJECTOR, NullInjector } from "./injector";
 import { ClassDependencyContainer, DependencyContainer, NULL_DEPENDENCY_CONTAINER, ProviderDependencyContainer } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { ClassProvider, ExistingProvider } from "./provider";
-import { TaskBuilder, TaskTemplate } from "../builder";
-import { Observable } from "rxjs";
-import { TaskBuildException } from "../errors";
 
 export type ModuleStatus = "partial" | "completed";
 
@@ -24,14 +24,14 @@ export class Module extends ClassDependencyContainer<any> {
   private readonly _imports = new Map<InjectionToken, Module>();
   private readonly _exports = new Set<InjectionToken>();
 
+  private _token: InjectionToken;
   private _distance = 0;
   private _isGlobal = false;
-  private _token: InjectionToken;
   private _status: ModuleStatus;
   public exposeStatus: ModuleStatus = "partial";
 
   private readonly tasksTemplates: Map<InjectionToken, TaskTemplate> = new Map();
-  private readonly internalProviders: Array<InjectionToken> = [Injector, Engine];
+  private readonly internalProviders: Array<InjectionToken> = [Injector, Engine, Router];
   constructor(metaData: ModuleMetaData, host?: DependencyContainer) {
     super(metaData, host);
     this._id = this.generateUuid();
@@ -199,7 +199,7 @@ export class Module extends ClassDependencyContainer<any> {
   }
 
   public async buildTasks(success: (template: TaskTemplate) => void, onError?: (e: TaskBuildException) => void) {
-    for await (const taskConainer of Array.from(this.tasks.values()).filter(t=>t.host == this)) {
+    for await (const taskConainer of Array.from(this.tasks.values()).filter(t => t.host == this)) {
       const taskBuilder: TaskBuilder = new TaskBuilder(taskConainer.host as Module);
       const taskMetaData: TaskMetaData = (taskConainer.metadata as TaskMetaData);
       await taskBuilder.build(
@@ -209,7 +209,7 @@ export class Module extends ClassDependencyContainer<any> {
           success(template);
         },
         (error) => {
-         if(onError)  onError(new TaskBuildException(taskMetaData.ctr.name, taskMetaData.template, this.name, error.message));
+          if (onError) onError(new TaskBuildException(taskMetaData.ctr.name, taskMetaData.template, this.name, error.message));
         }
       );
     }
@@ -276,6 +276,7 @@ export class Module extends ClassDependencyContainer<any> {
   private registerInternalProviders() {
     this.providers.set(Injector, new ProviderDependencyContainer({ provide: Injector, useValue: this.injector }));
     this.providers.set(Engine, new ProviderDependencyContainer({ provide: Engine, useValue: new Engine(this) }));
+    //this.providers.set(Router, new ProviderDependencyContainer({ provide: Engine, useValue: new Router(this) }));
   }
 
   private isValueProvider(provider: Provider): provider is ValueProvider {

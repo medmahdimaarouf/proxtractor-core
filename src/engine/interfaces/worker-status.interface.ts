@@ -1,7 +1,7 @@
-export enum WorkerNodeStatus {
-  READY,
-  STARTED,
+export enum WorkerStatus {
+  PENDING,
   RUNNING,
-  COMPLETED,
+  IDLE,
+  TERMINATED,
   CRASHED,
 }

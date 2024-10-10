@@ -3,6 +3,7 @@ import { Module } from "../injector";
 import { PrxContainer } from "../injector/container";
 import { Route } from "./route";
 import { ClassDependencyContainer } from "../injector/instance-wrapper";
+import { Router } from "./router";
 
 export class RoutesResolver {
   readonly routesRegisterCache: Map<string, Route> = new Map();
@@ -11,8 +12,8 @@ export class RoutesResolver {
 
   resolveRoutes(): void {
     const rootModule: Module = this.container.getRootModule();
-    const router: Route | undefined = this.resolveModuleRoute(rootModule);
-    if (router) this.container.router = router;
+    const route: Route | undefined = this.resolveModuleRoute(rootModule);
+    if (route) this.container.router = new Router(route);
   }
 
   resolveTaskRoute(route: Route, taskRoute: TaskRoute) {
