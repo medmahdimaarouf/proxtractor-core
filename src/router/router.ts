@@ -54,8 +54,12 @@ export class Router {
         };
     }
 
+    getTaskWorkers(path: string): Array<TaskWorker> {
+        return this.getEngine().getTaskWorkers(this.getTaskContainer(path).metatype);
+    }
+
     getEngine(): Engine {
-        return this.getModule().get(Engine)?.dependency;
+        return this.getModule().injector.resolve({ token: Engine });
     }
 
     async runTask(path: string, options: RunTaskRequestOptions): Promise<TaskWorker> {

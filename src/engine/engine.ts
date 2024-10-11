@@ -5,10 +5,11 @@ import { Module } from "../injector/module";
 import { ConsoleLogger } from "../services";
 import { TaskWorker } from "./task-worker";
 import { WorkersRegister } from "./workers-register";
+import { InjectionToken } from "src/injector";
 
 export class Engine {
   logger: ConsoleLogger = new ConsoleLogger();
-  static workersRegister: WorkersRegister = new WorkersRegister();
+  static readonly workersRegister: WorkersRegister = new WorkersRegister();
 
   constructor(private module: Module) { }
 
@@ -72,5 +73,9 @@ export class Engine {
         resolve(Engine.workersRegister.registerWorker(taskHostModule, metatype, template));
       else reject(new Error(`Task ${metatype.name} build failed .`));
     });
+  }
+
+  getTaskWorkers(token:InjectionToken):Array<TaskWorker> {
+    return Engine.workersRegister.getTaskWorkers(token);
   }
 }
