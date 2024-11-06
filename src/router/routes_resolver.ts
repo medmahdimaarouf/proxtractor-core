@@ -32,7 +32,7 @@ export class RoutesResolver {
 
     if (routeMetaData) {
       moduleRoute = this.registerRoute(routeMetaData, module, parent);
-      for (const route of routeMetaData.tasks) {
+      for (const route of routeMetaData.tasks || []) {
         this.resolveTaskRoute(moduleRoute, route);
       }
     }

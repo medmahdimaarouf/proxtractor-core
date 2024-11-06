@@ -2,9 +2,10 @@ import { Engine, TaskWorker } from "../engine";
 import { ClassDependencyContainer } from "../injector/instance-wrapper";
 import { Module } from "../injector";
 import { TASK_ROUTE_NOTFOUND } from "./errors";
-import { RunTaskRequestOptions, RouterMap, TasksMaps } from "./interfaces";
+import { RunTaskRequestOptions, RouterMap, TasksMaps, Worker } from "./interfaces";
 import { Route } from "./route";
 import { Task } from "./interfaces/task.interface";
+import { DataSet, DataSetAdapter } from "@proxtractor/common";
 
 export class Router {
 
@@ -54,23 +55,41 @@ export class Router {
         };
     }
 
-    getTaskWorkers(path: string): Array<TaskWorker> {
-        return this.getEngine().getTaskWorkers(this.getTaskContainer(path).metatype);
+    getTaskHostModule(path: string): Module {
+        return this.getTaskContainer(path).host as Module;
+    }
+    getTaskDataSetAdapter(path: string): DataSetAdapter<DataSet> | undefined {
+        return this.getTaskHostModule(path).injector.resolve<DataSetAdapter<DataSet>>({ token: DataSetAdapter, optional: true });
+    }
+
+    getTaskWorkers(path: string): Array<Worker> {
+        return this.getEngine().getTaskWorkers(this.getTaskContainer(path).metatype).map(worker => ({
+            id: worker.id,
+            status: worker.status,
+            createdAt: worker.createdAt.getTime()
+        }));
     }
 
     getEngine(): Engine {
         return this.getModule().injector.resolve({ token: Engine });
     }
 
-    async runTask(path: string, options: RunTaskRequestOptions): Promise<TaskWorker> {
+    async runTask(path: string, options: RunTaskRequestOptions): Promise<Worker> {
         const taskDependency: ClassDependencyContainer | undefined = this.route.findTask(path);
         if (!taskDependency) throw new Error(TASK_ROUTE_NOTFOUND(path));
         else {
-            return this.getEngine().buildTaskWorker(taskDependency.metatype, options);
+            return new Promise<Worker>((resolve, reject) => {
+                this.getEngine().buildTaskWorker(taskDependency.metatype, options).then(worker => {
+                    worker.start();
+                    resolve ({
+                        id: worker.id,
+                        status: worker.status,
+                        createdAt: worker.createdAt.getTime(),
+                    });
+                }).catch(reject)
+            });
         }
     }
-
-
 
     private getTaskContainer(path: string): ClassDependencyContainer {
         return this.route.tasks.get(path)!;

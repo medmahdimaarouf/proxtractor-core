@@ -1,19 +1,25 @@
+import { TaskTemplate } from "../builder";
 import { InjectionToken, Module } from "../injector";
 import { TaskWorker } from "./task-worker";
-import { TaskTemplate } from "../builder";
-import { Type } from "@proxtractor/common";
+
 export type WorkerRegisterEvent = "registred" | "terminated" | "stoped";
+
 export class WorkersRegister {
-    private static readonly workers: Map<InjectionToken, TaskWorker> = new Map();
+    private static readonly workers: Map<InjectionToken, Array<TaskWorker>> = new Map();
 
     registerWorker(module: Module, token: InjectionToken, template?: TaskTemplate): TaskWorker {
         const taskTemplate: TaskTemplate = template || module.getTaskTemplate(token);
         const taskWorker: TaskWorker = new TaskWorker(module, taskTemplate);
-        WorkersRegister.workers.set(token, taskWorker);
+        let taskWorkers:Array<TaskWorker> | undefined = WorkersRegister.workers.get(token);
+        if(!taskWorkers) {
+            taskWorkers = [];
+            WorkersRegister.workers.set(token, taskWorkers);
+        }
+        taskWorkers.push(taskWorker);
         return taskWorker;
     }
 
     getTaskWorkers(token: InjectionToken): Array<TaskWorker> {
-        return Array.from(WorkersRegister.workers.entries()).filter((e) => e[0] === token).map(e => e[1]);
+        return  WorkersRegister.workers.get(token) || [];
     }
 }

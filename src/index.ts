@@ -8,7 +8,8 @@ export * from "./interfaces";
 export * from "./router";
 export * from "./prx-application";
 export * from "./prx-static";
-export * from "./application-factory"
+export * from "./application-factory";
+export * from "./services";
 //export * from "./storage";
 export * from "./utils";
 //export * from "./inspector";

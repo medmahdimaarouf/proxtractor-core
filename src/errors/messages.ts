@@ -52,3 +52,7 @@ export const CIRCULAR_MODULE_DEPENDENCY_MESSAGE = (name: string, parent: string)
 export const TASK_BUILD_EXCEPTION_MESSAGE =  (taskName:string,templatePath:string, moduleName: string,message:String)=>
 `${chalk.redBright(`X Error : failed to build Task ${taskName} in module ${moduleName} :`)} ${message}
 ${chalk.blueBright(templatePath)} `;	
+
+
+export const INVALID_RESSOURCE_NAME_EXCEPTION_MESSAGE =  (ressourceName:string,ressourcePath:string)=>
+`${chalk.redBright(`X Error : failed to load ressource '${ressourceName}' in path ${ressourcePath} :`)} file ${ressourceName} is not found`;	

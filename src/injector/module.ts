@@ -1,4 +1,4 @@
-import { Action, ActionMetaData, DataPipe, DataPipeMetaData, FactoryProvider, IDataModel, InitializableModule, InjectableMetaData, ModuleMetaData, Provider, Scope, TaskMetaData, Type, ValueProvider } from "@proxtractor/common";
+import { Action, ActionMetaData, DataPipe, DataPipeMetaData, FactoryProvider, IDataModel, InitializableModule, InjectableMetaData, ModuleMetaData, Provider, RESSOURCES_PATH_PROVIDER_TOKEN, Scope, TaskMetaData, Type, ValueProvider } from "@proxtractor/common";
 import { TaskBuilder, TaskTemplate } from "../builder";
 import { TaskBuildException } from "../errors";
 import { UuidFactory } from "../inspector/uuid-factory";
@@ -10,6 +10,7 @@ import { Injector, NULL_INJECTOR, NullInjector } from "./injector";
 import { ClassDependencyContainer, DependencyContainer, NULL_DEPENDENCY_CONTAINER, ProviderDependencyContainer } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { ClassProvider, ExistingProvider } from "./provider";
+import { RessourcesLoaderService } from "../services";
 
 export type ModuleStatus = "partial" | "completed";
 
@@ -31,7 +32,7 @@ export class Module extends ClassDependencyContainer<any> {
   public exposeStatus: ModuleStatus = "partial";
 
   private readonly tasksTemplates: Map<InjectionToken, TaskTemplate> = new Map();
-  private readonly internalProviders: Array<InjectionToken> = [Injector, Engine, Router];
+  private readonly internalProviders: Array<InjectionToken> = [Injector, Engine, RessourcesLoaderService, RESSOURCES_PATH_PROVIDER_TOKEN, Router];
   constructor(metaData: ModuleMetaData, host?: DependencyContainer) {
     super(metaData, host);
     this._id = this.generateUuid();
@@ -274,8 +275,32 @@ export class Module extends ClassDependencyContainer<any> {
   }
 
   private registerInternalProviders() {
-    this.providers.set(Injector, new ProviderDependencyContainer({ provide: Injector, useValue: this.injector }));
-    this.providers.set(Engine, new ProviderDependencyContainer({ provide: Engine, useValue: new Engine(this) }));
+    this.addValueProvider({
+      provide: Injector,
+      useValue: this.injector,
+    });
+
+    this.addValueProvider({
+      provide: RESSOURCES_PATH_PROVIDER_TOKEN,
+      useValue: './ressources'
+    });
+
+    this.addInjectable({
+      ctr: RessourcesLoaderService,
+      type: 'injectable',
+      host: '',
+      injects: {
+        constructor: new Map(),
+        properties: new Map(),
+      }
+    });
+    this.addValueProvider({
+      provide: Engine,
+      useValue: new Engine(this),
+    })
+    //this.providers.set(Injector, new ProviderDependencyContainer({ provide: Injector, useValue: this.injector }));
+    // this.providers.set(Engine, new ProviderDependencyContainer({ provide: Engine, useValue: new Engine(this) }));
+    //this.providers.set(RessourcesLoaderService, new ProviderDependencyContainer({ provide: Engine, useValue: new RessourcesLoaderService() }));
     //this.providers.set(Router, new ProviderDependencyContainer({ provide: Engine, useValue: new Router(this) }));
   }
 

@@ -20,6 +20,7 @@ export class TaskWorker {
   logger: ConsoleLogger = new ConsoleLogger();
   contextFactory: TaskContextFactory = new TaskContextFactory();
 
+  createdAt: Date = new Date();
   protected subject: Subject<PrxWorkerEvent<any>> = new Subject();
 
   constructor(private hostModule: Module, private template: TaskTemplate) {

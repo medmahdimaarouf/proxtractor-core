@@ -5,7 +5,7 @@ import { Module } from "../injector/module";
 import { ConsoleLogger } from "../services";
 import { TaskWorker } from "./task-worker";
 import { WorkersRegister } from "./workers-register";
-import { InjectionToken } from "src/injector";
+import { InjectionToken } from "../injector";
 
 export class Engine {
   logger: ConsoleLogger = new ConsoleLogger();
