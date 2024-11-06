@@ -168,7 +168,7 @@ export class MyModule {
 }
 ```
 
-# Available features 01/10/2024
+# Available features 11/10/2024
 
 - Decoraoters system and classes metadata.
 - File store adapters.
@@ -181,18 +181,18 @@ export class MyModule {
 - testing tools.
 - Tasks and actions lifecycles
 - Data accumlations in data pipes engine task worker.
-
-# Testing features from 01/10/2024
+- Routing and server.
+  
+# Testing features from 11/10/2024
 
 - file store services.
 - Task Option Multi-selection value options .
-- Routing and server.
-
-# Missing features from 01/10/2024
-
 - clarify log and error messages.
+
+# Missing features from 11/10/2024
+
 - @Proxtractor/cli
-  - create project command.
-  - build & run project command.
-  - generate project components .
-  - add/install project dependencies.
+  - create project command. ( prx new ... )
+  - build & run project command. ( prx build & prx start ....)
+  - generate project components . ( prx generate(g) pipe(p) | action(a) | task(t) .... )
+  - add/install project dependencies. ( prx add ... )
