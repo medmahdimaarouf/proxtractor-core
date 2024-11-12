@@ -1,7 +1,5 @@
-import { TaskMetaData } from "@proxtractor/common";
-import *as http from "http";
+import * as http from "http";
 import { PrxContainer } from "../injector";
-import { Route } from "../router";
 
 
 

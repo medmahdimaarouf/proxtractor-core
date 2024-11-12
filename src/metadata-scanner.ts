@@ -18,7 +18,7 @@ import {
   MODULE_REFLECTION_EXPORTS_KEY,
   MODULE_REFLECTION_IMPORTS_KEY,
   MODULE_REFLECTION_PROVIDERS_KEY,
-  MODULE_REFLECTION_ROUTES_KEY,
+  MODULE_REFLECTION_ROUTER_KEY,
   MODULE_WATERMARK,
   ModuleMetaData,
   PIPE_WATERMARK,
@@ -40,7 +40,7 @@ export class MetaDataScanner {
       imports: Reflect.getMetadata(MODULE_REFLECTION_IMPORTS_KEY, target) || [],
       exports: Reflect.getMetadata(MODULE_REFLECTION_EXPORTS_KEY, target) || [],
       providers: Reflect.getMetadata(MODULE_REFLECTION_PROVIDERS_KEY, target) || [],
-      route: Reflect.getMetadata(MODULE_REFLECTION_ROUTES_KEY, target),
+      router: Reflect.getMetadata(MODULE_REFLECTION_ROUTER_KEY, target),
     };
   }
 

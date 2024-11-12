@@ -1,15 +1,12 @@
-import { Action, ActionObservable, DataPipe, DataPipeAction, DataSet, DataSetAdapter, IDataModel, Inject, KeyValueDataModel, ListDataModel, Option, Scope, TaskContext } from "@proxtractor/common";
-import { ClassDependencyContainer } from "../injector/instance-wrapper";
+import { Action, ActionObservable, DataPipe, DataPipeAction, IDataModel, Scope, TaskContext } from "@proxtractor/common";
 import { uid } from "uid";
 import { TaskPlaybookNode, TaskTemplate } from "../builder";
-import { ConsoleLogger } from "../services";
-import { Subject } from "rxjs";
-import { WorkerNode } from "./interfaces/worker-node.interface";
-import { TaskWorkerEvent } from "./interfaces/task-worker-event.interface";
-import { TaskWorkereEventType } from "./interfaces/worker-event-type.interface";
+import { ClassDependencyContainer } from "../injector/instance-wrapper";
+import { ConsoleLogger, LoggerService } from "../services";
+import { WorkerNode } from "./interfaces";
 
 export abstract class AbstractWorkerNode<T = any> extends Set<TaskPlaybookNode> implements WorkerNode<T> {
-  logger: ConsoleLogger = new ConsoleLogger();
+  logger: LoggerService;
   instance: T;
   workingIndex: number = 0;
   private _id: string;
@@ -28,6 +25,7 @@ export abstract class AbstractWorkerNode<T = any> extends Set<TaskPlaybookNode> 
   constructor(protected playbookNode: TaskPlaybookNode, protected parent?: AbstractWorkerNode) {
     super();
     this._id = uid();
+    this.logger = parent?.logger || new ConsoleLogger();
     playbookNode.children.forEach((child) => this.add(child));
   }
   abstract run(context: TaskContext): Promise<TaskContext>;
@@ -62,7 +60,7 @@ export abstract class AbstractWorkerNode<T = any> extends Set<TaskPlaybookNode> 
   }
 
   createInstance(): void {
-    this.instance = this.playbookNode.dependency.injector.resolve({ scope: Scope.REQUEST });
+    this.instance = this.playbookNode.dependency.injector.resolve({ scope: Scope.REQUEST })!;
     for (const nodeArg of this.playbookNode.bindings.values()) {
       this.instance[nodeArg.property] = nodeArg.value;
     }
@@ -88,7 +86,7 @@ export abstract class AbstractWorkerNode<T = any> extends Set<TaskPlaybookNode> 
     }
     return undefined;
   }
- 
+
 }
 export class WorkerActionNode extends AbstractWorkerNode<Action | DataPipeAction<IDataModel>> {
   run(context: TaskContext): Promise<TaskContext> {
@@ -156,7 +154,7 @@ export class WorkerDataPipeNode extends AbstractWorkerNode<DataPipe<IDataModel>>
 }
 
 export class TaskPlaybookWorker extends WorkerDataPipeNode {
-  constructor(container: ClassDependencyContainer, template: TaskTemplate) {
+  constructor(container: ClassDependencyContainer, template: TaskTemplate, logger: LoggerService) {
     super({
       id: uid(),
       dependency: container,
@@ -164,5 +162,6 @@ export class TaskPlaybookWorker extends WorkerDataPipeNode {
       children: template.playbook,
       type: "datapipe",
     });
+    this.logger = logger
   }
 }

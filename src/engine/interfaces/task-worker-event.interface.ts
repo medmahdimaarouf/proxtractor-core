@@ -1,7 +1,9 @@
 import { TaskWorker } from "../task-worker";
 import { TaskWorkerNode } from "../task-worker-node";
-import { PrxEventType, TaskNodeEventType, TaskWorkereEventType } from "./worker-event-type.interface";
 
+export type TaskNodeEventType = "error";
+export type TaskWorkereEventType = "init" | "start" | "run" | "stop" | "crashed" | "idle" | "terminate";
+export type PrxEventType = TaskNodeEventType | TaskWorkereEventType;
 
 export interface PrxWorkerEvent<T extends (TaskWorker | TaskWorkerNode), D = any> {
     type: PrxEventType;

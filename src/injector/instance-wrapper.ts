@@ -1,15 +1,20 @@
 import { InjectionToken, Provider, ReflectiveMetaData, Type } from "@proxtractor/common";
 import { Module } from "./module";
 import { Injector, NULL_INJECTOR, ProviderInjector, ReflectiveInjector } from "./injector";
+import { UuidFactory } from "../inspector/uuid-factory";
 
 export type DependencyType = "provider" | "injectable" | "action" | "datapipe" | "task";
 
 export abstract class DependencyContainer<T = any> {
+  private readonly uuid: string;
   host: DependencyContainer;
   dependencies: Map<InjectionToken, DependencyContainer> = new Map();
   values: Map<InjectionToken, any> = new Map();
 
+  get id(): string { return this.uuid; }
+
   constructor(public dependency: T, host?: DependencyContainer) {
+    this.uuid = UuidFactory.get();
     this.host = host || NULL_DEPENDENCY_CONTAINER;
   }
   abstract get injector(): Injector<DependencyContainer>;
@@ -66,6 +71,7 @@ export class ProviderDependencyContainer extends DependencyContainer<Provider> {
 }
 
 export class NullDependencyContainerHost extends DependencyContainer {
+
   get injector(): Injector<DependencyContainer> {
     throw new Error("Null injector found");
   }

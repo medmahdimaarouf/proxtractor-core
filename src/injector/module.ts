@@ -3,6 +3,7 @@ import { TaskBuilder, TaskTemplate } from "../builder";
 import { TaskBuildException } from "../errors";
 import { UuidFactory } from "../inspector/uuid-factory";
 import { Router } from "../router";
+import { RessourcesLoaderService } from "../services";
 import { randomStringGenerator } from "../utils/random-string-generator.util";
 import { Engine } from "./../engine";
 import { InjectionToken } from "./injection_token";
@@ -10,7 +11,6 @@ import { Injector, NULL_INJECTOR, NullInjector } from "./injector";
 import { ClassDependencyContainer, DependencyContainer, NULL_DEPENDENCY_CONTAINER, ProviderDependencyContainer } from "./instance-wrapper";
 import { Injectable } from "./metadata";
 import { ClassProvider, ExistingProvider } from "./provider";
-import { RessourcesLoaderService } from "../services";
 
 export type ModuleStatus = "partial" | "completed";
 
@@ -40,7 +40,7 @@ export class Module extends ClassDependencyContainer<any> {
     this.calculateDistance();
   }
 
-  get id(): string {
+  override get id(): string {
     return this._id;
   }
 

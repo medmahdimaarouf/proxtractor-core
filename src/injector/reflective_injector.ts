@@ -9,7 +9,7 @@ export class ReflectiveInjector extends Injector<ClassDependencyContainer<any>> 
     super(container);
   }
 
-  resolve<T>(options?: { token?: InjectionToken<T>; scope?: Scope; optional?: boolean }): T {
+  resolve<T>(options?: { token?: InjectionToken<T>; scope?: Scope; optional?: boolean }): T | null {
     if (!options?.token) {
       if (options?.scope == Scope.REQUEST) return this.createInstance();
       else {
@@ -18,7 +18,10 @@ export class ReflectiveInjector extends Injector<ClassDependencyContainer<any>> 
       }
     }
     const injector: Injector<DependencyContainer> = this.container.getInjector(options.token);
-    if (injector === NULL_INJECTOR && !options.optional) throw new Error(`Null injector found for ${(options.token as Type<any>).name || options.token.toString()} in ${(this.container.host as Module).name}`);
+    if (injector === NULL_INJECTOR) {
+      if (options.optional) return null;
+      else throw new Error(`Null injector found for ${(options.token as Type<any>).name || options.token.toString()} in ${(this.container.host as Module).name}`);
+    }
     else return injector.resolve({ scope: options.scope, optional: options.optional });
   }
 
@@ -31,10 +34,10 @@ export class ReflectiveInjector extends Injector<ClassDependencyContainer<any>> 
       const injectParam: InjectMetaData | undefined = injectedParams.get(index);
       return !!injectParam
         ? this.resolve({
-            token: injectParam.token,
-            scope: injectParam.scope?.scope,
-            optional: injectParam.scope?.optional || (injectParam.scope?.skipSelf && paramType === _class),
-          })
+          token: injectParam.token,
+          scope: injectParam.scope?.scope,
+          optional: injectParam.scope?.optional || (injectParam.scope?.skipSelf && paramType === _class),
+        })
         : this.resolve({ token: paramType });
     });
 
@@ -56,10 +59,10 @@ export class ReflectiveInjector extends Injector<ClassDependencyContainer<any>> 
       const injectParam: InjectMetaData | undefined = injectedParams.get(index);
       return !!injectParam
         ? this.resolve({
-            token: injectParam.token,
-            scope: injectParam.scope?.scope,
-            optional: injectParam.scope?.optional,
-          })
+          token: injectParam.token,
+          scope: injectParam.scope?.scope,
+          optional: injectParam.scope?.optional,
+        })
         : this.resolve({ token: paramType });
     });
   }

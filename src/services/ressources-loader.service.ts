@@ -1,4 +1,4 @@
-import { DEFAULT_RESSOURCES_PATH, Inject, PrxInjectable, RESSOURCES_PATH_PROVIDER_TOKEN } from "@proxtractor/common";
+import { Inject, PrxInjectable, RESSOURCES_PATH_PROVIDER_TOKEN } from "@proxtractor/common";
 import * as fs from "fs";
 import join from "path";
 import { InvalidRessourceNameException } from "../errors";

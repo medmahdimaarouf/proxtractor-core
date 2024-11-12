@@ -1,8 +1,8 @@
 import { TaskContext } from "@proxtractor/common";
-import { ConsoleLogger } from "../../services";
+import { ConsoleLogger, LoggerService } from "../../services";
 
 export interface WorkerNode<T = any> {
-    logger: ConsoleLogger;
+    logger: LoggerService;
     instance: T;
     workingIndex: number;
     get id(): string;

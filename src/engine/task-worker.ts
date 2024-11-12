@@ -1,13 +1,12 @@
-import { TaskContext } from "@proxtractor/common";
+import { DataSet, DataSetAdapter, Scope, TaskContext } from "@proxtractor/common";
+import * as os from "os";
 import { Subject } from "rxjs";
 import { uid } from "uid";
 import { TaskTemplate } from "../builder";
 import { ClassDependencyContainer } from "../injector/instance-wrapper";
 import { Module } from "../injector/module";
-import { ConsoleLogger } from "../services";
-import { WorkerStatus } from "./interfaces";
-import { PrxWorkerEvent } from "./interfaces/task-worker-event.interface";
-import { PrxEventType } from "./interfaces/worker-event-type.interface";
+import { ConsoleLogger, LoggerService } from "../services";
+import { PrxEventType, PrxWorkerEvent, WorkerOptions, WorkerStatus } from "./interfaces";
 import { TaskContextFactory } from "./task-context-factory";
 import { TaskPlaybookWorker } from "./worker-node";
 import { WorkerPerfermance } from "./wroker-perfermance";
@@ -16,28 +15,39 @@ export class TaskWorker {
   id: string;
   status: WorkerStatus = WorkerStatus.PENDING;
   perfermace: WorkerPerfermance = new WorkerPerfermance();
-
-  logger: ConsoleLogger = new ConsoleLogger();
   contextFactory: TaskContextFactory = new TaskContextFactory();
-
   createdAt: Date = new Date();
+  user: {
+    username: string;
+    id: string;
+  };
+
+  logger: LoggerService;
+
+  get hostModule(): Module {
+    return this.container.host as Module;
+  }
+
+  get dataSetAdapter(): DataSetAdapter<DataSet> | null {
+    return this.hostModule.injector.resolve({ token: DataSetAdapter, optional: true, scope: Scope.DEFAULT }) || null;
+  }
+
   protected subject: Subject<PrxWorkerEvent<any>> = new Subject();
 
-  constructor(private hostModule: Module, private template: TaskTemplate) {
+  constructor(public readonly container: ClassDependencyContainer, public readonly template: TaskTemplate, options?: WorkerOptions) {
     this.id = uid(6);
+    this.user = { id: os.userInfo().uid.toString(), username: os.userInfo().username };
+    this.logger = options?.logger || new ConsoleLogger();
   }
 
   stop(): void {
-    throw new Error("method not implemented");
     this.subject.next({ type: 'stop', data: null, target: this })
   }
   idle(): void {
-    throw new Error("method not implemented");
     this.status = WorkerStatus.PENDING;
     this.subject.next({ type: 'idle', data: null, target: this });
   }
   terminate(): void {
-    throw new Error("method not implemented");
     this.status = WorkerStatus.TERMINATED;
     this.subject.next({ type: 'terminate', data: null, target: this });
     this.subject.complete();
@@ -50,19 +60,24 @@ export class TaskWorker {
     else {
       this.perfermace.startTiming()
       this.status = WorkerStatus.RUNNING;
+      this.logger.log(`Running task ${this.template.metadata.get("title")}.`);
       this.subject.next({ type: 'start', data: context, target: this })
-      const taskPlaybookWorker: TaskPlaybookWorker = new TaskPlaybookWorker(taskDataPipeContainer, this.template);
+      const taskPlaybookWorker: TaskPlaybookWorker = new TaskPlaybookWorker(taskDataPipeContainer, this.template, this.logger);
       return new Promise(async (resolve, reject) => {
+        //const instance = this.
+        // apply task lifecycles.
         return await taskPlaybookWorker.run(context).then(context => {
           this.perfermace.endTiming();
           this.status = WorkerStatus.TERMINATED;
           this.subject.next({ type: 'terminate', data: context, target: this });
           this.subject.complete();
+          this.logger.log(`Task ${this.template.metadata.get("title")} has been completed .`);
           resolve(context);
         }, error => {
           this.perfermace.endTiming();
           this.status = WorkerStatus.CRASHED;
           this.subject.next({ type: 'crashed', data: error, target: this });
+          this.logger.log(`Task ${this.template.metadata.get("title")} has been failed .`);
           this.subject.complete();
           reject(error);
         });

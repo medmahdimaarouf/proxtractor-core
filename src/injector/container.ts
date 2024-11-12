@@ -2,8 +2,7 @@ import { InjectionToken, ModuleMetaData, Provider } from "@proxtractor/common";
 import { uid } from "uid";
 import { TaskTemplate } from "../builder";
 import { RuntimeException } from "../errors";
-import { Route, Router } from "../router";
-import { ConsoleLogger } from "../services";
+import { Router } from "../router";
 import { Injector, NullInjector } from "./injector";
 import { ClassDependencyContainer, DependencyContainer, NullDependencyContainerHost, ProviderDependencyContainer } from "./instance-wrapper";
 import { Injectable } from "./metadata";
@@ -116,7 +115,6 @@ export class PrxContainer extends DependencyContainer {
           taskTemplates.set(template.path, template);
         },(error: RuntimeException) => {
           hasError = true;
-          console.log(error.message)
         })
       }
       if (hasError) reject(new Error(`Failed to build tasks `));
