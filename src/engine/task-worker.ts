@@ -1,6 +1,6 @@
 import { DataSet, DataSetAdapter, Scope, TaskContext } from "@proxtractor/common";
 import * as os from "os";
-import { Subject } from "rxjs";
+import { Observable, Subject } from "rxjs";
 import { uid } from "uid";
 import { TaskTemplate } from "../builder";
 import { ClassDependencyContainer } from "../injector/instance-wrapper";
@@ -10,8 +10,9 @@ import { PrxEventType, PrxWorkerEvent, WorkerOptions, WorkerStatus } from "./int
 import { TaskContextFactory } from "./task-context-factory";
 import { TaskPlaybookWorker } from "./worker-node";
 import { WorkerPerfermance } from "./wroker-perfermance";
+import { PrxThread } from "./thread";
 
-export class TaskWorker {
+export class TaskWorker extends PrxThread<TaskContext> {
   id: string;
   status: WorkerStatus = WorkerStatus.PENDING;
   perfermace: WorkerPerfermance = new WorkerPerfermance();
@@ -35,35 +36,16 @@ export class TaskWorker {
   protected subject: Subject<PrxWorkerEvent<any>> = new Subject();
 
   constructor(public readonly container: ClassDependencyContainer, public readonly template: TaskTemplate, options?: WorkerOptions) {
-    this.id = uid(6);
-    this.user = { id: os.userInfo().uid.toString(), username: os.userInfo().username };
-    this.logger = options?.logger || new ConsoleLogger();
-  }
-
-  stop(): void {
-    this.subject.next({ type: 'stop', data: null, target: this })
-  }
-  idle(): void {
-    this.status = WorkerStatus.PENDING;
-    this.subject.next({ type: 'idle', data: null, target: this });
-  }
-  terminate(): void {
-    this.status = WorkerStatus.TERMINATED;
-    this.subject.next({ type: 'terminate', data: null, target: this });
-    this.subject.complete();
-  }
-
-  async start(): Promise<TaskContext> {
-    const context = this.initializeContext();
-    const taskDataPipeContainer: ClassDependencyContainer | undefined = this.hostModule.get("task-data-pipe") as ClassDependencyContainer;
-    if (!taskDataPipeContainer) throw new Error(`Task data pipe not found in your module , please import CommonModule from @proxtractor/common in your task module`);
-    else {
-      this.perfermace.startTiming()
-      this.status = WorkerStatus.RUNNING;
-      this.logger.log(`Running task ${this.template.metadata.get("title")}.`);
-      this.subject.next({ type: 'start', data: context, target: this })
-      const taskPlaybookWorker: TaskPlaybookWorker = new TaskPlaybookWorker(taskDataPipeContainer, this.template, this.logger);
-      return new Promise(async (resolve, reject) => {
+    super(
+      new Promise(async (resolve, reject) => {
+        const context = this.initializeContext();
+        const taskDataPipeContainer: ClassDependencyContainer | undefined = this.hostModule.get("task-data-pipe") as ClassDependencyContainer;
+        if (!taskDataPipeContainer) throw new Error(`Task data pipe not found in your module , please import CommonModule from @proxtractor/common in your task module`);
+        this.perfermace.startTiming()
+        this.status = WorkerStatus.RUNNING;
+        this.logger.log(`Running task ${this.template.metadata.get("title")}.`);
+        this.subject.next({ type: 'start', data: context, target: this })
+        const taskPlaybookWorker: TaskPlaybookWorker = new TaskPlaybookWorker(taskDataPipeContainer, this.template, this.logger);
         //const instance = this.
         // apply task lifecycles.
         return await taskPlaybookWorker.run(context).then(context => {
@@ -82,7 +64,15 @@ export class TaskWorker {
           reject(error);
         });
       })
-    }
+    );
+    this.id = uid(6);
+    this.user = { id: os.userInfo().uid.toString(), username: os.userInfo().username };
+    this.logger = options?.logger || new ConsoleLogger();
+  }
+
+  stop(): void {
+    this.subject.next({ type: 'stop', data: null, target: this });
+    super.stop();
   }
 
   private initializeContext(): TaskContext {

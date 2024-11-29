@@ -7,6 +7,7 @@ import { ConsoleLogger } from "../services";
 import { BuildTaskOptions, WorkerOptions } from "./interfaces";
 import { TaskWorker } from "./task-worker";
 import { WorkerFactory } from "./worker-factory";
+import { Observable } from "rxjs";
 
 export class Engine {
   logger: ConsoleLogger = new ConsoleLogger();
@@ -14,11 +15,10 @@ export class Engine {
   constructor(private module: Module) {
   }
 
-  runTask(token: InjectionToken, options?: WorkerOptions): Promise<TaskContext> {
+  runTask(token: InjectionToken, options?: WorkerOptions): Observable<TaskContext> {
     let taskContainer: ClassDependencyContainer = this.module.getTask(token)!;
     if (!taskContainer) throw new Error(`Could not find task ${(token as Type<any>).name} in module ${this.module.name}`);
-    const worker: TaskWorker = WorkerFactory.bind(taskContainer.host as Module).createTaskWorker(token);
-    return worker.start();
+    return WorkerFactory.bind(taskContainer.host as Module).createTaskWorker(token).start();
   }
 
   createWorker(token: InjectionToken, options?: WorkerOptions): TaskWorker {
@@ -27,7 +27,7 @@ export class Engine {
     return WorkerFactory.bind(taskContainer.host as Module).createTaskWorker(token, options)
   }
 
-  runWorker(id: string, options?: WorkerOptions): Promise<TaskContext> {
+  runWorker(id: string, options?: WorkerOptions): Observable<TaskContext> {
     return WorkerFactory.getWorker(id)!.start();
   }
 
