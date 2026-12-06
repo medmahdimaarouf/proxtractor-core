@@ -2,197 +2,449 @@
     <a href="http://proxtractor.com/" target="blank"><img src="https://res.cloudinary.com/medmahdimaarouf/image/upload/v1725070453/Proxtractor/prx-logo-light.png" width="120" alt="Proxtractor Logo" /></a>
 </p>
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="blank">Node.js</a> RPA framework for building efficient and scalable web services automation applications.</p>
+  # Proxtractor Core
 
-## Description
+A TypeScript core library for the Proxtractor Node.js robotic process automation framework.
 
-Proxtractor cloud for running automated web services
+Proxtractor is designed to build, configure, and execute web service automation tasks using decorators, metadata, dependency injection, XML task templates, pipes, actions, and an execution engine.
 
-The CLI works with [schematics](https://github.com/angular/angular-cli/tree/master/packages/angular_devkit/schematics), and provides built in support from the schematics collection at [@proxtractor/proxtractor-schematics](https://github.com/proxtractor/proxtractor-schematics).
+**Repository:** https://github.com/proxtractor/proxtractor-core  
+**Package:** `@proxtractor/core`  
+**Website:** https://proxtractor.com  
+**License:** MIT
 
-Read more [here](https://docs.proxtractor.com/cli/overview).
+## Overview
+
+`@proxtractor/core` is the main framework module used to define and run Proxtractor applications. It provides the runtime components, decorators, task builder, dependency injection container, routing system, execution engine, metadata inspectors, adapters, services, and utility classes.
+
+The package is intended to work as part of the complete Proxtractor framework, alongside CLI and shared packages such as `@proxtractor/common`.
+
+## Features
+
+- Decorator-based application configuration
+- Modular application architecture
+- Dependency injection container
+- Module, action, pipe, task, and service metadata
+- XML task template parsing and building
+- Task playbook management
+- Action execution engine
+- Data accumulation through pipes
+- Task and action lifecycle support
+- File and data source adapters
+- Routing and HTTP server support
+- Metadata scanners and dependency scanners
+- Configurable application logging
+- RxJS-based action observables
+- XML, JSON, and object serialization utilities
+- TypeScript declarations for the public package API
+- Common framework services and utilities
+
+## Architecture
+
+Proxtractor Core follows a modular, metadata-driven architecture.
+
+```text
+Application Module
+       |
+       v
+Application Factory
+       |
+       v
+Dependencies Scanner
+       |
+       v
+Dependency Injection Container
+       |
+       +--> Modules
+       +--> Providers
+       +--> Actions
+       +--> Pipes
+       +--> Tasks
+       |
+       v
+Task Builder
+       |
+       v
+XML Task Template Parser
+       |
+       v
+Playbook and Data Pipes
+       |
+       v
+Execution Engine
+       |
+       v
+Routes, Services, and Adapters
+```
+
+### Core Components
+
+- **Application Factory**: Initializes modules and creates the application container.
+- **Container**: Registers and creates framework instances.
+- **Dependencies Scanner**: Discovers framework dependencies and module relationships.
+- **Metadata Scanner**: Reads decorator metadata from application classes.
+- **Modules**: Organize providers and framework components.
+- **Actions**: Perform automation operations.
+- **Pipes**: Collect, transform, and expose action data.
+- **Tasks**: Coordinate actions and pipes from XML templates.
+- **Builder**: Parses task definitions and constructs playbooks.
+- **Engine**: Executes tasks and manages action flow.
+- **Router**: Resolves application routes.
+- **Services**: Provides shared framework functionality.
+- **Adapters**: Supports file stores and external data sources.
+- **Injector**: Resolves and manages dependencies.
+
+## Package Information
+
+- Package name: `@proxtractor/core`
+- Package version: `1.0.0`
+- CommonJS output
+- ECMAScript target: ES2015
+- TypeScript declarations enabled
+- Source maps enabled
+- Experimental decorators enabled
+- Main entry: `dist/index.js`
+- Type declarations: `dist/index.d.ts`
 
 ## Installation
 
+```bash
+npm install @proxtractor/core
 ```
-$ npm install -g @proxtractor/core
 
+For local framework development, install or link the required shared package:
+
+```bash
+npm install
+npm run link:deps
 ```
 
-<!> : take care about project architecture if you want to install as /cli
+## Dependencies
 
-## Pipe example should be
+The package uses:
 
+- `@proxtractor/common`
+- `class-transformer`
+- `class-validator`
+- `moment`
+- `reflect-metadata`
+- `RxJS`
+- `uid`
+- `xmldom`
+
+Development dependencies include TypeScript, Jest, ts-jest, ts-node, ESLint, Prettier, Supertest, and type definitions.
+
+## Quick Start
+
+Import the package entry point:
+
+```typescript
+import "reflect-metadata";
+import {
+  PrxApplication,
+  PrxApplicationFactory
+} from "@proxtractor/core";
 ```
+
+Decorators and lifecycle interfaces are intended to be used when defining application modules, actions, pipes, and tasks.
+
+## Modules
+
+Modules group framework components and providers.
+
+```typescript
+import { PrxModule } from "@proxtractor/core";
+
+@PrxModule({
+  providers: []
+})
+export class AppModule {}
+```
+
+The module definition supports:
+
+- Provider registration
+- Module imports
+- Exported components
+- Declarations
+
+## Pipes
+
+Pipes collect data produced by actions.
+
+```typescript
+import {
+  PrxPipe,
+  BaseDataPipe,
+  Accumulator
+} from "@proxtractor/core";
+
 @PrxPipe({
-    // required for task xml selector
-    selector:"my-pipe",
+  selector: "my-pipe"
 })
-export class MyPipe extends BaseDataPipe<IDataSchemaNode>{
-
-    accumulate(value:IDataSchemaNode):void{
-
-    }
-
-    @Accumulator({name:"email",required:boolean})
-    accumulateEmail(value:TextSchemaNode):void{
-        //accumulate your nodeValue data fields/items.
-        this.value = value;
-    }
+export class MyPipe extends BaseDataPipe {
+  @Accumulator({
+    name: "email",
+    required: true
+  })
+  accumulateEmail(value: unknown): void {
+    // Accumulate and store the produced value.
+  }
 }
 ```
 
-## Action example should be
+## Actions
 
-```
+Actions perform automation operations and return an observable action context.
+
+```typescript
+import {
+  PrxAction,
+  Option,
+  ActionContext,
+  ActionObservable
+} from "@proxtractor/core";
+
 @PrxAction({
-    // required for task xml template
-    selector:"my-action",
+  selector: "my-action"
 })
-export class MyAction /* implement Action lifecycle like OnInit , OnDestroy , OnSuccess , OnDataRecived .... */{
-    @Option({name:string,required:boolean})
+export class MyAction {
+  @Option({
+    name: "url",
+    required: true
+  })
+  url: string;
 
-    constructor(){private driver:MyDriver /* other dependecies*/}
+  start(context: ActionContext): ActionObservable<ActionContext> {
+    return new ActionObservable(async subscriber => {
+      // Perform an automation operation.
 
-    start(context:ActionContext):ActionObservable<ActionContext>{
-        return new ActionObservable((async subscriber=>{
-            // this.driver.agent. ...
-            await subscriber.next(context);
-            subscriber.complete()
-        }))
-    }
+      await subscriber.next(context);
+      subscriber.complete();
+    });
+  }
 }
 ```
 
-NB : - Action can have pipe class as a injected dependency - Action should have driver agent type generic type.
+A pipe can be injected into an action through the dependency injection container.
 
-```
-@PrxInjectable({
-    // Injectable params coming soon
-})
-export class ChromiumAgent{
-    // configuration values injected from PrxConfigService for environment variables
-    @Config({name:string,required:boolean})
+## Tasks
 
-    constructor(){}
+Tasks coordinate actions and pipes according to an XML task template.
 
-}
-```
+```typescript
+import {
+  PrxTask,
+  OnInit,
+  OnSuccess,
+  OnError,
+  OnDataReceived
+} from "@proxtractor/core";
 
-## Task example should be
-
-```
 @PrxTask({
-    template:"robot.xml"
+  template: "robot.xml"
 })
-/*
- ** Task lifecylces **
-OnInit          : Task initialized lifecycle
-OnSuccess       : Task finished with success
-OnDataRecived   : Data recived and beeing to pass to pipe .
-OnError         : Task finish with error
-*/
-export MyTask implements OnInit , OnSuccess , OnDataRecived , OnError{
+export class MyTask
+  implements OnInit, OnSuccess, OnDataReceived, OnError {
+  onInit(): void {}
 
+  onSuccess(): void {}
+
+  onDataReceived(): void {}
+
+  onError(): void {}
 }
 ```
 
-## Task template should be
+## Task XML Template
 
-```
+Tasks are described using an XML template.
 
+```xml
 <?xml version="1.0" encoding="UTF-8" ?>
 <task>
-    <metadata>
-        <meta type="title">
-            <!-- Task title here -->
-        </meta>
-        <meta type="description">
-            <!-- Task description here -->
-        </meta>
-        <meta type="version">1.0</meta>
-    </metadata>
-    <input>
-        <schema>
-        </schema>
-    </input>
-    <playbook>
-        <pipe-selector>
-            <!--
-                The engine will affect each action return data to each pipe accumulator in key order.
-                If you do not give a pipe accumulator key , the engine will use default pipe accumulator.
-                If the key is not found , it will use argumented pipe accumulator.
-                -->
-            <action-selector pipe-option-key="value" for="parent-pipe-accumulator">
-            </action-selector>
-            <action-selector>
-            </action-selector>
-        </pipe-selector>
-    </playbook>
+  <metadata>
+    <meta type="title">My automation task</meta>
+    <meta type="description">Example task description</meta>
+    <meta type="version">1.0</meta>
+  </metadata>
+
+  <input>
+    <schema>
+    </schema>
+  </input>
+
+  <playbook>
+    <pipe-selector>
+      <action-selector
+        pipe-option-key="value"
+        for="parent-pipe-accumulator">
+      </action-selector>
+
+      <action-selector>
+      </action-selector>
+    </pipe-selector>
+  </playbook>
 </task>
-
 ```
 
-## Project schemantics ( to be updated in order of starter projects )
+The engine connects action results with pipe accumulators. When an accumulator key is not found, the framework may use an argumented or default pipe accumulator according to the task configuration.
 
-```
-src
-    pipes
-        main.pipe.ts
-    tasks
-        main.task.ts
-        main.task.xml
-    modules
-        app.module.ts
-main.ts
-.gitingore
-.env
-package.json
-tsconig.json
-readme.md
-```
+## Lifecycle Events
 
-#Proxtarctor modules design
+The framework provides lifecycle interfaces for tasks and actions.
 
-```
-@PrxModule({
-    // deprecated option
-    declarations:[],
-    imports:[],
-    exports:[],
-    // providers in this module
-    providers:[]
-})
-export class MyModule {
+Common task lifecycle events include:
 
+- `OnInit`
+- `OnSuccess`
+- `OnDataReceived`
+- `OnError`
+
+Lifecycle handlers allow applications to initialize resources, process collected data, report completion, and handle failures.
+
+## Configuration
+
+Application configuration can be injected using framework configuration decorators.
+
+```typescript
+import {
+  PrxInjectable,
+  Config
+} from "@proxtractor/core";
+
+@PrxInjectable()
+export class ChromiumAgent {
+  @Config({
+    name: "CHROMIUM_EXECUTABLE",
+    required: true
+  })
+  executablePath: string;
 }
 ```
 
-# Available features 11/10/2024
+Configuration values can also be supplied through the application logger and application options.
 
-- Decoraoters system and classes metadata.
-- File store adapters.
-- DataSource adapters
-- Common action , datapipes and services .
-- IOC containers in modular architecture.
-- Task builder.
-- Engine task worker.
-- Pre- Parsing & building tasks.
-- testing tools.
-- Tasks and actions lifecycles
-- Data accumlations in data pipes engine task worker.
-- Routing and server.
-  
-# Testing features from 11/10/2024
+## Application Initialization
 
-- file store services.
-- Task Option Multi-selection value options .
-- clarify log and error messages.
+The application factory is responsible for initializing modules and framework components.
 
-# Missing features from 11/10/2024
+Initialization includes:
 
-- @Proxtractor/cli
-  - create project command. ( prx new ... )
-  - build & run project command. ( prx build & prx start ....)
-  - generate project components . ( prx generate(g) pipe(p) | action(a) | task(t) .... )
-  - add/install project dependencies. ( prx add ... )
+1. Scanning application dependencies
+2. Creating module and provider instances
+3. Initializing modules
+4. Building task templates
+5. Resolving application routes
+6. Returning a dependency injection container
+7. Creating the application runtime
+
+The application engine can be obtained from a `PrxApplication` instance:
+
+```typescript
+const application = PrxApplication.createInstance(container);
+const engine = application.engine;
+```
+
+## Development
+
+Clone the repository:
+
+```bash
+git clone https://github.com/proxtractor/proxtractor-core.git
+cd proxtractor-core
+npm install
+```
+
+Compile the package:
+
+```bash
+npm run build
+```
+
+Compile TypeScript directly:
+
+```bash
+npm run tsc
+```
+
+Compile in watch mode:
+
+```bash
+npm run build:watch
+```
+
+Run tests:
+
+```bash
+npm test
+```
+
+Run the compiled test application:
+
+```bash
+npm run nodemon:test
+``>
+
+## Generated Project Structure
+
+A typical Proxtractor application may use this structure:
+
+```text
+src/
+├── pipes/
+│   └── main.pipe.ts
+├── tasks/
+│   ├── main.task.ts
+│   └── main.task.xml
+├── modules/
+│   └── app.module.ts
+└── main.ts
+.env
+package.json
+tsconfig.json
+README.md
+```
+
+## Public Exports
+
+The main entry point exports:
+
+- Adapters
+- Builder
+- Engine
+- Injector
+- Inspector
+- Interfaces
+- Router
+- Application classes and factory
+- Static application helpers
+- Framework services
+- Utilities
+
+## Project Status
+
+This package contains an active TypeScript implementation of the Proxtractor Core framework. Some features, APIs, documentation, and CLI integrations may continue to evolve.
+
+Known areas for future work include:
+
+- Project creation CLI commands
+- Build and run CLI commands
+- Component generators
+- Dependency installation commands
+- More complete testing documentation
+- Additional data source adapters
+- Improved validation and error messages
+- Expanded action and task lifecycle documentation
+- Stronger TypeScript strictness and API stability
+
+## Contributing
+
+Contributions are welcome.
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Implement and test your changes.
+4. Submit a pull request.
+
+Use TypeScript for framework source code and maintain compatibility with the existing decorator and metadata architecture.
