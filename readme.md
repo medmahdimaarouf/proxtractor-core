@@ -8,11 +8,6 @@ A TypeScript core library for the Proxtractor Node.js robotic process automation
 
 Proxtractor is designed to build, configure, and execute web service automation tasks using decorators, metadata, dependency injection, XML task templates, pipes, actions, and an execution engine.
 
-**Repository:** https://github.com/proxtractor/proxtractor-core  
-**Package:** `@proxtractor/core`  
-**Website:** https://proxtractor.com  
-**License:** MIT
-
 ## Overview
 
 `@proxtractor/core` is the main framework module used to define and run Proxtractor applications. It provides the runtime components, decorators, task builder, dependency injection container, routing system, execution engine, metadata inspectors, adapters, services, and utility classes.
